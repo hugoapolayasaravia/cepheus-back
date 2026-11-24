@@ -84,6 +84,21 @@ public sealed class GetKardexQueryHandler : IRequestHandler<GetKardexQuery, Kard
 
         var (comprobantes, motivos) = await LeerComprobantesAsync(planta, visibles, lectura.Detalle, ct);
 
+        // Nombres de comprobante y motivo (el legacy los mostraba por la lista desplegable del DataWindow).
+        var codigosComprobante = comprobantes.Values.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!).Distinct().ToList();
+        var nombresComprobante = codigosComprobante.Count == 0
+            ? new Dictionary<string, string>()
+            : await _uow.Comunes.ComprobantesPago.Query().AsNoTracking()
+                .Where(c => codigosComprobante.Contains(c.Code))
+                .ToDictionaryAsync(c => c.Code, c => c.Name, ct);
+
+        var codigosMotivo = motivos.Values.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!).Distinct().ToList();
+        var nombresMotivo = codigosMotivo.Count == 0
+            ? new Dictionary<string, string>()
+            : await _uow.Logistica.Catalogos.MotivosDevolucionArticulo.Query().AsNoTracking()
+                .Where(m => codigosMotivo.Contains(m.Code))
+                .ToDictionaryAsync(m => m.Code, m => m.Name, ct);
+
         var movimientos = visibles.Select(l =>
         {
             var e = l.Entrada;
@@ -116,7 +131,9 @@ public sealed class GetKardexQueryHandler : IRequestHandler<GetKardexQuery, Kard
                 KardexOrigen.Codigo(e.Origen),
                 KardexOrigen.EsAjuste(e.Origen),
                 tipoDoc,
-                motivo);
+                motivo,
+                tipoDoc is not null && nombresComprobante.TryGetValue(tipoDoc, out var nTipo) ? nTipo : null,
+                motivo is not null && nombresMotivo.TryGetValue(motivo, out var nMot) ? nMot : null);
         }).ToList();
 
         var vigentes = visibles.Where(l => !l.Anulado).ToList();

@@ -1,6 +1,7 @@
 ﻿using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Common;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
 using Cepheus.Domain.Logistica.Enum;
 using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
@@ -206,6 +207,16 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cre
                             .SumAsync(
                                 o => o.CantidadTomada,
                                 cancellationToken);
+
+                    // También cuentan las Órdenes de Servicio generadas desde la requisición.
+                    cantidadAnterior +=
+                        await PedidoCompraSync.SumaOrdenesServicioAsync(
+                            _uow,
+                            itemPedido.Key.PlantaCode,
+                            itemPedido.Key.PedidoCode,
+                            itemPedido.Key.ItemNumber,
+                            null, null,
+                            cancellationToken);
 
                     var cantidadNueva =
                         itemPedido.Value;

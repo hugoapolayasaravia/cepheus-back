@@ -59,15 +59,16 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cha
 
             if (nuevoEstado == EstadoOrdenCompra.Aprobado)
             {
-                await ValidarAprobadorAsync(orden, cancellationToken);
-                orden.AprobadoPor = _currentUser.Login;
+                var aprobador = await ValidarAprobadorAsync(orden, request.AprobadorLogin, request.AprobadorClave, cancellationToken);
+                orden.AprobadoPor = aprobador.Login;
                 orden.FechaAprobacion = DateTime.Now;
             }
 
             if (orden.Estado == EstadoOrdenCompra.Aprobado && nuevoEstado == EstadoOrdenCompra.Pendiente)
             {
                 // Legacy (w_log_aprobacion_tra): solo quien aprobó puede devolverla a Pendiente, y sin entregas.
-                if (!string.Equals(orden.AprobadoPor, _currentUser.Login, StringComparison.OrdinalIgnoreCase))
+                var identificado = await _aprobacion.VerificarCredencialesAsync(request.AprobadorLogin, request.AprobadorClave, cancellationToken);
+                if (!string.Equals(orden.AprobadoPor, identificado.Login, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException(
                         $"Usuario es diferente al que aprobó la transacción. Solo el usuario {orden.AprobadoPor} puede volverla a Pendiente.");
@@ -89,10 +90,11 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cha
             return OrdenCompraMapper.Map(orden);
         }
 
-        private Task ValidarAprobadorAsync(Domain.Logistica.Transacciones.OrdenCompra orden, CancellationToken cancellationToken)
+        private Task<AprobadorIdentificado> ValidarAprobadorAsync(Domain.Logistica.Transacciones.OrdenCompra orden, string? login, string? clave, CancellationToken cancellationToken)
         {
-            // Regla única de aprobación (nivel asignado + límites diario/mensual por FechaAprobacion).
-            return _aprobacion.AsegurarAprobadorActualAsync(
+            // Regla única de aprobación (nivel asignado + límites diario/mensual por FechaAprobacion),
+            // evaluada para quien se identificó con login y clave (sin credenciales: el usuario de la sesión).
+            return _aprobacion.ValidarAprobadorAsync(
                 new DocumentoAprobable(
                     AprobacionTipos.OrdenCompra,
                     orden.PlantaCode,
@@ -100,6 +102,8 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cha
                     orden.UnidadNegocioCode,
                     orden.MonedaCode,
                     orden.TotalCompra),
+                login,
+                clave,
                 cancellationToken);
         }
     }

@@ -31,6 +31,7 @@ public partial class ApplicationDbContext
 
     public DbSet<OrdenServicio> OrdenesServicio => Set<OrdenServicio>();
     public DbSet<OrdenServicioDetalle> OrdenServicioDetalles => Set<OrdenServicioDetalle>();
+    public DbSet<OrdenServicioPedidoOrigen> OrdenServicioPedidosOrigen => Set<OrdenServicioPedidoOrigen>();
 
     public DbSet<OrdenServicioSalida> OrdenesServicioSalida => Set<OrdenServicioSalida>();
     public DbSet<OrdenServicioSalidaDetalle> OrdenServicioSalidaDetalles => Set<OrdenServicioSalidaDetalle>();

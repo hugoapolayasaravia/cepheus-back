@@ -152,7 +152,9 @@ public static class ValesEndpoints
             Results.Ok(await sender.Send(new ChangeEstadoValeCommand(
                 codigoPlanta,
                 codigo,
-                body.NuevoEstado))))
+                body.NuevoEstado,
+                body.AprobadorLogin,
+                body.AprobadorClave))))
         .WithName("ChangeEstadoVale")
         .RequireAuthorization("VALESSALIDA.UPDATE");
 
@@ -200,5 +202,5 @@ public static class ValesEndpoints
         .RequireAuthorization("VALESSALIDA.UPDATE");
     }
 
-    public record ChangeEstadoBody(string NuevoEstado);
+    public record ChangeEstadoBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null);
 }

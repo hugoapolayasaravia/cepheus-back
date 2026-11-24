@@ -50,11 +50,11 @@ public sealed class ChangeEstadoValeCommandHandler
         switch (nuevoEstado)
         {
             case EstadoVale.Aprobado:
-                await AprobarAsync(vale, ct);
+                await AprobarAsync(vale, request.AprobadorLogin, request.AprobadorClave, ct);
                 break;
 
             case EstadoVale.Pendiente:
-                Desaprobar(vale);
+                await DesaprobarAsync(vale, request.AprobadorLogin, request.AprobadorClave, ct);
                 break;
 
             default:
@@ -68,7 +68,7 @@ public sealed class ChangeEstadoValeCommandHandler
         return await ValeReader.GetAsync(_uow, planta, code, ct);
     }
 
-    private async Task AprobarAsync(Vale vale, CancellationToken ct)
+    private async Task AprobarAsync(Vale vale, string? login, string? clave, CancellationToken ct)
     {
         if (vale.Estado != EstadoVale.Pendiente)
         {
@@ -82,17 +82,17 @@ public sealed class ChangeEstadoValeCommandHandler
                 "El Vale de Salida no tiene líneas para aprobar.");
         }
 
-        await ValidarAprobadorAsync(vale, ct);
+        var aprobador = await ValidarAprobadorAsync(vale, login, clave, ct);
 
         vale.Estado = EstadoVale.Aprobado;
-        vale.AprobadoPor = _currentUser.Login;
+        vale.AprobadoPor = aprobador.Login;
         vale.FechaAprobacion = DateTime.Now;
     }
 
     /// <summary>
     /// Un vale Aprobado solo vuelve a Pendiente por quien lo aprobó (PB: dw_8, estado 09 -> 01).
     /// </summary>
-    private void Desaprobar(Vale vale)
+    private async Task DesaprobarAsync(Vale vale, string? login, string? clave, CancellationToken ct)
     {
         if (vale.Estado != EstadoVale.Aprobado)
         {
@@ -100,7 +100,9 @@ public sealed class ChangeEstadoValeCommandHandler
                 $"El Vale de Salida se encuentra {vale.Estado}; solo se devuelve a Pendiente desde Aprobado.");
         }
 
-        if (!string.Equals(vale.AprobadoPor, _currentUser.Login, StringComparison.OrdinalIgnoreCase))
+        var identificado = await _aprobacion.VerificarCredencialesAsync(login, clave, ct);
+
+        if (!string.Equals(vale.AprobadoPor, identificado.Login, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
                 "Solo el usuario que aprobó el vale puede devolverlo a Pendiente.");
@@ -116,9 +118,9 @@ public sealed class ChangeEstadoValeCommandHandler
     /// Regla única de aprobación (nivel asignado + límites diario/mensual por FechaAprobacion).
     /// Tipo de transacción VS / VC según el tipo de vale; los vales se valorizan en soles.
     /// </summary>
-    private Task ValidarAprobadorAsync(Vale vale, CancellationToken ct)
+    private Task<AprobadorIdentificado> ValidarAprobadorAsync(Vale vale, string? login, string? clave, CancellationToken ct)
     {
-        return _aprobacion.AsegurarAprobadorActualAsync(
+        return _aprobacion.ValidarAprobadorAsync(
             new DocumentoAprobable(
                 ValeRules.TipoTransaccion(vale.TipoValeCode),
                 vale.PlantaCode,
@@ -126,6 +128,8 @@ public sealed class ChangeEstadoValeCommandHandler
                 vale.UnidadNegocioCode,
                 ValeRules.MonedaSoles,
                 vale.Neto),
+            login,
+            clave,
             ct);
     }
 }

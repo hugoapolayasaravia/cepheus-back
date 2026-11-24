@@ -4,6 +4,7 @@ using Cepheus.Application.Features.Logistica.Transacciones.Aprobaciones.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.NotaIngresos.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicioSalida.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicio.Common;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
 using Cepheus.Domain.Logistica.Enum;
 using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
@@ -79,14 +80,15 @@ public sealed class ChangeEstadoOrdenServicioCommandHandler
         switch (nuevoEstado)
         {
             case EstadoOrdenServicio.Aprobado:
-                await ValidarAprobadorAsync(os, ct);
-                os.AprobadoPor = _currentUser.Login;
+                var aprobador = await ValidarAprobadorAsync(os, request.AprobadorLogin, request.AprobadorClave, ct);
+                os.AprobadoPor = aprobador.Login;
                 os.FechaAprobacion = DateTime.Now;
                 break;
 
             case EstadoOrdenServicio.Pendiente:
                 // Legacy (w_log_aprobacion_tra): solo quien aprobó puede devolverla a Pendiente.
-                if (!string.Equals(os.AprobadoPor, _currentUser.Login, StringComparison.OrdinalIgnoreCase))
+                var identificado = await _aprobacion.VerificarCredencialesAsync(request.AprobadorLogin, request.AprobadorClave, ct);
+                if (!string.Equals(os.AprobadoPor, identificado.Login, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException(
                         $"Usuario es diferente al que aprobó la transacción. Solo el usuario {os.AprobadoPor} puede volverla a Pendiente.");
                 os.AprobadoPor = null;
@@ -134,14 +136,24 @@ public sealed class ChangeEstadoOrdenServicioCommandHandler
         foreach (var linea in lineas)
             linea.Estado = EstadoOrdenServicioDetalle.Anulado;
 
+        // Libera las cantidades de requisición que esta orden había tomado (legacy: la anulación devuelve el pedido).
+        var origenes = await _uow.Logistica.Transacciones.OrdenServicioPedidoOrigenes.Query().AsNoTracking()
+            .Where(o => o.PlantaCode == os.PlantaCode && o.OrdenServicioCode == os.Code)
+            .Select(o => new { o.PedidoCode, o.PedidoItemNumber })
+            .ToListAsync(ct);
+        if (origenes.Count > 0)
+            await PedidoCompraSync.ApplyAsync(
+                _uow, os.PlantaCode, origenes.Select(o => (o.PedidoCode, o.PedidoItemNumber)).ToList(),
+                null, os.Code, null, null, ct);
+
         // Vale de salida: sus líneas procesadas pasan a Devuelto (14) y las demás a Anulado; el vale a Anulado.
         OrdenServicioSalidaSync.MarkAnulado(os);
     }
 
-    private Task ValidarAprobadorAsync(OrdenServicio os, CancellationToken ct)
+    private Task<AprobadorIdentificado> ValidarAprobadorAsync(OrdenServicio os, string? login, string? clave, CancellationToken ct)
     {
         // Regla única de aprobación (nivel asignado + límites diario/mensual por FechaAprobacion).
-        return _aprobacion.AsegurarAprobadorActualAsync(
+        return _aprobacion.ValidarAprobadorAsync(
             new DocumentoAprobable(
                 AprobacionTipos.OrdenServicio,
                 os.PlantaCode,
@@ -149,6 +161,8 @@ public sealed class ChangeEstadoOrdenServicioCommandHandler
                 os.UnidadNegocioCode,
                 os.MonedaCode,
                 os.Monto),
+            login,
+            clave,
             ct);
     }
 }

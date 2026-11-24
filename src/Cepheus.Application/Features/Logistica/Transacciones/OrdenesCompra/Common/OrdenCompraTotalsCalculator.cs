@@ -96,6 +96,9 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Com
                     .Where(o => o.PlantaCode == plantaCode && o.PedidoCode == pedidoCode && o.PedidoItemNumber == itemNumber)
                     .SumAsync(o => o.CantidadTomada, cancellationToken);
 
+                cantidad += await global::Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common.PedidoCompraSync.SumaOrdenesServicioAsync(
+                    uow, plantaCode, pedidoCode, itemNumber, null, null, cancellationToken);
+
                 pedidoDetalle.CantidadEnCompra = cantidad;
                 uow.Logistica.Transacciones.PedidoDetalles.Update(pedidoDetalle);
             }

@@ -1,7 +1,8 @@
 ﻿// Cepheus.API/Endpoints/Logistica/Transacciones/PedidosEndpoints.cs
-using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ChangeEstadoPedido;
-using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.CreatePedido;
 using Cepheus.Application.Comun.Models;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ChangeEstadoPedido;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ConsultaArticulo;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.CreatePedido;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ExportPedidos;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.GetPedidoByCode;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.GetPedidosPaginated;
@@ -10,6 +11,7 @@ using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.PedidoDetalle
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.PedidoDetalles.DeletePedidoDetalle;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.PedidoDetalles.GetPedidoDetalles;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.PedidoDetalles.UpdatePedidoDetalle;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.PendientesCompra;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.UpdatePedido;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ValidarAprobacion;
 using MediatR;
@@ -75,6 +77,30 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
             })
             .WithName("ExportPedidosPdf")
             .RequireAuthorization("PEDIDOS.EXPORT_PDF");
+
+            // «Generar OC por Órdenes de Requisición» (legacy w_solicitud_articulos): líneas pendientes por artículo.
+            group.MapGet("/pendientes-compra", async (
+                [AsParameters] GetPedidosPendientesCompraQuery query,
+                ISender sender) =>
+            {
+                var result = await sender.Send(query);
+                return Results.Ok(result);
+            })
+            .WithName("GetPedidosPendientesCompra")
+            .RequireAuthorization("PEDIDOS.VIEW");
+
+            // Menú contextual de la grilla: consumos (últimos 12 meses) y compras históricas de un artículo.
+            group.MapGet("/articulo/{codigoPlanta}/{codigoArticulo}/consumos", async (
+                string codigoPlanta, string codigoArticulo, DateTime? hasta, ISender sender) =>
+                Results.Ok(await sender.Send(new GetConsumosArticuloQuery(codigoPlanta, codigoArticulo, hasta))))
+            .WithName("GetConsumosArticulo")
+            .RequireAuthorization("PEDIDOS.VIEW");
+
+            group.MapGet("/articulo/{codigoPlanta}/{codigoArticulo}/compras", async (
+                string codigoPlanta, string codigoArticulo, ISender sender) =>
+                Results.Ok(await sender.Send(new GetComprasArticuloQuery(codigoPlanta, codigoArticulo))))
+            .WithName("GetComprasArticulo")
+            .RequireAuthorization("PEDIDOS.VIEW");
 
             group.MapGet("/{codigoPlanta}/{codigo}", async (string codigoPlanta, string codigo, ISender sender) =>
             {

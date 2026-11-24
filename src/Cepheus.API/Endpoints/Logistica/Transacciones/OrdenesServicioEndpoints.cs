@@ -79,7 +79,7 @@ public static class OrdenesServicioEndpoints
         // Aprobar (valida contra la matriz), cerrar o anular. Mismo permiso UPDATE que OC / Pedidos / Nota de Ingreso.
         group.MapPatch("/{codigoPlanta}/{codigo}/estado", async (
             string codigoPlanta, string codigo, ChangeEstadoOrdenServicioBody body, ISender sender) =>
-            Results.Ok(await sender.Send(new ChangeEstadoOrdenServicioCommand(codigoPlanta, codigo, body.NuevoEstado))))
+            Results.Ok(await sender.Send(new ChangeEstadoOrdenServicioCommand(codigoPlanta, codigo, body.NuevoEstado, body.AprobadorLogin, body.AprobadorClave))))
         .WithName("ChangeEstadoOrdenServicio")
         .RequireAuthorization("ORDENESSERVICIO.UPDATE");
 
@@ -123,7 +123,7 @@ public static class OrdenesServicioEndpoints
         .RequireAuthorization("ORDENESSERVICIO.UPDATE");
     }
 
-    public sealed record ChangeEstadoOrdenServicioBody(string NuevoEstado);
+    public sealed record ChangeEstadoOrdenServicioBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null);
 
     /// <summary>Cuerpo de la modificación de cabecera (la clave planta/código va en la ruta).</summary>
     public sealed record UpdateOrdenServicioRequest(

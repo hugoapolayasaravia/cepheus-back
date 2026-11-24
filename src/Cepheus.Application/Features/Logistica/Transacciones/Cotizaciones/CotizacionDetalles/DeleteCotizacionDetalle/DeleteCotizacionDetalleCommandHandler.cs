@@ -25,6 +25,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.CotizacionDetalle
 
             var cotizacion = await _uow.Logistica.Transacciones.Cotizaciones.Query()
                 .Include(c => c.Detalles).ThenInclude(d => d.Origenes)
+                .Include(c => c.Proveedores).ThenInclude(p => p.Detalles)
                 .FirstOrDefaultAsync(c => c.PlantaCode == plantaCode && c.Code == cotizacionCode, cancellationToken);
 
             if (cotizacion is null)

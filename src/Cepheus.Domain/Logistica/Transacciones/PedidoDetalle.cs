@@ -77,6 +77,9 @@ namespace Cepheus.Domain.Logistica.Transacciones
 
         public ICollection<OrdenCompraPedidoOrigen> OrigenesCompra { get; set; } = new List<OrdenCompraPedidoOrigen>();
 
+        /// <summary>Líneas de Orden de Servicio que tomaron esta línea (legacy: OS generada desde la requisición).</summary>
+        public ICollection<OrdenServicioPedidoOrigen> OrigenesServicio { get; set; } = new List<OrdenServicioPedidoOrigen>();
+
 
         // Auditoría (IAuditableEntity)
         public DateTime CreatedAt { get; set; }

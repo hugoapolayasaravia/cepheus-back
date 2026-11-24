@@ -70,6 +70,9 @@ public class OrdenServicioDetalle : IAuditableEntity
     public string PlantaAfectadaCode { get; set; } = default!;
     public Planta PlantaAfectada { get; set; } = default!;
 
+    /// <summary>Líneas de requisición (Pedido) de las que nació esta línea de servicio.</summary>
+    public ICollection<OrdenServicioPedidoOrigen> Origenes { get; set; } = new List<OrdenServicioPedidoOrigen>();
+
     public DateTime CreatedAt { get; set; }
     public string? CreatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }

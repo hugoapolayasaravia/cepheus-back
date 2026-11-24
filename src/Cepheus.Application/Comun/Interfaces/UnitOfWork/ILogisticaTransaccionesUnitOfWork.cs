@@ -25,6 +25,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
 
         IRepository<OrdenServicio> OrdenesServicio { get; }
         IRepository<OrdenServicioDetalle> OrdenServicioDetalles { get; }
+        IRepository<OrdenServicioPedidoOrigen> OrdenServicioPedidoOrigenes { get; }
         IRepository<OrdenServicioSalida> OrdenesServicioSalida { get; }
         IRepository<OrdenServicioSalidaDetalle> OrdenServicioSalidaDetalles { get; }
         IRepository<Vale> Vales { get; }

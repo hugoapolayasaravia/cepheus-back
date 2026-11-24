@@ -17,7 +17,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.22")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -13253,6 +13253,53 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("OrdenServicioDetalles", "logistica");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioPedidoOrigen", b =>
+                {
+                    b.Property<string>("PlantaCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("OrdenServicioCode")
+                        .HasColumnType("char(6)");
+
+                    b.Property<int>("OrdenServicioItemNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PedidoCode")
+                        .HasColumnType("char(6)");
+
+                    b.Property<int>("PedidoItemNumber")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CantidadTomada")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("PlantaCode", "OrdenServicioCode", "OrdenServicioItemNumber", "PedidoCode", "PedidoItemNumber");
+
+                    b.HasIndex("PlantaCode", "PedidoCode", "PedidoItemNumber");
+
+                    b.ToTable("OrdenServicioPedidoOrigenes", "logistica");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioSalida", b =>
                 {
                     b.Property<string>("PlantaCode")
@@ -21673,6 +21720,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("TipoVale");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioPedidoOrigen", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Logistica.Transacciones.OrdenServicioDetalle", "OrdenServicioDetalle")
+                        .WithMany("Origenes")
+                        .HasForeignKey("PlantaCode", "OrdenServicioCode", "OrdenServicioItemNumber")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Logistica.Transacciones.PedidoDetalle", "PedidoDetalle")
+                        .WithMany("OrigenesServicio")
+                        .HasForeignKey("PlantaCode", "PedidoCode", "PedidoItemNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrdenServicioDetalle");
+
+                    b.Navigation("PedidoDetalle");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioSalida", b =>
                 {
                     b.HasOne("Cepheus.Domain.Comunes.Planta", "Planta")
@@ -23065,6 +23131,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Detalles");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioDetalle", b =>
+                {
+                    b.Navigation("Origenes");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.OrdenServicioSalida", b =>
                 {
                     b.Navigation("Detalles");
@@ -23080,6 +23151,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("OrigenesCompra");
 
                     b.Navigation("OrigenesCotizacion");
+
+                    b.Navigation("OrigenesServicio");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.Vale", b =>

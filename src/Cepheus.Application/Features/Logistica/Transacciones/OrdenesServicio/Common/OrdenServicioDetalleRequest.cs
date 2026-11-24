@@ -22,4 +22,14 @@ public sealed class OrdenServicioDetalleRequest
     public string? SubCentroCostoCode { get; set; }
     public string? SubCentroEjecutorCode { get; set; }
     public string? OrdenTrabajoCode { get; set; }
+
+    /// <summary>Líneas de requisición que atiende esta línea (OS generada desde «Generar compra por requisición»).</summary>
+    public List<OrdenServicioPedidoOrigenRequest>? Origenes { get; set; }
+}
+
+public sealed class OrdenServicioPedidoOrigenRequest
+{
+    public string PedidoCode { get; set; } = default!;
+    public int PedidoItemNumber { get; set; }
+    public decimal CantidadTomada { get; set; }
 }

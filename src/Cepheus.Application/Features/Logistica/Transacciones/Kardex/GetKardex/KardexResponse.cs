@@ -38,7 +38,10 @@ public sealed record KardexMovimientoResponse(
     // Comprobante del documento (01 factura, 07 nota de crédito...). Columna "Tipo de Doc".
     string? TipoDocumentoCode,
     // Motivo de la nota de crédito (01 ajuste de precio, 02 devolución). Columna "Motivo".
-    string? MotivoCode);
+    string? MotivoCode,
+    // Nombre del comprobante (FACTURA, NOTA DE CRÉDITO...) y del motivo, para mostrarlos como el legacy.
+    string? TipoDocumentoNombre = null,
+    string? MotivoNombre = null);
 
 public sealed record KardexTotalesResponse(
     decimal CantidadIngresos,

@@ -17,9 +17,7 @@ namespace Cepheus.Application.Features.Logistica.Catalogos.TiposCompra.CreateTip
 
         public async Task<TipoCompraResponse> Handle(CreateTipoCompraCommand request, CancellationToken cancellationToken)
         {
-
-            var code = await SequentialCodeGenerator.NextAsync(
-                _uow.Logistica.Catalogos.TiposCompra.Query().Select(f => f.Code), length: 1, entityLabel: "Tipos de Compra", cancellationToken);
+            var code = request.Code.Trim().ToUpperInvariant();
 
             var tipoCompra = new TipoCompra
             {

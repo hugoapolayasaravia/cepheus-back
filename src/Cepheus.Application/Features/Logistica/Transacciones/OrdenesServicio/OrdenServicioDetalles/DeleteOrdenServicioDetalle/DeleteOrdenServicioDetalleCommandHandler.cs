@@ -1,6 +1,7 @@
 ﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicio.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicio.OrdenServicioDetalles.Common;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,16 @@ public sealed class DeleteOrdenServicioDetalleCommandHandler
 
         if (os.Detalles.Count == 1)
             throw new InvalidOperationException("La Orden de Servicio debe conservar al menos una línea de detalle.");
+
+        // Si la línea atendía requisiciones, se libera su cantidad (la línea y sus orígenes se eliminan en cascada).
+        var origenes = await _uow.Logistica.Transacciones.OrdenServicioPedidoOrigenes.Query().AsNoTracking()
+            .Where(o => o.PlantaCode == planta && o.OrdenServicioCode == code && o.OrdenServicioItemNumber == linea.ItemNumber)
+            .Select(o => new { o.PedidoCode, o.PedidoItemNumber })
+            .ToListAsync(ct);
+        if (origenes.Count > 0)
+            await PedidoCompraSync.ApplyAsync(
+                _uow, planta, origenes.Select(o => (o.PedidoCode, o.PedidoItemNumber)).ToList(),
+                null, code, linea.ItemNumber, null, ct);
 
         os.Detalles.Remove(linea);
         _uow.Logistica.Transacciones.OrdenServicioDetalles.Remove(linea);

@@ -2,6 +2,8 @@
 using Cepheus.Application.Features.Logistica.Transacciones.NotaIngresos.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicioSalida.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicio.Common;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Domain.Logistica.Enum;
 using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
@@ -17,8 +19,13 @@ public sealed class CreateOrdenServicioCommandHandler
     : IRequestHandler<CreateOrdenServicioCommand, OrdenServicioResponse>
 {
     private readonly IUnitOfWork _uow;
+    private readonly ICurrentUserService _currentUser;
 
-    public CreateOrdenServicioCommandHandler(IUnitOfWork uow) => _uow = uow;
+    public CreateOrdenServicioCommandHandler(IUnitOfWork uow, ICurrentUserService currentUser)
+    {
+        _uow = uow;
+        _currentUser = currentUser;
+    }
 
     public async Task<OrdenServicioResponse> Handle(CreateOrdenServicioCommand request, CancellationToken ct)
     {
@@ -84,11 +91,19 @@ public sealed class CreateOrdenServicioCommandHandler
         };
 
         var item = 0;
+        var origenesPorItem = new List<(int Item, OrdenServicioPedidoOrigenRequest Origen)>();
         foreach (var linea in request.Detalles)
         {
             var detalle = await OrdenServicioRules.BuildDetalleAsync(_uow, planta, linea, ct);
             detalle.ItemNumber = ++item;
             os.Detalles.Add(detalle);
+
+            if (linea.Origenes is { Count: > 0 })
+            {
+                await ValidarOrigenesAsync(planta, linea, ct);
+                foreach (var o in linea.Origenes)
+                    origenesPorItem.Add((detalle.ItemNumber, o));
+            }
         }
 
         await OrdenServicioTotalsCalculator.ApplyOnCreateAsync(_uow, os, comprobante, ct);
@@ -96,6 +111,31 @@ public sealed class CreateOrdenServicioCommandHandler
         os.Code = await OrdenServicioRules.NextCodeAsync(_uow, planta, ct);
         foreach (var detalle in os.Detalles)
             detalle.OrdenServicioCode = os.Code;
+
+        // Requisiciones de origen (legacy PedidoVarios): vínculo por línea y actualización de saldo/estado del pedido.
+        var tomado = new Dictionary<(string Pedido, int Item), decimal>();
+        foreach (var (itemOs, o) in origenesPorItem)
+        {
+            var pedidoCode = o.PedidoCode.Trim().ToUpperInvariant();
+            os.Detalles.First(d => d.ItemNumber == itemOs).Origenes.Add(new OrdenServicioPedidoOrigen
+            {
+                PlantaCode = planta,
+                OrdenServicioCode = os.Code,
+                OrdenServicioItemNumber = itemOs,
+                PedidoCode = pedidoCode,
+                PedidoItemNumber = o.PedidoItemNumber,
+                CantidadTomada = o.CantidadTomada
+            });
+            tomado[(pedidoCode, o.PedidoItemNumber)] =
+                tomado.GetValueOrDefault((pedidoCode, o.PedidoItemNumber)) + o.CantidadTomada;
+        }
+
+        if (tomado.Count > 0)
+        {
+            await PedidoCompraSync.ApplyAsync(
+                _uow, planta, tomado.Keys.ToList(), tomado, null, null,
+                (os.Code, proveedor, _currentUser.FullName), ct);
+        }
 
         // Vale de salida asociado (mismo número que la orden): responsable, fecha de entrega y líneas en soles.
         os.ValeSalidaCode = os.Code;
@@ -115,5 +155,36 @@ public sealed class CreateOrdenServicioCommandHandler
         }
 
         return await OrdenServicioReader.GetAsync(_uow, planta, os.Code, ct);
+    }
+    /// <summary>
+    /// Las requisiciones de origen deben ser de la planta, estar Aprobadas o con compra parcial, tener saldo
+    /// suficiente y sumar exactamente la cantidad de la línea.
+    /// </summary>
+    private async Task ValidarOrigenesAsync(string planta, OrdenServicioDetalleRequest linea, CancellationToken ct)
+    {
+        var suma = linea.Origenes!.Sum(o => o.CantidadTomada);
+        if (Math.Abs(suma - linea.Cantidad) > 0.005m)
+            throw new InvalidOperationException(
+                $"Artículo {linea.ArticuloCode}: la cantidad ({linea.Cantidad}) no coincide con la suma de las requisiciones de origen ({suma}).");
+
+        foreach (var o in linea.Origenes!)
+        {
+            if (o.CantidadTomada <= 0)
+                throw new InvalidOperationException($"Requisición {o.PedidoCode}/{o.PedidoItemNumber}: la cantidad debe ser mayor a cero.");
+
+            var pedidoCode = o.PedidoCode.Trim().ToUpperInvariant();
+            var det = await _uow.Logistica.Transacciones.PedidoDetalles.Query().AsNoTracking()
+                .Include(d => d.Pedido)
+                .FirstOrDefaultAsync(d => d.PlantaCode == planta && d.PedidoCode == pedidoCode && d.ItemNumber == o.PedidoItemNumber, ct)
+                ?? throw new KeyNotFoundException($"La línea {o.PedidoItemNumber} de la requisición {planta}/{pedidoCode} no existe.");
+
+            if (det.Pedido.EstadoPedido is not (EstadoPedido.Aprobado or EstadoPedido.CompraParcial or EstadoPedido.EnCompra))
+                throw new InvalidOperationException($"La requisición {pedidoCode} no está aprobada.");
+
+            var saldo = det.CantidadArticulo - det.CantidadEnCompra;
+            if (o.CantidadTomada > saldo)
+                throw new InvalidOperationException(
+                    $"Requisición {pedidoCode}/{o.PedidoItemNumber}: la cantidad ({o.CantidadTomada}) supera el saldo por atender ({saldo}).");
+        }
     }
 }

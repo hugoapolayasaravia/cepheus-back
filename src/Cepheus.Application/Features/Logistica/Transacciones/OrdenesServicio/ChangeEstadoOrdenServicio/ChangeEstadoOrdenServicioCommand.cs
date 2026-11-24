@@ -8,5 +8,5 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesServicio.C
 /// Para pasar a Procesado se usa ProcesarOrdenServicioCommand (mueve costos de stock y materiales de OT).
 /// NuevoEstado acepta el nombre del enum (Aprobado, Cerrado, Anulado) o el código legacy (09, 11, 04).
 /// </summary>
-public sealed record ChangeEstadoOrdenServicioCommand(string PlantaCode, string Code, string NuevoEstado)
+public sealed record ChangeEstadoOrdenServicioCommand(string PlantaCode, string Code, string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null)
     : IRequest<OrdenServicioResponse>;

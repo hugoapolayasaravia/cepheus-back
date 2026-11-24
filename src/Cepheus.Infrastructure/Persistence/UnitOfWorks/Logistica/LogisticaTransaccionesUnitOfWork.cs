@@ -73,6 +73,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Logistica
         private IRepository<OrdenServicioDetalle>? _ordenServicioDetalles;
         public IRepository<OrdenServicioDetalle> OrdenServicioDetalles => _ordenServicioDetalles ??= new Repository<OrdenServicioDetalle>(_context);
 
+        private IRepository<OrdenServicioPedidoOrigen>? _ordenServicioPedidoOrigenes;
+        public IRepository<OrdenServicioPedidoOrigen> OrdenServicioPedidoOrigenes => _ordenServicioPedidoOrigenes ??= new Repository<OrdenServicioPedidoOrigen>(_context);
+
         private IRepository<OrdenServicioSalida>? _ordenesServicioSalida;
         public IRepository<OrdenServicioSalida> OrdenesServicioSalida => _ordenesServicioSalida ??= new Repository<OrdenServicioSalida>(_context);
 

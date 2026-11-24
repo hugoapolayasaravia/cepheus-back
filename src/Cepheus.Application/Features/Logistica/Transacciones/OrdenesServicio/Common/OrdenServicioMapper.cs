@@ -85,6 +85,7 @@ public static class OrdenServicioMapper
         ProveedorCode = o.ProveedorCode,
         ProveedorName = o.Proveedor.LegalName,
         MonedaCode = o.MonedaCode,
+        FechaProceso = o.CreatedAt,
         TipoCambio = o.TipoCambio,
         Total = o.Total,
         FechaEmision = o.FechaEmision,
