@@ -17,25 +17,25 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             group.MapGet("/pendientes", async ([AsParameters] GetOrdenesServicioParaAsientoQuery query, ISender sender) =>
                 Results.Ok(await sender.Send(query)))
             .WithName("GetOrdenesServicioParaAsientoQueryString")
-            .RequireAuthorization("ASIENTOSORDENSERVICIO.VIEW");
+            .RequireAuthorization("ASIENTOSORDENSERVICI.VIEW");
 
             group.MapPost("/pendientes/body", async (GetOrdenesServicioParaAsientoQuery query, ISender sender) =>
                 Results.Ok(await sender.Send(query)))
             .WithName("GetOrdenesServicioParaAsientoBody")
-            .RequireAuthorization("ASIENTOSORDENSERVICIO.VIEW");
+            .RequireAuthorization("ASIENTOSORDENSERVICI.VIEW");
 
             // Genera el documento de compra y el asiento de una orden de servicio (solo individual, como el legacy).
             group.MapPost("/generar", async (GenerarAsientoOrdenServicioCommand command, ISender sender) =>
                 Results.Ok(await sender.Send(command)))
             .WithName("GenerarAsientoOrdenServicio")
-            .RequireAuthorization("ASIENTOSORDENSERVICIO.CREATE");
+            .RequireAuthorization("ASIENTOSORDENSERVICI.CREATE");
 
             // Elimina el asiento de la orden de servicio (y su documento de compra si está pendiente y sin pagos).
             group.MapDelete("/{plantaCode}/{ordenServicioCode}", async (
                 string plantaCode, string ordenServicioCode, ISender sender) =>
                 Results.Ok(await sender.Send(new EliminarAsientoOrdenServicioCommand(plantaCode, ordenServicioCode))))
             .WithName("EliminarAsientoOrdenServicio")
-            .RequireAuthorization("ASIENTOSORDENSERVICIO.DELETE");
+            .RequireAuthorization("ASIENTOSORDENSERVICI.DELETE");
         }
     }
 }

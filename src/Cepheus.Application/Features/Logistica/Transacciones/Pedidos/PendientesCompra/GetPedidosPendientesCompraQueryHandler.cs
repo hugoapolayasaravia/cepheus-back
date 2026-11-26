@@ -73,7 +73,7 @@ public sealed class GetPedidosPendientesCompraQueryHandler
                 CostoUnitarioUsd = st != null && st.UnitCostUsd > 0 ? st.UnitCostUsd : d.PrecioArticulo / 2.8m,
                 Stock = st != null ? st.Quantity : 0,
                 CentroCostoCode = scc.CentroCostoCode ?? "",
-                CentroCostoNombre = scc.CentroCosto != null ? scc.CentroCosto.Name : "",
+                CentroCostoNombre = scc.CentroCosto != null ? scc.CentroCosto!.Name : "",
                 SubCentroCostoCode = scc.Code,
                 SubCentroCostoNombre = scc.Name,
             };

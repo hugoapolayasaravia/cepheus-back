@@ -1,7 +1,10 @@
 using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.CreateUnidadHorometro;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.DeleteUnidadHorometro;
+using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.GetCalendarioUnidadesHorometro;
+using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.GetListadoUnidadesHorometro;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.GetUnidadHorometroByKey;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.GetUnidadesHorometroPaginated;
+using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.SaveUnidadesHorometroLote;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.UnidadesHorometro.UpdateUnidadHorometro;
 using MediatR;
 
@@ -44,6 +47,37 @@ namespace Cepheus.API.Endpoints.Mantenimiento.Transacciones
             })
             .WithName("GetUnidadesHorometroPagedBody")
             .RequireAuthorization("UNIDADESHOROMETRO.VIEW");
+
+            // Pantalla "Horómetro por equipo": todas las unidades con el horómetro de una fecha.
+            group.MapGet("/listado", async (
+                [AsParameters] GetListadoUnidadesHorometroQuery query,
+                ISender sender) =>
+            {
+                var result = await sender.Send(query);
+                return Results.Ok(result);
+            })
+            .WithName("GetListadoUnidadesHorometro")
+            .RequireAuthorization("UNIDADESHOROMETRO.VIEW");
+
+            // Calendario: horómetro de cada unidad día por día (máx. 62 días).
+            group.MapGet("/calendario", async (
+                [AsParameters] GetCalendarioUnidadesHorometroQuery query,
+                ISender sender) =>
+            {
+                var result = await sender.Send(query);
+                return Results.Ok(result);
+            })
+            .WithName("GetCalendarioUnidadesHorometro")
+            .RequireAuthorization("UNIDADESHOROMETRO.VIEW");
+
+            // Grabación en lote de una fecha (inserta o actualiza, todo o nada).
+            group.MapPut("/lote", async (SaveUnidadesHorometroLoteCommand command, ISender sender) =>
+            {
+                var result = await sender.Send(command);
+                return Results.Ok(result);
+            })
+            .WithName("SaveUnidadesHorometroLote")
+            .RequireAuthorization("UNIDADESHOROMETRO.UPDATE");
 
             group.MapGet("/{subCentroCosto}/{fecha:datetime}", async (
                 string subCentroCosto, DateTime fecha, ISender sender) =>

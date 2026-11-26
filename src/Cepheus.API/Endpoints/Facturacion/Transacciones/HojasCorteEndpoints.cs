@@ -2,6 +2,7 @@
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.Common;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.CopiarHojaCorte;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.CreateHojaCorte;
+using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.EnviarCorreoHojaCorte;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.GetHojaCorteByCode;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.GetHojasCortePaginated;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCorteDetalles.CreateHojaCorteDetalle;
@@ -9,6 +10,7 @@ using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCort
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCorteDetalles.UpdateHojaCorteDetalle;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.ReporteHojaCorte;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.UpdateHojaCorte;
+using Cepheus.Application.Comun.Interfaces;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Facturacion.Transacciones;
@@ -49,6 +51,11 @@ public static class HojasCorteEndpoints
         .WithName("ReporteHojaCorte")
         .RequireAuthorization("HOJASCORTE.VIEW");
 
+        // Nombre de la empresa para el encabezado del reporte impreso (appsettings: Reports:CompanyName).
+        group.MapGet("/empresa", (IReportSettings settings) => Results.Ok(new { companyName = settings.CompanyName }))
+        .WithName("EmpresaHojaCorte")
+        .RequireAuthorization("HOJASCORTE.VIEW");
+
         group.MapGet("/{year}/{code}", async (string year, string code, ISender sender) =>
             Results.Ok(await sender.Send(new GetHojaCorteByCodeQuery(year, code))))
         .WithName("GetHojaCorteByCode")
@@ -74,6 +81,16 @@ public static class HojasCorteEndpoints
         })
         .WithName("CopiarHojaCorte")
         .RequireAuthorization("HOJASCORTE.CREATE");
+
+        // Correo: envía la hoja de corte (Pendiente) con su PDF adjunto. Permiso de consulta, como imprimir.
+        group.MapPost("/{year}/{code}/correo", async (
+            string year,
+            string code,
+            EnviarCorreoHojaCorteRequest body,
+            ISender sender) =>
+            Results.Ok(await sender.Send(new EnviarCorreoHojaCorteCommand(year, code, body))))
+        .WithName("EnviarCorreoHojaCorte")
+        .RequireAuthorization("HOJASCORTE.VIEW");
 
         // Anulación: mismo permiso UPDATE que el resto de transacciones.
         group.MapDelete("/{year}/{code}", async (string year, string code, ISender sender) =>

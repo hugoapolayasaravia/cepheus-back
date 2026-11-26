@@ -1,4 +1,5 @@
 ﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Models;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Hosting;
@@ -24,7 +25,15 @@ namespace Cepheus.Infrastructure.Services
             _environment = environment;
         }
 
-        public async Task SendAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
+        public Task SendAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
+            => SendAsync(new[] { toEmail }, subject, htmlBody, Array.Empty<EmailAttachment>(), cancellationToken);
+
+        public async Task SendAsync(
+            IReadOnlyList<string> toEmails,
+            string subject,
+            string htmlBody,
+            IReadOnlyList<EmailAttachment> attachments,
+            CancellationToken cancellationToken = default)
         {
             if (!_settings.IsConfigured)
             {
@@ -34,8 +43,8 @@ namespace Cepheus.Infrastructure.Services
                 if (_environment.IsDevelopment())
                 {
                     _logger.LogWarning(
-                        "SMTP no configurado. Correo NO enviado (modo desarrollo). Para: {To} | Asunto: {Subject}{NewLine}{Body}",
-                        toEmail, subject, Environment.NewLine, htmlBody);
+                        "SMTP no configurado. Correo NO enviado (modo desarrollo). Para: {To} | Adjuntos: {Attachments} | Asunto: {Subject}{NewLine}{Body}",
+                        string.Join("; ", toEmails), attachments.Count, subject, Environment.NewLine, htmlBody);
                     return;
                 }
 
@@ -44,9 +53,19 @@ namespace Cepheus.Infrastructure.Services
 
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(_settings.FromName, _settings.FromAddress));
-            message.To.Add(MailboxAddress.Parse(toEmail));
+            foreach (var to in toEmails)
+            {
+                message.To.Add(MailboxAddress.Parse(to));
+            }
+
             message.Subject = subject;
-            message.Body = new BodyBuilder { HtmlBody = htmlBody }.ToMessageBody();
+            var builder = new BodyBuilder { HtmlBody = htmlBody };
+            foreach (var adjunto in attachments)
+            {
+                builder.Attachments.Add(adjunto.FileName, adjunto.Content, ContentType.Parse(adjunto.ContentType));
+            }
+
+            message.Body = builder.ToMessageBody();
 
             // 465 = SSL directo; cualquier otro puerto (587) = STARTTLS.
             var security = _settings.Port == 465
