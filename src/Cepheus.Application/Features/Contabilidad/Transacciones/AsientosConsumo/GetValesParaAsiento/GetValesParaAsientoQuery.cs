@@ -15,5 +15,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosConsum
         public DateTime? FechaDesde { get; set; }
         public DateTime? FechaHasta { get; set; }
         public bool? SoloPendientes { get; set; }
+
+        /// <summary>Filtro opcional por subcentro de costo del vale.</summary>
+        public string? SubCentroCostoCode { get; set; }
     }
 }

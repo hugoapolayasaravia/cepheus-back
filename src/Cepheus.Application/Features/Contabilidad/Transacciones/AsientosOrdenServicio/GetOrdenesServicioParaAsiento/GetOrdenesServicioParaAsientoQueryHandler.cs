@@ -44,6 +44,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosOrdenS
                 query = query.Where(o => o.AsientoContable == null || o.AsientoContable == "");
             }
 
+            if (!string.IsNullOrWhiteSpace(request.SubCentroCostoCode))
+            {
+                var scc = request.SubCentroCostoCode.Trim().ToUpper();
+                query = query.Where(o => o.Detalles.Any(d => d.SubCentroCostoCode == scc));
+            }
+
             var sortDesc = request.SortDesc ?? false;
             var pageNumber = request.PageNumber ?? 1;
             var pageSize = request.PageSize ?? 10;

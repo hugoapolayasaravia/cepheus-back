@@ -1,5 +1,6 @@
 using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.CreateEquipo;
 using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.GetEquipoByCode;
+using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.GetEquiposHijos;
 using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.GetEquiposPaginated;
 using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.ToggleEquipoStatus;
 using Cepheus.Application.Features.Mantenimiento.Maestros.Equipos.UpdateEquipo;
@@ -68,6 +69,17 @@ namespace Cepheus.API.Endpoints.Mantenimiento.Maestros
             })
             .WithName("ExportEquiposPdf")
             .RequireAuthorization("EQUIPOS.EXPORT_PDF");
+
+            // Árbol por demanda para la búsqueda de equipos: hijos directos de un equipo (sin padre = raíces).
+            group.MapGet("/hijos", async (
+                [AsParameters] GetEquiposHijosQuery query,
+                ISender sender) =>
+            {
+                var result = await sender.Send(query);
+                return Results.Ok(result);
+            })
+            .WithName("GetEquiposHijos")
+            .RequireAuthorization("EQUIPOS.VIEW");
 
             group.MapGet("/{codigo}", async (string codigo, ISender sender) =>
             {

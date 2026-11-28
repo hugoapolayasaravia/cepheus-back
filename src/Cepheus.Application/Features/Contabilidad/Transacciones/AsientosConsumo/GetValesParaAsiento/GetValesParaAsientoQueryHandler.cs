@@ -39,6 +39,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosConsum
                 query = query.Where(d => d.AsientoContable == null || d.AsientoContable == "");
             }
 
+            if (!string.IsNullOrWhiteSpace(request.SubCentroCostoCode))
+            {
+                var scc = request.SubCentroCostoCode.Trim().ToUpper();
+                query = query.Where(d => d.Vale.SubCentroCostoCode == scc);
+            }
+
             var sortDesc = request.SortDesc ?? false;
             var pageNumber = request.PageNumber ?? 1;
             var pageSize = request.PageSize ?? 10;
