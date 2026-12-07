@@ -32,11 +32,18 @@ public sealed class GetNotaIngresosPaginatedQueryHandler
             var noi = NotaIngresoRules.Normalize(request.Codigo_NoI!);
             query = query.Where(x => x.Code == noi);
         }
-        else
+        else if (string.IsNullOrWhiteSpace(request.Codigo_Com))
         {
             var desde = request.Fecha_Ini!.Value.Date;
             var hasta = request.Fecha_Fin!.Value.Date.AddDays(1);
             query = query.Where(x => x.FechaProceso >= desde && x.FechaProceso < hasta);
+        }
+
+        // Por orden de compra: todas las notas recibidas contra esa OC (sin rango de fechas).
+        if (!string.IsNullOrWhiteSpace(request.Codigo_Com))
+        {
+            var com = NotaIngresoRules.Normalize(request.Codigo_Com);
+            query = query.Where(x => x.OrdenCompraCode == com);
         }
 
         if (!IsAll(request.Codigo_Prv))

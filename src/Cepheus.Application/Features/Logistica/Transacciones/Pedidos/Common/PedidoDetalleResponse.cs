@@ -26,6 +26,12 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common
         /// <summary>Cantidad ya tomada por órdenes de compra. Saldo por comprar = CantidadArticulo - CantidadEnCompra.</summary>
         public decimal CantidadEnCompra { get; set; }
 
+        /// <summary>
+        /// Cantidad ya recibida por notas de ingreso de las órdenes de compra que atienden esta línea (lo entregado en los
+        /// orígenes de OC no anuladas). Pendiente de entrega = CantidadArticulo - CantidadEntregada.
+        /// </summary>
+        public decimal CantidadEntregada { get; set; }
+
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public byte[] RowVersion { get; set; } = default!;

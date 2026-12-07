@@ -67,7 +67,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Pedidos.UpdatePed
                     "El Pedido fue modificado por otro proceso. Recargue los datos e intente nuevamente.");
             }
 
-            return CreatePedidoCommandHandler.Map(pedido);
+            return await PedidoEntregaReader.CompletarAsync(_uow, CreatePedidoCommandHandler.Map(pedido), cancellationToken);
         }
     }
 }

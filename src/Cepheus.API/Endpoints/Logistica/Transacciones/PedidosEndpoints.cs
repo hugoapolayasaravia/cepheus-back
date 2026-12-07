@@ -2,6 +2,7 @@
 using Cepheus.Application.Comun.Models;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ChangeEstadoPedido;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ConsultaArticulo;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.CrearArticulos;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.CreatePedido;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ExportPedidos;
 using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.GetPedidoByCode;
@@ -149,6 +150,20 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
 
             // Líneas de detalle: reusan los permisos de Pedidos (mismo
             // criterio que ProveedorDirecciones/Trabajador* en RRHH).
+            // Legacy ue_set_btn_grb_crear_articulos: crea (o enlaza, si el nombre ya existe) el artículo de las líneas de
+            // descripción libre. Exige el permiso de crear artículos.
+            group.MapPost("/{codigoPlanta}/{codigoPedido}/crear-articulos", async (
+                string codigoPlanta,
+                string codigoPedido,
+                CrearArticulosPedidoBody body,
+                ISender sender) =>
+            {
+                var result = await sender.Send(new CrearArticulosPedidoCommand(codigoPlanta, codigoPedido, body.Lineas));
+                return Results.Ok(result);
+            })
+            .WithName("CrearArticulosPedido")
+            .RequireAuthorization("ARTICULOS.CREATE");
+
             group.MapPost("/{codigoPlanta}/{codigoPedido}/detalles", async (
                 string codigoPlanta, string codigoPedido, CreatePedidoDetalleLineaBody body, ISender sender) =>
             {

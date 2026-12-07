@@ -31,7 +31,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Pedidos.GetPedido
                 throw new KeyNotFoundException($"Pedido {plantaCode}/{code} no encontrado.");
             }
 
-            return CreatePedidoCommandHandler.Map(pedido);
+            return await PedidoEntregaReader.CompletarAsync(_uow, CreatePedidoCommandHandler.Map(pedido), cancellationToken);
         }
     }
 }

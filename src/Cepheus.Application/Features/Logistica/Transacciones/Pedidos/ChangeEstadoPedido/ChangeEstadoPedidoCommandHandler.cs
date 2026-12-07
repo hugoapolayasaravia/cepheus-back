@@ -125,7 +125,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Pedidos.ChangeEst
 
             await _uow.SaveChangesAsync(cancellationToken);
 
-            return CreatePedidoCommandHandler.Map(pedido);
+            return await PedidoEntregaReader.CompletarAsync(_uow, CreatePedidoCommandHandler.Map(pedido), cancellationToken);
         }
     }
 }

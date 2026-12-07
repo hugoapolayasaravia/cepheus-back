@@ -5,6 +5,7 @@ using Cepheus.Domain.Logistica.Enum;
 using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
 
 namespace Cepheus.Application.Features.Logistica.Transacciones.NotaIngresos.AnulateNotaIngreso;
 
@@ -69,6 +70,9 @@ public sealed class AnulateNotaIngresoCommandHandler
         foreach (var linea in lineas)
             linea.Estado = EstadoNotaIngresoDetalle.Anulado;
         note.Estado = EstadoNotaIngreso.Anulado;
+
+        // Lo recibido bajó: se reevalúa el estado de los pedidos de origen (Entrega Parcial / Cerrado / de vuelta a compra).
+        await PedidoEntregaSync.RecalcularAsync(_uow, planta, lineas.Select(l => l.PedidoCode), ct);
 
         await _uow.SaveChangesAsync(ct);
 

@@ -20,4 +20,10 @@ public sealed class GetNotaIngresosPaginatedQuery : PagedRequest, IRequest<Paged
     public DateTime? Fecha_Ini { get; set; }
     public DateTime? Fecha_Fin { get; set; }
     public string? Pago { get; set; }
+
+    /// <summary>
+    /// Opcional: solo las notas de ingreso de esa orden de compra (legacy: botón «Ver notas de ingreso» de la OC, que abre la
+    /// búsqueda filtrada por planta + OC). Con la OC indicada no se exige rango de fechas.
+    /// </summary>
+    public string? Codigo_Com { get; set; }
 }

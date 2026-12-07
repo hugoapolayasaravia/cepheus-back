@@ -6,6 +6,7 @@ using Cepheus.Domain.Logistica.Maestros;
 using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Cepheus.Application.Features.Logistica.Transacciones.Pedidos.Common;
 
 namespace Cepheus.Application.Features.Logistica.Transacciones.NotaIngresos.CreateNotaIngreso;
 
@@ -177,6 +178,9 @@ public sealed class CreateNotaIngresoCommandHandler
             .AddAsync(
                 note,
                 ct);
+
+        // Si la OC proviene de pedidos, se evalúa si cada pedido pasa a Entrega Parcial o Cerrado (misma transacción).
+        await PedidoEntregaSync.RecalcularAsync(_uow, planta, note.Detalles.Select(d => d.PedidoCode), ct);
 
         // ============================================================
         // GUARDAR
