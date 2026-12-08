@@ -196,6 +196,11 @@ namespace Cepheus.Infrastructure.Services
                 case int entero:
                     celda.Value = entero;
                     break;
+                case decimal importe:
+                    // Importes como número (se pueden sumar en Excel): 2 decimales, hasta 4 si el valor los tiene.
+                    celda.Value = importe;
+                    celda.Style.NumberFormat.Format = "#,##0.00##";
+                    break;
                 default:
                     // Siempre como texto: un valor que empiece con "=" no se interpreta como fórmula.
                     celda.Value = valor.ToString() ?? string.Empty;

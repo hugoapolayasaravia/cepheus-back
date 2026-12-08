@@ -1,4 +1,5 @@
 using Cepheus.Application.Features.Logistica.Reportes.Ajustes.GetReporteAjustesInventario;
+using Cepheus.Application.Features.Logistica.Reportes.Compras.ExportReporteCompras;
 using Cepheus.Application.Features.Logistica.Reportes.Compras.GetReporteCompras;
 using Cepheus.Application.Features.Logistica.Reportes.ComprasAdm.GetReporteComprasAdm;
 using Cepheus.Application.Features.Logistica.Reportes.Consumos.GetReporteConsumosProcesados;
@@ -31,6 +32,20 @@ public static class ReportesLogisticaEndpoints
                     ordenarPor, descendente ?? false))))
         .WithName("GetReporteCompras")
         .RequireAuthorization("REPORTECOMPRAS.VIEW");
+
+        // Excel (.xlsx) del reporte de Compras: mismos filtros, vista (R/D) y orden (01..08) de la pantalla.
+        group.MapGet("/compras/export/excel", async (
+            string plantaCode, DateTime fechaDesde, DateTime fechaHasta,
+            string? atencion, string? proveedorCode, string? comprobanteCode,
+            string? vista, string? orden, bool? descendente, ISender sender) =>
+        {
+            var file = await sender.Send(new ExportReporteComprasQuery(
+                plantaCode, fechaDesde, fechaHasta, atencion, proveedorCode, comprobanteCode,
+                vista, orden, descendente ?? false));
+            return Results.File(file.Content, file.ContentType, file.FileName);
+        })
+        .WithName("ExportReporteComprasExcel")
+        .RequireAuthorization("REPORTECOMPRAS.EXPORT_EXCEL");
 
         // Consumos procesados: Vales de Salida y salidas por Orden de Servicio.
         // tipoFecha: E (entrega), S (proceso), A (aprobación). fuente: T, N (vales), S (órdenes de servicio).
