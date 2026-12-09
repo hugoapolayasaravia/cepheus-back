@@ -50,4 +50,20 @@ public partial class ApplicationDbContext
 
     public DbSet<OrdenCompraAdministracion> OrdenesCompraAdministracion => Set<OrdenCompraAdministracion>();
     public DbSet<OrdenCompraAdministracionDetalle> OrdenCompraAdministracionDetalles => Set<OrdenCompraAdministracionDetalle>();
+
+    // Logistica - Transacciones - Planificación de Compras (tablas pln_*)
+    public DbSet<PlaniConfig> PlaniConfigs => Set<PlaniConfig>();
+    public DbSet<PlaniFormulaConcepto> PlaniFormulaConceptos => Set<PlaniFormulaConcepto>();
+    public DbSet<PlaniFormulaOpcion> PlaniFormulaOpciones => Set<PlaniFormulaOpcion>();
+    public DbSet<PlaniFormulaParametro> PlaniFormulaParametros => Set<PlaniFormulaParametro>();
+    public DbSet<PlaniFiltro> PlaniFiltros => Set<PlaniFiltro>();
+    public DbSet<PlaniArticuloParam> PlaniArticuloParams => Set<PlaniArticuloParam>();
+    public DbSet<PlaniConsumoHist> PlaniConsumoHists => Set<PlaniConsumoHist>();
+    public DbSet<PlaniLeadTimeHist> PlaniLeadTimeHists => Set<PlaniLeadTimeHist>();
+    public DbSet<PlaniCorrida> PlaniCorridas => Set<PlaniCorrida>();
+    public DbSet<PlaniCalculo> PlaniCalculos => Set<PlaniCalculo>();
+    public DbSet<PlaniSugerencia> PlaniSugerencias => Set<PlaniSugerencia>();
+    public DbSet<PlaniLog> PlaniLogs => Set<PlaniLog>();
+
+
 }

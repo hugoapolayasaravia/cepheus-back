@@ -42,6 +42,19 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<OrdenCompraAdministracion> OrdenesCompraAdministracion { get; }
         IRepository<OrdenCompraAdministracionDetalle> OrdenCompraAdministracionDetalles { get; }
 
+        // Planificación de Compras (pln_*)
+        IRepository<PlaniConfig> PlaniConfigs { get; }
+        IRepository<PlaniFormulaConcepto> PlaniFormulaConceptos { get; }
+        IRepository<PlaniFormulaOpcion> PlaniFormulaOpciones { get; }
+        IRepository<PlaniFormulaParametro> PlaniFormulaParametros { get; }
+        IRepository<PlaniFiltro> PlaniFiltros { get; }
+        IRepository<PlaniArticuloParam> PlaniArticuloParams { get; }
+        IRepository<PlaniConsumoHist> PlaniConsumoHists { get; }
+        IRepository<PlaniLeadTimeHist> PlaniLeadTimeHists { get; }
+        IRepository<PlaniCorrida> PlaniCorridas { get; }
+        IRepository<PlaniCalculo> PlaniCalculos { get; }
+        IRepository<PlaniSugerencia> PlaniSugerencias { get; }
+        IRepository<PlaniLog> PlaniLogs { get; }
 
 
     }

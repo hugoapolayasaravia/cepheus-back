@@ -42,15 +42,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var jwt = builder.Configuration.GetSection("Jwt");
         var secretKey = jwt["SecretKey"];
 
-        // Falla rápido y ruidoso en vez de arrancar silenciosamente con una
-        // clave vacía o un placeholder conocido.
+        // Falla r pido y ruidoso en vez de arrancar silenciosamente con una
+        // clave vac a o un placeholder conocido.
         if (string.IsNullOrWhiteSpace(secretKey) ||
             secretKey.Contains("CAMBIAR", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                "Jwt:SecretKey no está configurado. En Development, corré " +
+                "Jwt:SecretKey no est  configurado. En Development, corr  " +
                 "'dotnet user-secrets set \"Jwt:SecretKey\" \"<clave-real>\"' desde Cepheus.API. " +
-                "En Production, configurá la variable de entorno Jwt__SecretKey.");
+                "En Production, configur  la variable de entorno Jwt__SecretKey.");
         }
 
         options.TokenValidationParameters = new TokenValidationParameters
@@ -70,14 +70,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// Personaliza la respuesta cuando el usuario está autenticado
+// Personaliza la respuesta cuando el usuario est  autenticado
 // pero no tiene los permisos requeridos para el endpoint.
 builder.Services.AddSingleton<
     IAuthorizationMiddlewareResultHandler,
     CustomAuthorizationMiddlewareResultHandler>();
 
-// CORS: los orígenes permitidos vienen de appsettings
-// (Cors:AllowedOrigins), no están hardcodeados acá.
+// CORS: los or genes permitidos vienen de appsettings
+// (Cors:AllowedOrigins), no est n hardcodeados ac .
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(CorsPolicyName, policy =>
@@ -122,7 +122,7 @@ builder.Services.AddRateLimiter(options =>
         {
             Status = StatusCodes.Status429TooManyRequests,
             Title = "Demasiados intentos",
-            Detail = "Se superó el límite de intentos permitidos. Intente nuevamente en un minuto.",
+            Detail = "Se super  el l mite de intentos permitidos. Intente nuevamente en un minuto.",
             Instance = context.HttpContext.Request.Path,
             Type = "https://httpstatuses.com/429"
         };
@@ -150,10 +150,10 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-// Seed del árbol de Administración:
+// Seed del  rbol de Administraci n:
 // Modulo "ADMIN" -> Submodulo "SEG" ->
 // USERS / ROLES / MODULOS / SUBMODULOS / PROGRAMAS / PERMISSIONS.
-// También sincroniza el rol Administrador con todo lo sembrado.
+// Tambi n sincroniza el rol Administrador con todo lo sembrado.
 // Es idempotente.
 using (var scope = app.Services.CreateScope())
 {
@@ -163,6 +163,7 @@ using (var scope = app.Services.CreateScope())
     //await AdministracionSeeder.SeedAsync(dbContext);
     //await ComunesSeeder.SeedAsync(dbContext);
     //await LogisticaSeeder.SeedAsync(dbContext);
+    await PlanificaComprasSeeder.SeedAsync(dbContext);
 }
 
 app.UseExceptionHandling();

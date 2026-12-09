@@ -15,7 +15,7 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
     {
         public static void MapOrdenesCompraAdministracionEndpoints(this IEndpointRouteBuilder app)
         {
-            var group = app.MapGroup("/api/logistica/transacciones/ordenes-compra-administracion")
+            var group = app.MapGroup("/api/contabilidad/transacciones/ordenes-compra-administracion")
                 .WithTags("Órdenes de Compra de Administración (Logística)")
                 .RequireAuthorization();
 

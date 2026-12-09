@@ -24,7 +24,7 @@ public static class LogisticaTransaccionesEndpointsExtensions
         app.MapCierresMensualesEndpoints();
         app.MapReporteCierreEndpoints();
         app.MapOrdenesCompraAdministracionEndpoints();
-
+        app.MapPlanificaComprasEndpoints();
 
         return app;
     }

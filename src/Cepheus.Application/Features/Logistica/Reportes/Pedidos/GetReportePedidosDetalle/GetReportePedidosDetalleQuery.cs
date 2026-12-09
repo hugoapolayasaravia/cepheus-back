@@ -7,6 +7,7 @@ namespace Cepheus.Application.Features.Logistica.Reportes.Pedidos.GetReportePedi
 /// Los filtros en null equivalen a "T" (todos). FechaDesde/FechaHasta filtran por la fecha de registro del pedido.
 /// </summary>
 /// <param name="EstadoCode">Estado del pedido (ej. 1 pendiente, 9 aprobado, 4 anulado).</param>
+/// <param name="TipoValeCode">Tipo de vale del pedido ("Pedido por" del legacy, Codigo_Con).</param>
 /// <param name="Usuario">Usuario que registró el pedido.</param>
 public sealed record GetReportePedidosDetalleQuery(
     string? PlantaCode,
@@ -15,4 +16,5 @@ public sealed record GetReportePedidosDetalleQuery(
     DateTime FechaDesde,
     DateTime FechaHasta,
     string? Usuario,
-    string? TipoPedidoCode) : IRequest<ReportePedidosDetalleResponse>;
+    string? TipoPedidoCode,
+    string? TipoValeCode = null) : IRequest<ReportePedidosDetalleResponse>;

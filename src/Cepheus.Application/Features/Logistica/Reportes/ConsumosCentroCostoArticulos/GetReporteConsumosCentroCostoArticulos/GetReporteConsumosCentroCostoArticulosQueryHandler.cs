@@ -87,7 +87,8 @@ public sealed class GetReporteConsumosCentroCostoArticulosQueryHandler
                 FamNombre = d.Articulo.SubFamilia.Familia.Name,
                 d.Vale.OrdenTrabajoCode,
                 d.Vale.Estado,
-                d.Vale.TipoValeCode
+                d.Vale.TipoValeCode,
+                TipoValeNombre = d.Vale.TipoVale.Name
             }).ToListAsync(ct);
 
             filas.AddRange(datos.Select(x => new ReporteConsumoCentroCostoArticuloFilaResponse(
@@ -97,7 +98,7 @@ public sealed class GetReporteConsumosCentroCostoArticulosQueryHandler
                 x.ArticuloCode, x.ArticuloNombre, x.UnidadMedidaCode, x.Cantidad, x.Precio, x.Total,
                 ReporteRules.NombreTrabajador(x.Trabajador),
                 x.SfaCode, x.SfaNombre, x.FamCode, x.FamNombre,
-                x.OrdenTrabajoCode, ReporteRules.Descripcion(x.Estado), x.TipoValeCode)));
+                x.OrdenTrabajoCode, ReporteRules.Descripcion(x.Estado), x.TipoValeCode, x.TipoValeNombre)));
         }
 
         if (fuente is "T" or "S")
@@ -154,7 +155,8 @@ public sealed class GetReporteConsumosCentroCostoArticulosQueryHandler
                 FamNombre = d.Articulo.SubFamilia.Familia.Name,
                 d.OrdenTrabajoCode,
                 Estado = d.Salida.Estado,
-                d.TipoValeCode
+                d.TipoValeCode,
+                TipoValeNombre = d.TipoVale.Name
             }).ToListAsync(ct);
 
             filas.AddRange(datos.Select(x => new ReporteConsumoCentroCostoArticuloFilaResponse(
@@ -164,7 +166,7 @@ public sealed class GetReporteConsumosCentroCostoArticulosQueryHandler
                 x.ArticuloCode, x.ArticuloNombre, x.UnidadMedidaCode, x.Cantidad, x.Precio, x.Total,
                 ReporteRules.NombreTrabajador(x.Trabajador),
                 x.SfaCode, x.SfaNombre, x.FamCode, x.FamNombre,
-                x.OrdenTrabajoCode, ReporteRules.Descripcion(x.Estado), x.TipoValeCode)));
+                x.OrdenTrabajoCode, ReporteRules.Descripcion(x.Estado), x.TipoValeCode, x.TipoValeNombre)));
         }
 
         // Legacy: ORDER BY 1, 2 desc (vale y fecha como texto dd/MM/yyyy); acá la fecha se ordena como fecha.

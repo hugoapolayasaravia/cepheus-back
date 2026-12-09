@@ -20,6 +20,7 @@ public sealed class GetReportePedidosDetalleQueryHandler
         var planta = ReporteRules.Filtro(request.PlantaCode);
         var scc = ReporteRules.Filtro(request.SubCentroCostoCode);
         var tipo = ReporteRules.Filtro(request.TipoPedidoCode);
+        var tipoVale = ReporteRules.Filtro(request.TipoValeCode);
         var usuario = string.IsNullOrWhiteSpace(request.Usuario) || ReporteRules.EsTodos(request.Usuario)
             ? null
             : request.Usuario.Trim();
@@ -30,6 +31,7 @@ public sealed class GetReportePedidosDetalleQueryHandler
         if (planta is not null) q = q.Where(p => p.PlantaCode == planta);
         if (scc is not null) q = q.Where(p => p.SubCentroCostoCode == scc);
         if (tipo is not null) q = q.Where(p => p.TipoPedidoCode == tipo);
+        if (tipoVale is not null) q = q.Where(p => p.TipoValeCode == tipoVale);
         if (usuario is not null) q = q.Where(p => p.CreatedBy == usuario);
         if (request.EstadoCode.HasValue)
         {

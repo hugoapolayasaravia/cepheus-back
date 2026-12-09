@@ -114,5 +114,44 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Logistica
 
         private IRepository<OrdenCompraAdministracionDetalle>? _ordenCompraAdministracionDetalles;
         public IRepository<OrdenCompraAdministracionDetalle> OrdenCompraAdministracionDetalles => _ordenCompraAdministracionDetalles ??= new Repository<OrdenCompraAdministracionDetalle>(_context);
+
+        // Planificación de Compras (pln_*)
+        private IRepository<PlaniConfig>? _planiConfigs;
+        public IRepository<PlaniConfig> PlaniConfigs => _planiConfigs ??= new Repository<PlaniConfig>(_context);
+
+        private IRepository<PlaniFormulaConcepto>? _planiFormulaConceptos;
+        public IRepository<PlaniFormulaConcepto> PlaniFormulaConceptos => _planiFormulaConceptos ??= new Repository<PlaniFormulaConcepto>(_context);
+
+        private IRepository<PlaniFormulaOpcion>? _planiFormulaOpciones;
+        public IRepository<PlaniFormulaOpcion> PlaniFormulaOpciones => _planiFormulaOpciones ??= new Repository<PlaniFormulaOpcion>(_context);
+
+        private IRepository<PlaniFormulaParametro>? _planiFormulaParametros;
+        public IRepository<PlaniFormulaParametro> PlaniFormulaParametros => _planiFormulaParametros ??= new Repository<PlaniFormulaParametro>(_context);
+
+        private IRepository<PlaniFiltro>? _planiFiltros;
+        public IRepository<PlaniFiltro> PlaniFiltros => _planiFiltros ??= new Repository<PlaniFiltro>(_context);
+
+        private IRepository<PlaniArticuloParam>? _planiArticuloParams;
+        public IRepository<PlaniArticuloParam> PlaniArticuloParams => _planiArticuloParams ??= new Repository<PlaniArticuloParam>(_context);
+
+        private IRepository<PlaniConsumoHist>? _planiConsumoHists;
+        public IRepository<PlaniConsumoHist> PlaniConsumoHists => _planiConsumoHists ??= new Repository<PlaniConsumoHist>(_context);
+
+        private IRepository<PlaniLeadTimeHist>? _planiLeadTimeHists;
+        public IRepository<PlaniLeadTimeHist> PlaniLeadTimeHists => _planiLeadTimeHists ??= new Repository<PlaniLeadTimeHist>(_context);
+
+        private IRepository<PlaniCorrida>? _planiCorridas;
+        public IRepository<PlaniCorrida> PlaniCorridas => _planiCorridas ??= new Repository<PlaniCorrida>(_context);
+
+        private IRepository<PlaniCalculo>? _planiCalculos;
+        public IRepository<PlaniCalculo> PlaniCalculos => _planiCalculos ??= new Repository<PlaniCalculo>(_context);
+
+        private IRepository<PlaniSugerencia>? _planiSugerencias;
+        public IRepository<PlaniSugerencia> PlaniSugerencias => _planiSugerencias ??= new Repository<PlaniSugerencia>(_context);
+
+        private IRepository<PlaniLog>? _planiLogs;
+        public IRepository<PlaniLog> PlaniLogs => _planiLogs ??= new Repository<PlaniLog>(_context);
     }
+
+
 }

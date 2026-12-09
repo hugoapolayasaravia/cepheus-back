@@ -31,4 +31,5 @@ public sealed record ReporteConsumoCentroCostoArticuloFilaResponse(
     string FamiliaNombre,
     string? OrdenTrabajoCode,
     string Estado,
-    string TipoValeCode);
+    string TipoValeCode,
+    string? TipoValeNombre = null);
