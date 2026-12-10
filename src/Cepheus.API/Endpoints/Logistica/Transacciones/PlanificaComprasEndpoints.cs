@@ -1,7 +1,11 @@
+using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Articulos.GetArticulosPlani;
+using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Articulos.UpdateArticuloPlani;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Config.GetPlaniConfig;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Config.UpdatePlaniConfig;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.DeleteCorrida;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.EjecutarCorrida;
+using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.ExportSugerencias;
+using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.GenerarPedido;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.GetCorridas;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.GetCorridaSugerencias;
 using Cepheus.Application.Features.Logistica.Transacciones.PlanificaCompras.Corridas.GetDetalleCalculo;
@@ -19,7 +23,7 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones;
 /// <summary>
 /// Planificación de Compras (legacy: tablas pln_* y SP pln_sp_*). Una sola opción, un solo endpoint base.
 /// Permisos del programa PLANIFICACOMPRAS: VIEW (consultar), CREATE (ejecutar corrida, crear / copiar filtros),
-/// UPDATE (parámetros y fórmulas), DELETE (eliminar corridas y filtros).
+/// (CREATE también genera el pedido desde las sugerencias), UPDATE (parámetros por artículo, parámetros y fórmulas), DELETE (eliminar corridas y filtros).
 /// </summary>
 public static class PlanificaComprasEndpoints
 {
@@ -66,6 +70,43 @@ public static class PlanificaComprasEndpoints
         .WithName("GetPeriodosPendientesPlanificacion")
         .RequireAuthorization("PLANIFICACOMPRAS.VIEW");
 
+        group.MapGet("/{plantaCode}/corridas/{periodCode}/{numeroProceso}/export/excel", async (
+            string plantaCode, string periodCode, string numeroProceso, bool? soloPendientes, bool? soloConSugerencia, ISender sender) =>
+        {
+            var file = await sender.Send(new ExportSugerenciasQuery(
+                plantaCode, periodCode, numeroProceso, soloPendientes ?? true, soloConSugerencia ?? false));
+            return Results.File(file.Content, file.ContentType, file.FileName);
+        })
+        .WithName("ExportSugerenciasPlanificacion")
+        .RequireAuthorization("PLANIFICACOMPRAS.EXPORT_EXCEL");
+
+        group.MapPost("/{plantaCode}/corridas/{periodCode}/{numeroProceso}/generar-pedido", async (
+            string plantaCode, string periodCode, string numeroProceso, GenerarPedidoRequest body, ISender sender) =>
+            Results.Ok(await sender.Send(new GenerarPedidoCommand(
+                plantaCode, periodCode, numeroProceso,
+                body.TipoPedidoCode, body.TipoValeCode, body.TramiteCode, body.SubCentroCostoCode,
+                body.TrabajadorCode, body.UnidadNegocioCode, body.FechaEntrega, body.Observaciones, body.Lineas))))
+        .WithName("GenerarPedidoPlanificacion")
+        .RequireAuthorization("PLANIFICACOMPRAS.CREATE");
+
+        // ------------------------------------------------------------------ parámetros por artículo
+        group.MapGet("/{plantaCode}/articulos", async (
+            string plantaCode, string? search, string? metodo, int? pageNumber, int? pageSize, ISender sender) =>
+            Results.Ok(await sender.Send(new GetArticulosPlaniQuery
+            {
+                PlantaCode = plantaCode, Search = search, Metodo = metodo, PageNumber = pageNumber, PageSize = pageSize
+            })))
+        .WithName("GetArticulosPlanificacion")
+        .RequireAuthorization("PLANIFICACOMPRAS.VIEW");
+
+        group.MapPut("/{plantaCode}/articulos/{articuloCode}", async (
+            string plantaCode, string articuloCode, UpdateArticuloPlaniRequest body, ISender sender) =>
+            Results.Ok(await sender.Send(new UpdateArticuloPlaniCommand(
+                plantaCode, articuloCode, body.StockMinimo, body.StockMaximo,
+                body.StockSeguridad, body.LoteCompra, body.MultiploCompra))))
+        .WithName("UpdateArticuloPlanificacion")
+        .RequireAuthorization("PLANIFICACOMPRAS.UPDATE");
+
         // ------------------------------------------------------------------ filtros
         group.MapGet("/{plantaCode}/filtros", async (string plantaCode, ISender sender) =>
             Results.Ok(await sender.Send(new GetFiltrosQuery(plantaCode))))
@@ -111,5 +152,23 @@ public static class PlanificaComprasEndpoints
 }
 
 public sealed record UpdatePlaniConfigRequest(string Valor);
+
+public sealed record GenerarPedidoRequest(
+    string TipoPedidoCode,
+    string TipoValeCode,
+    string TramiteCode,
+    string SubCentroCostoCode,
+    string TrabajadorCode,
+    string UnidadNegocioCode,
+    DateTime FechaEntrega,
+    string? Observaciones,
+    IReadOnlyList<GenerarPedidoLinea> Lineas);
+
+public sealed record UpdateArticuloPlaniRequest(
+    decimal StockMinimo,
+    decimal StockMaximo,
+    decimal StockSeguridad,
+    decimal LoteCompra,
+    decimal MultiploCompra);
 
 public sealed record SetFormulaActivaRequest(string OpcionCode);

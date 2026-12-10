@@ -49,7 +49,7 @@ public sealed class GetCorridaSugerenciasQueryHandler
                 Fabricante = s.Articulo.ManufacturerCode,
                 s.StockActual, s.StockTransito, s.StockPrevisto, s.PuntoPedido, s.StockMinimo, s.StockMaximo,
                 s.CantidadSugerida, s.PrecioPromedio, s.ValorSugerido,
-                s.FechaGeneracion, s.FechaEntregaEstimada, s.Estado, s.Motivo
+                s.FechaGeneracion, s.FechaEntregaEstimada, s.Estado, s.Motivo, s.PedidoCode
             })
             .ToListAsync(ct);
 
@@ -58,7 +58,7 @@ public sealed class GetCorridaSugerenciasQueryHandler
             s.Metodo?.ToString(), s.Abc?.ToString(), s.ProveedorCode, s.Fabricante,
             s.StockActual, s.StockTransito, s.StockPrevisto, s.PuntoPedido, s.StockMinimo, s.StockMaximo,
             s.CantidadSugerida, s.PrecioPromedio, s.ValorSugerido,
-            s.FechaGeneracion, s.FechaEntregaEstimada, s.Estado.ToString(), s.Motivo)).ToList();
+            s.FechaGeneracion, s.FechaEntregaEstimada, s.Estado.ToString(), s.Motivo, s.PedidoCode)).ToList();
 
         var resumen = filas
             .GroupBy(s => new { s.Metodo, s.Abc })

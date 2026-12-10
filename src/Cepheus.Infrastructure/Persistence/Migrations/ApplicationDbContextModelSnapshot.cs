@@ -14509,6 +14509,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(6)
                         .HasColumnType("nvarchar(6)");
 
+                    b.Property<string>("PedidoCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
                     b.Property<string>("PlanificadorCode")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");

@@ -248,7 +248,9 @@ public static class PlaniMotor
                 Precio: precio,
                 // Legacy: ISNULL(IND_DECIMAL, 'N') = 'N' => sin decimales.
                 PermiteDecimales: art.IndDecimal is not null
-                                  && !string.Equals(art.IndDecimal.Trim(), "N", StringComparison.OrdinalIgnoreCase));
+                                  && !string.Equals(art.IndDecimal.Trim(), "N", StringComparison.OrdinalIgnoreCase),
+                LoteCompra: param.LoteCompra ?? 0m,
+                MultiploCompra: param.MultiploCompra ?? 0m);
 
             var r = PlaniCalculator.Calcular(entrada, opciones, prm, factor);
 

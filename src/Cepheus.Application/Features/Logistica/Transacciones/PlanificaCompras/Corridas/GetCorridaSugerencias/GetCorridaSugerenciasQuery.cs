@@ -53,4 +53,5 @@ public sealed record SugerenciaLineaResponse(
     DateTime FechaGeneracion,
     DateTime? FechaEntregaEstimada,
     string Estado,
-    string? Motivo);
+    string? Motivo,
+    string? PedidoCode);

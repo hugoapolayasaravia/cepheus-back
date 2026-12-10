@@ -40,6 +40,9 @@ public class PlaniSugerencia : IAuditableEntity
     public EstadoPlaniSugerencia Estado { get; set; } = EstadoPlaniSugerencia.Pendiente;
     public string? Motivo { get; set; }
 
+    /// <summary>Pedido generado desde esta sugerencia (Estado = Procesada). Código '7' + 5 dígitos, de la planta de la corrida.</summary>
+    public string? PedidoCode { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public string? CreatedBy { get; set; }
     public DateTime? UpdatedAt { get; set; }

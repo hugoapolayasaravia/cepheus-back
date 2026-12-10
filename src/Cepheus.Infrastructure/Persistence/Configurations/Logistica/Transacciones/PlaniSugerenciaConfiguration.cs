@@ -30,6 +30,7 @@ public class PlaniSugerenciaConfiguration : IEntityTypeConfiguration<PlaniSugere
         builder.Property(x => x.PrecioPromedio).HasPrecision(14, 4);
         builder.Property(x => x.ValorSugerido).HasPrecision(18, 4);
         builder.Property(x => x.Motivo).HasMaxLength(200);
+        builder.Property(x => x.PedidoCode).HasMaxLength(6);
 
         builder.Property(x => x.CreatedBy).HasMaxLength(250);
         builder.Property(x => x.UpdatedBy).HasMaxLength(250);

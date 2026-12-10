@@ -19,7 +19,9 @@ public sealed record PlaniArticuloEntrada(
     decimal StockActual,
     decimal StockTransito,
     decimal Precio,
-    bool PermiteDecimales);
+    bool PermiteDecimales,
+    decimal LoteCompra = 0m,
+    decimal MultiploCompra = 0m);
 
 public sealed record PlaniArticuloResultado(
     decimal ConsumoPromedioUsado,
@@ -251,34 +253,77 @@ public static class PlaniCalculator
     // ---------------------------------------------------------------- sugerencia
 
     /// <summary>
-    /// Cantidad a comprar (sin redondear). No se sugiere nada sin consumo ni stock. Dispara cuando el stock previsto
-    /// (actual + en tránsito) llega al punto de pedido o al mínimo: repone hasta el máximo; sin máximo útil sugiere un mes
-    /// de consumo, y como último recurso 1 unidad.
+    /// ¿Se dispara la compra? Según el método del artículo:
+    ///   STM = regla binaria, solo el stock mínimo (previsto &lt;= mínimo);
+    ///   CPM y SIC = solo el punto de pedido (previsto &lt;= PP);
+    ///   sin método = cualquiera de los dos (como el legacy).
+    /// El stock previsto es stock actual + en tránsito.
     /// </summary>
-    public static decimal CantidadSugerida(decimal consumoUsado, decimal previsto, decimal puntoPedido, decimal minimo, decimal maximo)
+    public static bool Dispara(MetodoPlanificacion? metodo, decimal consumoUsado, decimal previsto, decimal puntoPedido, decimal minimo)
     {
-        if (consumoUsado == 0m && previsto == 0m)
-            return 0m;
-
-        if (previsto <= puntoPedido || previsto <= minimo)
+        switch (metodo)
         {
-            if (maximo > previsto) return maximo - previsto;
-            if (consumoUsado > 0m) return consumoUsado;
-            return 1m;
+            case MetodoPlanificacion.STM:
+                // Sin mínimo definido ni stock no hay nada que reponer.
+                return minimo > 0m && previsto <= minimo;
+            case MetodoPlanificacion.CPM:
+            case MetodoPlanificacion.SIC:
+                return !(consumoUsado == 0m && previsto == 0m) && previsto <= puntoPedido;
+            default:
+                return !(consumoUsado == 0m && previsto == 0m) && (previsto <= puntoPedido || previsto <= minimo);
         }
-
-        return 0m;
     }
 
-    public static string Motivo(decimal consumoUsado, decimal previsto, decimal puntoPedido, decimal minimo)
+    /// <summary>
+    /// Cantidad a comprar (sin redondear a unidades). Solo si <see cref="Dispara"/>.
+    ///   STM: repone hasta mínimo + lote de compra; sin lote, hasta el máximo; sin máximo, un mes de consumo (o 1 unidad).
+    ///   CPM y SIC (y sin método): repone hasta el máximo; sin máximo útil, un mes de consumo; como último recurso 1 unidad.
+    /// Después se respeta el lote mínimo de compra (si lo hay) y se sube al siguiente múltiplo de compra.
+    /// </summary>
+    public static decimal CantidadSugerida(
+        MetodoPlanificacion? metodo, decimal consumoUsado, decimal previsto, decimal puntoPedido,
+        decimal minimo, decimal maximo, decimal lote, decimal multiplo)
     {
+        if (!Dispara(metodo, consumoUsado, previsto, puntoPedido, minimo))
+            return 0m;
+
+        decimal objetivo;
+        if (metodo == MetodoPlanificacion.STM && lote > 0m)
+            objetivo = minimo + lote;
+        else
+            objetivo = maximo;
+
+        decimal cantidad;
+        if (objetivo > previsto) cantidad = objetivo - previsto;
+        else if (consumoUsado > 0m) cantidad = consumoUsado;
+        else cantidad = 1m;
+
+        if (lote > 0m && cantidad < lote) cantidad = lote;
+        if (multiplo > 0m) cantidad = Math.Ceiling(cantidad / multiplo) * multiplo;
+
+        return cantidad;
+    }
+
+    public static string Motivo(
+        MetodoPlanificacion? metodo, decimal consumoUsado, decimal previsto, decimal puntoPedido, decimal minimo)
+    {
+        if (metodo == MetodoPlanificacion.STM)
+        {
+            if (minimo <= 0m)
+                return "Sin stock mínimo definido (ignorado)";
+
+            return previsto <= minimo
+                ? $"Dispara por mínimo: stock {Fmt(previsto)} <= Min {Fmt(minimo)}"
+                : $"Stock suficiente: stock {Fmt(previsto)} > Min {Fmt(minimo)}";
+        }
+
         if (consumoUsado == 0m && previsto == 0m)
             return "Sin consumo ni stock (ignorado)";
 
         if (previsto <= puntoPedido)
             return $"Dispara por consumo: stock {Fmt(previsto)} <= PP {Fmt(puntoPedido)}";
 
-        if (previsto <= minimo)
+        if (metodo is null && previsto <= minimo)
             return $"Dispara por mínimo: stock {Fmt(previsto)} <= Min {Fmt(minimo)}";
 
         return $"Stock suficiente: stock {Fmt(previsto)} > PP {Fmt(puntoPedido)}";
@@ -296,14 +341,32 @@ public static class PlaniCalculator
 
         var leadTime = LeadTimeUsado(opciones.LeadTime, e.LeadTimeReal, e.LeadTimePactado, p.LeadTimeDefaultDias);
 
-        // SIC: stock de seguridad estadístico y punto de pedido = demanda en el lead time + ese stock de seguridad.
+        // Stock de seguridad y punto de pedido:
+        //   SIC: estadístico, PP = demanda en el lead time + SS.
+        //   CPM / STM: si el planificador definió un stock de seguridad fijo en el artículo, PP = demanda + ese SS;
+        //   si no, se usa el colchón % (fórmula PP activa) y el SS informado es ese colchón.
         var esSic = e.Metodo == MetodoPlanificacion.SIC;
-        var stockSeguridad = esSic
-            ? StockSeguridadSic(ZPorNivelServicio(p), leadTime, e.DesviacionConsumoMensual, consumoDiario, e.DesviacionLeadTime, p.DiasMes)
-            : e.StockSeguridad;
+        var demandaLeadTime = consumoDiario * leadTime;
+        char opcionPp;
+        decimal stockSeguridad;
+        if (esSic)
+        {
+            stockSeguridad = StockSeguridadSic(ZPorNivelServicio(p), leadTime, e.DesviacionConsumoMensual, consumoDiario, e.DesviacionLeadTime, p.DiasMes);
+            opcionPp = 'B';
+        }
+        else if (e.StockSeguridad > 0m)
+        {
+            stockSeguridad = e.StockSeguridad;
+            opcionPp = 'B';
+        }
+        else
+        {
+            opcionPp = opciones.PuntoPedido;
+            stockSeguridad = opcionPp is not 'B' and not 'C' ? demandaLeadTime * factorColchon / 100m : 0m;
+        }
 
         var puntoPedido = Redondear(
-            PuntoPedido(esSic ? 'B' : opciones.PuntoPedido, consumoDiario, leadTime, factorColchon, stockSeguridad), e.PermiteDecimales);
+            PuntoPedido(opcionPp, consumoDiario, leadTime, factorColchon, stockSeguridad), e.PermiteDecimales);
         var maximo = Redondear(
             StockMaximo(opciones.StockMaximo, consumoUsado, e.Abc, e.StockMaximoBase, p), e.PermiteDecimales);
         var minimo = Redondear(
@@ -312,7 +375,8 @@ public static class PlaniCalculator
         var previsto = e.StockActual + e.StockTransito;
 
         var sugerida = Redondear(
-            CantidadSugerida(consumoUsado, previsto, puntoPedido, minimo, maximo), e.PermiteDecimales);
+            CantidadSugerida(e.Metodo, consumoUsado, previsto, puntoPedido, minimo, maximo, e.LoteCompra, e.MultiploCompra),
+            e.PermiteDecimales);
 
         return new PlaniArticuloResultado(
             ConsumoPromedioUsado: consumoUsado,
@@ -325,7 +389,7 @@ public static class PlaniCalculator
             StockPrevisto: previsto,
             CantidadSugerida: sugerida,
             ValorSugerido: sugerida * e.Precio,
-            Motivo: Motivo(consumoUsado, previsto, puntoPedido, minimo),
+            Motivo: Motivo(e.Metodo, consumoUsado, previsto, puntoPedido, minimo),
             Disparo: sugerida > 0m);
     }
 }
