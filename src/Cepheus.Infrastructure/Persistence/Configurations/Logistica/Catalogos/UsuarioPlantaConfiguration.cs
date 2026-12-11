@@ -16,6 +16,8 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Logistica.Catalogos
                 .IsRequired()
                 .HasColumnType("char(2)");
 
+            builder.Property(x => x.IsPrincipal).HasDefaultValue(false);
+
             builder.Property(x => x.CreatedBy).HasMaxLength(250);
             builder.Property(x => x.UpdatedBy).HasMaxLength(250);
 

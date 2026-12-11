@@ -19,5 +19,17 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
         public string? ProveedorCode { get; set; }
         /// <summary>@Codigo_Est: Pendiente o Cancelado.</summary>
         public string? Estado { get; set; }
+
+        /// <summary>Fecha de emisión: desde.</summary>
+        public DateTime? DateFrom { get; set; }
+
+        /// <summary>Fecha de emisión: hasta (incluye el día).</summary>
+        public DateTime? DateTo { get; set; }
+
+        /// <summary>Fecha de proceso (alta del registro): desde.</summary>
+        public DateTime? ProcessDateFrom { get; set; }
+
+        /// <summary>Fecha de proceso (alta del registro): hasta (incluye el día).</summary>
+        public DateTime? ProcessDateTo { get; set; }
     }
 }

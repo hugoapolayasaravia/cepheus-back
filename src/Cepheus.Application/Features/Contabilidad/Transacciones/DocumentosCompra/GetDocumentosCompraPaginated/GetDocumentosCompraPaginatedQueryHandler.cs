@@ -50,6 +50,30 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 query = query.Where(d => d.Estado == estado);
             }
 
+            if (request.DateFrom.HasValue)
+            {
+                var emisionDesde = request.DateFrom.Value.Date;
+                query = query.Where(d => d.FechaEmision >= emisionDesde);
+            }
+
+            if (request.DateTo.HasValue)
+            {
+                var emisionHasta = request.DateTo.Value.Date.AddDays(1);
+                query = query.Where(d => d.FechaEmision < emisionHasta);
+            }
+
+            if (request.ProcessDateFrom.HasValue)
+            {
+                var procesoDesde = request.ProcessDateFrom.Value.Date;
+                query = query.Where(d => d.CreatedAt >= procesoDesde);
+            }
+
+            if (request.ProcessDateTo.HasValue)
+            {
+                var procesoHasta = request.ProcessDateTo.Value.Date.AddDays(1);
+                query = query.Where(d => d.CreatedAt < procesoHasta);
+            }
+
             var sortDesc = request.SortDesc ?? true;
             var pageNumber = request.PageNumber ?? 1;
             var pageSize = request.PageSize ?? 10;

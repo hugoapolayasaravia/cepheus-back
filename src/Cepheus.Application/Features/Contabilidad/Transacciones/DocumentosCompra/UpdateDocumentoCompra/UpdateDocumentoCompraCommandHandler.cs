@@ -1,6 +1,7 @@
 ﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Common;
 using Cepheus.Domain.Contabilidad.Enum;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,6 +50,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 throw new InvalidOperationException(
                     $"El documento ya generó el asiento de provisión {doc.AsientoProvisionCode} y no admite edición.");
             }
+
+            await DocumentoCompraEdicionRules.EnsureNotInDetraccionAsync(_uow, doc, "edición", cancellationToken);
 
             var monedaCode = request.MonedaCode.Trim().ToUpperInvariant();
             var esSoles = monedaCode == DocumentoCompraRules.MonedaSoles;

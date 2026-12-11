@@ -9654,6 +9654,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<bool>("IsPrincipal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -12487,6 +12492,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(2)")
                         .IsFixedLength();
 
+                    b.Property<string>("CorreoEnviadoA")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CorreoEnviadoAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CorreoEnviadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -12537,6 +12553,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("char(3)");
+
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("MotivoRetraso")
                         .HasMaxLength(100)

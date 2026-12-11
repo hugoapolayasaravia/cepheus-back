@@ -27,6 +27,9 @@ namespace Cepheus.Domain.Logistica.Catalogos
         public string PlantaCode { get; set; } = default!;
         public Planta Planta { get; set; } = default!;
 
+        /// <summary>Planta principal del usuario: la que se propone por defecto en todas las transacciones. Solo una por usuario.</summary>
+        public bool IsPrincipal { get; set; }
+
         // Auditoría (IAuditableEntity)
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }

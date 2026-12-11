@@ -1,10 +1,15 @@
-﻿using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.CreateDocumentoCompra;
+﻿using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DeleteDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.CreateDocumentoCompra;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetDocumentoCompraByKey;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetDocumentosCompraPaginated;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.UpdateDocumentoCompra;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.CreateDocumentoCompraDetalle;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.DeleteDocumentoCompraDetalle;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.UpdateDocumentoCompraDetalle;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraAsiento.EliminarAsientoDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraAsiento.GenerarAsientoDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetCancelacionesDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.ActualizarReferenciaDocumentoCompra;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
@@ -58,6 +63,15 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .WithName("UpdateDocumentoCompra")
             .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
 
+            group.MapDelete("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>
+            {
+                await sender.Send(new DeleteDocumentoCompraCommand(comprobantePagoCode, proveedorCode, numeroDocumento));
+                return Results.NoContent();
+            })
+            .WithName("DeleteDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.DELETE");
+
             group.MapPost("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/detalles", async (
                 string comprobantePagoCode, string proveedorCode, string numeroDocumento,
                 CreateDocumentoCompraDetalleCommand command, ISender sender) =>
@@ -93,6 +107,39 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
                     new DeleteDocumentoCompraDetalleCommand(comprobantePagoCode, proveedorCode, numeroDocumento, item))))
             .WithName("DeleteDocumentoCompraDetalle")
             .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
+
+            group.MapGet("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/cancelaciones", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>
+                Results.Ok(await sender.Send(new GetCancelacionesDocumentoCompraQuery(comprobantePagoCode, proveedorCode, numeroDocumento))))
+            .WithName("GetCancelacionesDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.VIEW");
+
+            // «M.Referencia»: en una nota de débito solo se corrige el documento de referencia.
+            group.MapPut("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/referencia", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento,
+                ActualizarReferenciaDocumentoCompraBody body, ISender sender) =>
+            {
+                await sender.Send(new ActualizarReferenciaDocumentoCompraCommand(
+                    comprobantePagoCode, proveedorCode, numeroDocumento, body.TipoReferencia, body.NumeroReferencia));
+                return Results.NoContent();
+            })
+            .WithName("ActualizarReferenciaDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
+
+            // Asiento de provisión del documento (botón «Asientos» del legacy).
+            group.MapPost("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/asiento", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento,
+                GenerarAsientoDocumentoCompraBody body, ISender sender) =>
+                Results.Ok(await sender.Send(new GenerarAsientoDocumentoCompraCommand(
+                    comprobantePagoCode, proveedorCode, numeroDocumento, body.Anio, body.Mes))))
+            .WithName("GenerarAsientoDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
+
+            group.MapDelete("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/asiento", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>
+                Results.Ok(await sender.Send(new EliminarAsientoDocumentoCompraCommand(comprobantePagoCode, proveedorCode, numeroDocumento))))
+            .WithName("EliminarAsientoDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
         }
 
         private static bool KeyMatches(
@@ -102,4 +149,8 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
                && string.Equals(routePrv, bodyPrv, StringComparison.OrdinalIgnoreCase)
                && string.Equals(routeNumero, bodyNumero, StringComparison.Ordinal);
     }
+
+    public record GenerarAsientoDocumentoCompraBody(string Anio, string Mes);
+
+    public record ActualizarReferenciaDocumentoCompraBody(string TipoReferencia, string NumeroReferencia);
 }

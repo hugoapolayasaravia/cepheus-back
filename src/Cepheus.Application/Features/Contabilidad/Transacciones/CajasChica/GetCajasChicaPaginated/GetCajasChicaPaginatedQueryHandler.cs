@@ -41,6 +41,18 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Get
                 query = query.Where(c => c.IssueDate < to);
             }
 
+            if (request.ProcessDateFrom.HasValue)
+            {
+                var processFrom = request.ProcessDateFrom.Value.Date;
+                query = query.Where(c => c.CreatedAt >= processFrom);
+            }
+
+            if (request.ProcessDateTo.HasValue)
+            {
+                var processTo = request.ProcessDateTo.Value.Date.AddDays(1);
+                query = query.Where(c => c.CreatedAt < processTo);
+            }
+
             if (!string.IsNullOrWhiteSpace(request.PlantaCode))
             {
                 var planta = CajaChicaRules.Normalize(request.PlantaCode);

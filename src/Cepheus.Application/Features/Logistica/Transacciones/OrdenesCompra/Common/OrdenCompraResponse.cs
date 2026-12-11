@@ -43,6 +43,10 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Com
         public string? AprobadoPor { get; set; }
         public DateTime? FechaAprobacion { get; set; }
         public string? MotivoRetraso { get; set; }
+        public string? MotivoAnulacion { get; set; }
+        public DateTime? CorreoEnviadoAt { get; set; }
+        public string? CorreoEnviadoPor { get; set; }
+        public string? CorreoEnviadoA { get; set; }
         public decimal NetoCompra { get; set; }
         public decimal IgvCompra { get; set; }
         public decimal TotalCompra { get; set; }
@@ -57,4 +61,4 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Com
         public DateTime? UpdatedAt { get; set; }
         public byte[] RowVersion { get; set; } = default!;
     }
-}
+}

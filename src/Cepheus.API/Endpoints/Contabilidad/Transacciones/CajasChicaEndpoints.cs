@@ -1,5 +1,6 @@
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.AnularCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.CancelarCajaChica;
+using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.GenerarDocumentosCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.ProvisionarCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.ReabrirCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.CreateCajaChica;
@@ -93,6 +94,14 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             })
             .WithName("ProvisionarCajaChica")
             .RequireAuthorization("CAJASCHICA.PROVISIONAR");
+
+            group.MapPost("/{codigo}/generar-documentos", async (string codigo, ISender sender) =>
+            {
+                var result = await sender.Send(new GenerarDocumentosCajaChicaCommand(codigo));
+                return Results.Ok(result);
+            })
+            .WithName("GenerarDocumentosCajaChica")
+            .RequireAuthorization("CAJASCHICA.GENERARDOCUMENTOS");
 
             group.MapPost("/{codigo}/reabrir", async (string codigo, ISender sender) =>
             {

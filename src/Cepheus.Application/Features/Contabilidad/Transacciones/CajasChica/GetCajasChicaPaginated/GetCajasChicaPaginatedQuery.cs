@@ -13,6 +13,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Get
         public string? Code { get; set; }
         public DateTime? DateFrom { get; set; }
         public DateTime? DateTo { get; set; }
+
+        /// <summary>Fecha de proceso (alta del registro, legacy FecProceso_chi): desde.</summary>
+        public DateTime? ProcessDateFrom { get; set; }
+
+        /// <summary>Fecha de proceso (alta del registro, legacy FecProceso_chi): hasta (incluye el día).</summary>
+        public DateTime? ProcessDateTo { get; set; }
         public string? PlantaCode { get; set; }
         public string? TrabajadorCode { get; set; }
 

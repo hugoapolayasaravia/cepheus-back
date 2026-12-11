@@ -83,6 +83,22 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cha
                 orden.FechaAprobacion = null;
             }
 
+            if (nuevoEstado == EstadoOrdenCompra.Anulado)
+            {
+                var motivo = request.Motivo?.Trim();
+                if (string.IsNullOrEmpty(motivo))
+                {
+                    throw new InvalidOperationException("Ingrese el motivo de la anulación.");
+                }
+
+                if (motivo.Length > 200)
+                {
+                    throw new InvalidOperationException("El motivo de la anulación no puede superar los 200 caracteres.");
+                }
+
+                orden.MotivoAnulacion = motivo;
+            }
+
             orden.Estado = nuevoEstado;
 
             await _uow.SaveChangesAsync(cancellationToken);

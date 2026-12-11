@@ -21,10 +21,21 @@ namespace Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.Create
         {
             var plantaCode = request.PlantaCode.Trim().ToUpperInvariant();
 
+            // La primera planta del usuario es su principal; si se pide otra como principal, se quita la anterior.
+            var otras = await _uow.Logistica.Catalogos.UsuariosPlanta.Query()
+                .Where(a => a.UserId == request.UserId)
+                .ToListAsync(cancellationToken);
+            var principal = request.IsPrincipal || otras.Count == 0;
+            if (principal)
+            {
+                foreach (var o in otras.Where(o => o.IsPrincipal)) o.IsPrincipal = false;
+            }
+
             var entity = new UsuarioPlanta
             {
                 UserId = request.UserId,
-                PlantaCode = plantaCode
+                PlantaCode = plantaCode,
+                IsPrincipal = principal
             };
 
             await _uow.Logistica.Catalogos.UsuariosPlanta.AddAsync(entity, cancellationToken);
@@ -41,6 +52,7 @@ namespace Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.Create
                     UserFullName = a.User.FirstName + " " + a.User.LastName,
                     PlantaCode = a.PlantaCode,
                     PlantaName = a.Planta.Name,
+                    IsPrincipal = a.IsPrincipal,
                     CreatedAt = a.CreatedAt,
                     UpdatedAt = a.UpdatedAt,
                     CreatedBy = a.CreatedBy,

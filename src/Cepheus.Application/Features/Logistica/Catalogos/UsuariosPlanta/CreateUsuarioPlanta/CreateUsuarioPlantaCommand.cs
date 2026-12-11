@@ -5,6 +5,7 @@ namespace Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.Create
 {
     public record CreateUsuarioPlantaCommand(
         int UserId,
-        string PlantaCode
+        string PlantaCode,
+        bool IsPrincipal = false
     ) : IRequest<UsuarioPlantaResponse>;
 }

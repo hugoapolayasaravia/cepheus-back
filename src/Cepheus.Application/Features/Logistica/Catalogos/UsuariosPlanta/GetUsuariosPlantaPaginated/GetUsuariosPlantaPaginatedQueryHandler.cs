@@ -59,6 +59,7 @@ namespace Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.GetUsu
                 UserFullName = a.User.FirstName + " " + a.User.LastName,
                 PlantaCode = a.PlantaCode,
                 PlantaName = a.Planta.Name,
+                IsPrincipal = a.IsPrincipal,
                 CreatedAt = a.CreatedAt,
                 UpdatedAt = a.UpdatedAt,
                 CreatedBy = a.CreatedBy,

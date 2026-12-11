@@ -35,6 +35,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             }
 
             DocumentoCompraEdicionRules.EnsureEditable(doc, "eliminar líneas");
+            await DocumentoCompraEdicionRules.EnsureNotInDetraccionAsync(_uow, doc, "eliminar líneas", cancellationToken);
 
             var detalle = doc.Detalles.FirstOrDefault(d => d.ItemNumber == request.ItemNumber);
             if (detalle is null)

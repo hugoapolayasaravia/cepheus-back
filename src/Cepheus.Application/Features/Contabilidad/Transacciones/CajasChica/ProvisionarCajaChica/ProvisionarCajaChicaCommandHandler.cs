@@ -135,7 +135,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Pro
                 // Documentos de compra (origen caja chica)
                 foreach (var d in conDocumento)
                 {
-                    var documento = await BuildDocumentoAsync(caja, d, formaPago.Days, asiento.Codigo, conDocumento, ct);
+                    var documento = await CajaChicaDocumentoBuilder.BuildAsync(_uow, caja, d, formaPago.Days, asiento.Codigo, conDocumento, ct);
                     await _uow.Contabilidad.Transacciones.DocumentosCompra.AddAsync(documento, ct);
                 }
 
@@ -186,98 +186,6 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Pro
             _uow.ClearTracking();
 
             return (await CajaChicaMapper.LoadAsync(_uow, code, cancellationToken))!;
-        }
-
-        private async Task<DocumentoCompra> BuildDocumentoAsync(
-            CajaChica caja, CajaChicaDetalle d, int diasFormaPago, string asientoCodigo,
-            IReadOnlyList<CajaChicaDetalle> documentosDeLaCaja, CancellationToken ct)
-        {
-            var s = CajaChicaAsientoService.ToSoles(d);
-            var esBase = TipoCambioRules.EsMonedaBase(d.MonedaCode);
-            var esNotaCredito = d.ComprobantePagoCode == AsientoNotaIngresoRules.NotaCreditoComprobanteCode;
-
-            string? origenComprobante = null;
-            string? origenNumero = null;
-
-            if (esNotaCredito)
-            {
-                origenComprobante = d.DocumentoReferenciaComprobantePagoCode;
-                origenNumero = d.DocumentoReferenciaNumero;
-
-                if (string.IsNullOrWhiteSpace(origenComprobante) || string.IsNullOrWhiteSpace(origenNumero))
-                {
-                    throw new InvalidOperationException(
-                        $"La nota de crédito {d.NumeroDocumento} de la caja no indica el documento que referencia.");
-                }
-
-                var enLaCaja = documentosDeLaCaja.Any(x => x.ComprobantePagoCode == origenComprobante
-                                                          && x.NumeroDocumento == origenNumero
-                                                          && x.ProveedorCode == d.ProveedorCode);
-
-                var enCompras = enLaCaja || await _uow.Contabilidad.Transacciones.DocumentosCompra.Query()
-                    .AnyAsync(x => x.ComprobantePagoCode == origenComprobante
-                                   && x.NumeroDocumento == origenNumero
-                                   && x.ProveedorCode == d.ProveedorCode, ct);
-
-                if (!enCompras)
-                {
-                    throw new InvalidOperationException(
-                        $"La nota de crédito {d.NumeroDocumento} referencia el documento {origenComprobante} {origenNumero}, " +
-                        $"que no existe en el registro de compras del proveedor {d.ProveedorCode}.");
-                }
-            }
-
-            var fechaEmision = d.FechaEmision.Date;
-            var glosa = AsientoNotaIngresoRules.Truncate($"Generación desde caja chica número : {caja.Code}", 50);
-            var detalle = AsientoNotaIngresoRules.Truncate(
-                $"Caja Chica : {caja.Code} {(d.Concepto ?? string.Empty).Trim()}".Trim(), 50);
-
-            var documento = new DocumentoCompra
-            {
-                ComprobantePagoCode = d.ComprobantePagoCode,
-                NumeroDocumento = d.NumeroDocumento,
-                ProveedorCode = d.ProveedorCode,
-                FechaEmision = fechaEmision,
-                FechaRecepcion = caja.IssueDate.Date,
-                FechaVencimiento = fechaEmision.AddDays(diasFormaPago),
-                FormaPagoCode = FormaPagoCajaChica,
-                MonedaCode = d.MonedaCode,
-                TipoCambioFecha = esBase ? null : DateOnly.FromDateTime(fechaEmision),
-                ParcialSol = s.Parcial,
-                IgvSol = s.Igv,
-                NoGravableSol = s.NoGravable,
-                RentaSol = s.Renta,
-                FonaviSol = s.Fonavi,
-                ServicioSol = s.Servicio,
-                IgvExteriorSol = s.IgvExterior,
-                TotalSol = s.Total,
-                Glosa = glosa,
-                Origen = OrigenDocumentoCompra.CajaChica,
-                Estado = EstadoDocumentoCompra.Pendiente,
-                DocumentoOrigenComprobantePagoCode = origenComprobante,
-                DocumentoOrigenNumero = origenNumero,
-                AsientoProvisionCode = asientoCodigo,
-                PagadoSol = 0
-            };
-
-            documento.Detalles.Add(new DocumentoCompraDetalle
-            {
-                ComprobantePagoCode = d.ComprobantePagoCode,
-                NumeroDocumento = d.NumeroDocumento,
-                ProveedorCode = d.ProveedorCode,
-                ItemNumber = 1,
-                PlantaCode = d.PlantaCode,
-                CuentaContableCode = d.CuentaContableCode,
-                AnexoTipoCode = d.AnexoTipoCode,
-                AnexoCode = d.AnexoCode,
-                Detalle = detalle,
-                Cantidad = d.Cantidad,
-                UnidadMedidaCode = UnidadMedidaCajaChica,
-                PrecioSol = d.Cantidad == 0 ? 0m : Math.Round(s.Parcial / d.Cantidad, 2, MidpointRounding.AwayFromZero),
-                ParcialSol = s.Parcial
-            });
-
-            return documento;
         }
     }
 }

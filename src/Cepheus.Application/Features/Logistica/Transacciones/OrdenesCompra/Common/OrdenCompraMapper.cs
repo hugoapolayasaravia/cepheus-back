@@ -27,6 +27,10 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Com
             AprobadoPor = o.AprobadoPor,
             FechaAprobacion = o.FechaAprobacion,
             MotivoRetraso = o.MotivoRetraso,
+            MotivoAnulacion = o.MotivoAnulacion,
+            CorreoEnviadoAt = o.CorreoEnviadoAt,
+            CorreoEnviadoPor = o.CorreoEnviadoPor,
+            CorreoEnviadoA = o.CorreoEnviadoA,
             NetoCompra = o.NetoCompra,
             IgvCompra = o.IgvCompra,
             TotalCompra = o.TotalCompra,
@@ -58,4 +62,4 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Com
             RowVersion = o.RowVersion
         };
     }
-}
+}

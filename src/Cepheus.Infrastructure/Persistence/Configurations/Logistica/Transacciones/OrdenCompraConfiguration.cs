@@ -70,6 +70,9 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Logistica.Transaccio
 
             builder.Property(x => x.AprobadoPor).HasMaxLength(20);
             builder.Property(x => x.MotivoRetraso).HasMaxLength(100);
+            builder.Property(x => x.MotivoAnulacion).HasMaxLength(200);
+            builder.Property(x => x.CorreoEnviadoPor).HasMaxLength(100);
+            builder.Property(x => x.CorreoEnviadoA).HasMaxLength(500);
 
             builder.Property(x => x.NetoCompra).IsRequired().HasColumnType("decimal(12,5)").HasDefaultValue(0);
             builder.Property(x => x.IgvCompra).IsRequired().HasColumnType("decimal(12,5)").HasDefaultValue(0);
@@ -90,4 +93,4 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Logistica.Transaccio
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
-}
+}

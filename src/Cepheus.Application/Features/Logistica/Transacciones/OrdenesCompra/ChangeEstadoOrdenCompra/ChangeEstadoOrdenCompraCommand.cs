@@ -10,5 +10,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.Cha
         string NuevoEstado,
         // «Aprobación por usuario» (legacy): quien aprueba o devuelve a Pendiente se identifica con login y clave.
         string? AprobadorLogin = null,
-        string? AprobadorClave = null) : IRequest<OrdenCompraResponse>;
-}
+        string? AprobadorClave = null,
+        // Obligatorio al anular: breve explicación de por qué se anula.
+        string? Motivo = null) : IRequest<OrdenCompraResponse>;
+}

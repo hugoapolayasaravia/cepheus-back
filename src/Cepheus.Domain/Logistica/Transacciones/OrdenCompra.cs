@@ -86,6 +86,14 @@ namespace Cepheus.Domain.Logistica.Transacciones
 
         public string? MotivoRetraso { get; set; }
 
+        /// <summary>Motivo obligatorio al anular la orden.</summary>
+        public string? MotivoAnulacion { get; set; }
+
+        /// <summary>Último envío de la orden por correo al proveedor (fecha, usuario y destinatarios).</summary>
+        public DateTime? CorreoEnviadoAt { get; set; }
+        public string? CorreoEnviadoPor { get; set; }
+        public string? CorreoEnviadoA { get; set; }
+
         public decimal NetoCompra { get; set; }
         public decimal IgvCompra { get; set; }
         public decimal TotalCompra { get; set; }
@@ -111,4 +119,4 @@ namespace Cepheus.Domain.Logistica.Transacciones
 
         public byte[] RowVersion { get; set; } = default!;
     }
-}
+}

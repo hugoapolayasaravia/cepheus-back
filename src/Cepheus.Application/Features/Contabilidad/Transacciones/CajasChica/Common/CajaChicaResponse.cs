@@ -71,6 +71,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
     {
         public string Code { get; set; } = default!;
         public string PlantaCode { get; set; } = default!;
+        public string? PlantaName { get; set; }
         public string TrabajadorCode { get; set; } = default!;
         public string? TrabajadorName { get; set; }
         public DateTime IssueDate { get; set; }
@@ -105,6 +106,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
             {
                 Code = c.Code,
                 PlantaCode = c.PlantaCode,
+                PlantaName = c.Planta.Name,
                 TrabajadorCode = c.TrabajadorCode,
                 TrabajadorName = ((c.Trabajador.PaternalSurname ?? "") + " " + (c.Trabajador.MaternalSurname ?? "") + " " + (c.Trabajador.FirstNames ?? "")).Trim(),
                 IssueDate = c.IssueDate,

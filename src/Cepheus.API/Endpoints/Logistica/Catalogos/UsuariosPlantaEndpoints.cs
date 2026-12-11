@@ -1,6 +1,7 @@
 using Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.CreateUsuarioPlanta;
 using Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.DeleteUsuarioPlanta;
 using Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.GetUsuariosPlantaPaginated;
+using Cepheus.Application.Features.Logistica.Catalogos.UsuariosPlanta.SetUsuarioPlantaPrincipal;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Logistica.Catalogos
@@ -42,6 +43,15 @@ namespace Cepheus.API.Endpoints.Logistica.Catalogos
             })
             .WithName("GetUsuariosPlantaPagedBody")
             .RequireAuthorization("USUARIOSPLANTA.VIEW");
+
+            group.MapPut("/{userId:int}/{plantaCode}/principal", async (
+                int userId, string plantaCode, ISender sender) =>
+            {
+                var result = await sender.Send(new SetUsuarioPlantaPrincipalCommand(userId, plantaCode));
+                return Results.Ok(result);
+            })
+            .WithName("SetUsuarioPlantaPrincipal")
+            .RequireAuthorization("USUARIOSPLANTA.UPDATE");
 
             group.MapDelete("/{userId:int}/{plantaCode}", async (
                 int userId, string plantaCode, ISender sender) =>

@@ -5,6 +5,7 @@ using Cepheus.Application.Features.Logistica.Transacciones.OrdenCompraDetalles.U
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.ChangeEstadoOrdenCompra;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.CopyOrdenCompra;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.CreateOrdenCompra;
+using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.EnviarCorreoOrdenCompra;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.GetOrdenCompraByCode;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.GetOrdenesCompraPaginated;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompra.UpdateOrdenCompra;
@@ -58,8 +59,19 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
 
             group.MapPatch("/{codigoPlanta}/{codigo}/estado", async (
                 string codigoPlanta, string codigo, ChangeEstadoBody body, ISender sender) =>
-                Results.Ok(await sender.Send(new ChangeEstadoOrdenCompraCommand(codigoPlanta, codigo, body.NuevoEstado, body.AprobadorLogin, body.AprobadorClave))))
+                Results.Ok(await sender.Send(new ChangeEstadoOrdenCompraCommand(codigoPlanta, codigo, body.NuevoEstado, body.AprobadorLogin, body.AprobadorClave, body.Motivo))))
             .WithName("ChangeEstadoOrdenCompra")
+            .RequireAuthorization("ORDENESCOMPRA.UPDATE");
+
+            group.MapGet("/{codigoPlanta}/{codigo}/correo", async (string codigoPlanta, string codigo, ISender sender) =>
+                Results.Ok(await sender.Send(new GetCorreoOrdenCompraQuery(codigoPlanta, codigo))))
+            .WithName("GetCorreoOrdenCompra")
+            .RequireAuthorization("ORDENESCOMPRA.UPDATE");
+
+            group.MapPost("/{codigoPlanta}/{codigo}/enviar-correo", async (
+                string codigoPlanta, string codigo, EnviarCorreoOrdenCompraRequest body, ISender sender) =>
+                Results.Ok(await sender.Send(new EnviarCorreoOrdenCompraCommand(codigoPlanta, codigo, body))))
+            .WithName("EnviarCorreoOrdenCompra")
             .RequireAuthorization("ORDENESCOMPRA.UPDATE");
 
             group.MapPost("/{codigoPlanta}/{codigo}/copiar", async (
@@ -98,7 +110,7 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
             .RequireAuthorization("ORDENESCOMPRA.UPDATE");
         }
 
-        public record ChangeEstadoBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null);
+        public record ChangeEstadoBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null, string? Motivo = null);
         public record UpdateOrdenCompraDetalleBody(decimal CantidadArticulo, decimal PrecioArticulo, decimal DescuentoArticulo);
         public record CopyOrdenCompraBody(DateTime NuevaFechaEntrega);
     }
