@@ -108,6 +108,23 @@ public sealed class OrdenServicioConfiguration : IEntityTypeConfiguration<OrdenS
 
         builder.Property(x => x.Observaciones1).HasMaxLength(200);
         builder.Property(x => x.Observaciones2).HasMaxLength(200);
+        builder.Property(x => x.FacturarA).HasMaxLength(30);
+        builder.Property(x => x.MotivoAnulacion).HasMaxLength(200);
+        builder.Property(x => x.MotivoCode).HasColumnType("char(2)");
+        builder.Property(x => x.NumeroReferencia).HasMaxLength(15);
+        builder.Property(x => x.ComprobantePagoReferenciaCode).HasColumnType("char(2)").IsFixedLength().IsRequired(false);
+        builder.HasOne(x => x.ComprobantePagoReferencia)
+            .WithMany()
+            .HasForeignKey(x => x.ComprobantePagoReferenciaCode)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(x => x.MotivoDevolucionCode).HasMaxLength(2).IsRequired(false);
+        builder.HasOne(x => x.MotivoDevolucion)
+            .WithMany()
+            .HasForeignKey(x => x.MotivoDevolucionCode)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(x => x.CorreoEnviadoPor).HasMaxLength(100);
+        builder.Property(x => x.CorreoEnviadoA).HasMaxLength(500);
 
         builder.Property(x => x.CreatedBy).HasMaxLength(250);
         builder.Property(x => x.UpdatedBy).HasMaxLength(250);

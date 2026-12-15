@@ -6,6 +6,8 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
     public record ChangeOrdenTrabajoEstadoCommand(
         string PlantaCode,
         string Code,
-        string NuevoEstado
+        string NuevoEstado,
+        string? AprobadorLogin = null,
+        string? AprobadorClave = null
     ) : IRequest<OrdenTrabajoResponse>;
 }

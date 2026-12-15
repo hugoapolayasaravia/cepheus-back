@@ -20,6 +20,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Mantenimiento
         private IRepository<Equipo>? _equipos;
         public IRepository<Equipo> Equipos => _equipos ??= new Repository<Equipo>(_context);
 
+        private IRepository<MaquinaPlanta>? _maquinasPlanta;
+        public IRepository<MaquinaPlanta> MaquinasPlanta => _maquinasPlanta ??= new Repository<MaquinaPlanta>(_context);
+
         private IRepository<CentroEjecutor>? _centrosEjecutores;
         public IRepository<CentroEjecutor> CentrosEjecutores => _centrosEjecutores ??= new Repository<CentroEjecutor>(_context);
         

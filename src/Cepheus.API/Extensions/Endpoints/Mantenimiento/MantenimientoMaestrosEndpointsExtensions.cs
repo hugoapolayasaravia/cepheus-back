@@ -10,6 +10,7 @@ public static class MantenimientoMaestrosEndpointsExtensions
         this WebApplication app)
     {
         app.MapEquiposEndpoints();
+        app.MapMaquinasPlantaEndpoints();
         app.MapCentrosEjecutoresEndpoints();
         app.MapSubCentrosEjecutoresEndpoints();
         app.MapVerbosActividadEndpoints();

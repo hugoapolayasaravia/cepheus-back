@@ -20,6 +20,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Transferencias.Ge
 ///   - Destino: ingreso que recalcula el costo promedio con el precio del vale (Calculo 'S').
 ///   - Origen: salida sin recalcular (Calculo 'N'); la verificación de stock suficiente la hace el servicio de stock.
 ///   - Vale: líneas y cabecera Procesado.
+/// El usuario puede elegir qué artículos del vale se procesan (Items); como en el legacy, el vale queda Procesado en la primera recepción.
 /// Una sola transacción (un SaveChanges): si algo falla no queda nada a medias. Los asientos contables no se generan
 /// (fuera de esta fase). La anulación de la transferencia se hace desde la anulación de la Nota de Ingreso
 /// (AnulateNotaIngresoCommandHandler). Dos recepciones simultáneas del mismo vale: la segunda falla por el RowVersion
@@ -84,21 +85,25 @@ public sealed class GenerarTransferenciaCommandHandler : IRequestHandler<Generar
             throw new InvalidOperationException(
                 $"El vale {origen}/{valeCode} se encuentra {vale.Estado}: solo se recibe un vale pendiente.");
 
-        var lineas = vale.Detalles
+        var pendientes = vale.Detalles
             .Where(d => d.Estado == EstadoValeDetalle.Pendiente)
             .OrderBy(d => d.ItemNumber)
             .ToList();
 
-        if (lineas.Count == 0)
-            throw new InvalidOperationException($"El vale {origen}/{valeCode} no tiene líneas pendientes.");
+        if (pendientes.Count == 0)
+            throw new InvalidOperationException($"El vale {origen}/{valeCode} no tiene líneas pendientes: ya fue recibido.");
 
-        var yaRecibido = await _uow.Logistica.Transacciones.NotaIngresos.Query().AsNoTracking()
-            .AnyAsync(n => n.PlantaOrigenCode == origen
-                           && n.ValeTransferenciaCode == valeCode
-                           && n.Estado != EstadoNotaIngreso.Anulado, ct);
+        // El usuario elige qué artículos del vale procesa; sin selección se reciben todos los pendientes.
+        var lineas = pendientes;
+        if (request.Items is { Count: > 0 })
+        {
+            var elegidos = request.Items.Distinct().ToHashSet();
+            lineas = pendientes.Where(d => elegidos.Contains(d.ItemNumber)).ToList();
 
-        if (yaRecibido)
-            throw new InvalidOperationException($"El vale {origen}/{valeCode} ya fue recibido en una transferencia.");
+            if (lineas.Count != elegidos.Count)
+                throw new InvalidOperationException(
+                    $"Alguno de los artículos elegidos ya no está pendiente en el vale {origen}/{valeCode}. Vuelva a consultar el vale.");
+        }
 
         // ------------------------------------------------------------ fechas (4 meses, no futuras, período abierto)
         await NotaIngresoRules.ValidateDatesAsync(_uow, destino, fechaEmision, fechaRecepcion, ct);
@@ -187,6 +192,8 @@ public sealed class GenerarTransferenciaCommandHandler : IRequestHandler<Generar
             linea.Estado = EstadoValeDetalle.Procesado;
         }
 
+        // Igual que el legacy: el vale queda Procesado en la primera recepción, aunque no se hayan elegido todos los
+        // artículos (los no elegidos no se transfieren y el vale ya no se puede volver a recibir).
         vale.Estado = EstadoVale.Procesado;
         vale.ProcesadoPor = _currentUser.FullName;
         vale.FechaProcesado = DateTime.Now;

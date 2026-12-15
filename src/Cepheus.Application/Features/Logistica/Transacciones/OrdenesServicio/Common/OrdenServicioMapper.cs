@@ -49,6 +49,15 @@ public static class OrdenServicioMapper
         ValeSalida = OrdenServicioSalidaMapper.MapResumen(o.ValeSalida),
         Observaciones1 = o.Observaciones1,
         Observaciones2 = o.Observaciones2,
+        FacturarA = o.FacturarA,
+        MotivoCode = o.MotivoCode,
+        ComprobantePagoReferenciaCode = o.ComprobantePagoReferenciaCode,
+        NumeroReferencia = o.NumeroReferencia,
+        MotivoDevolucionCode = o.MotivoDevolucionCode,
+        MotivoAnulacion = o.MotivoAnulacion,
+        CorreoEnviadoAt = o.CorreoEnviadoAt,
+        CorreoEnviadoPor = o.CorreoEnviadoPor,
+        CorreoEnviadoA = o.CorreoEnviadoA,
         CreatedBy = o.CreatedBy,
         Detalles = o.Detalles
             .OrderBy(d => d.ItemNumber)

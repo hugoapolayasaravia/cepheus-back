@@ -30,6 +30,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<OrdenServicioSalidaDetalle> OrdenServicioSalidaDetalles { get; }
         IRepository<Vale> Vales { get; }
         IRepository<ValeDetalle> ValeDetalles { get; }
+        IRepository<ValeMaquina> ValeMaquinas { get; }
         IRepository<AjusteInventario> AjustesInventario { get; }
         IRepository<AjusteInventarioDetalle> AjusteInventarioDetalles { get; }
 

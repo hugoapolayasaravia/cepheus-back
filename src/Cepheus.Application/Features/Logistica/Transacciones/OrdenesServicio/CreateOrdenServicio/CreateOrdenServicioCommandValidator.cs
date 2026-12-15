@@ -23,6 +23,8 @@ public sealed class CreateOrdenServicioCommandValidator : AbstractValidator<Crea
         RuleFor(x => x.TrabajadorCode).NotEmpty().MaximumLength(5).WithMessage("El trabajador responsable es obligatorio.");
         RuleFor(x => x.Observaciones1).MaximumLength(200);
         RuleFor(x => x.Observaciones2).MaximumLength(200);
+        RuleFor(x => x.FacturarA).MaximumLength(30);
+        RuleFor(x => x.MotivoCode).Must(m => string.IsNullOrWhiteSpace(m) || new[] { "01", "02", "03", "04", "05", "06", "07" }.Contains(m.Trim())).WithMessage("El motivo no es válido.");
 
         RuleFor(x => x.Detalles)
             .NotEmpty().WithMessage("La Orden de Servicio debe tener al menos una línea de detalle.");

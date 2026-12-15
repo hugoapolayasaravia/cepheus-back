@@ -12,8 +12,8 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Aprobaciones.Comm
 /// </summary>
 public sealed class AprobacionService : IAprobacionService
 {
-    private const string TipoValeCombustible = "006";   // VC
-    private const string TipoValeTransferencia = "005"; // TRA (no se aprueba)
+    private const string TipoValeCombustible = "VSC";
+    private const string TipoValeTransferencia = "TRA"; // no se aprueba
 
     private readonly IUnitOfWork _uow;
     private readonly ICurrentUserService _currentUser;

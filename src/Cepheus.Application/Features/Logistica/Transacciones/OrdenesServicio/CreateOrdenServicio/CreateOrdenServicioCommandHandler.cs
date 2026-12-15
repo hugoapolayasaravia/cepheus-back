@@ -67,7 +67,39 @@ public sealed class CreateOrdenServicioCommandHandler
                 "Ya existe una Orden de Servicio con el mismo tipo de documento, proveedor y número.");
         }
 
-        var tipoCambio = await NotaIngresoRules.ResolveTipoCambioAsync(_uow, moneda, request.FechaEmision, ct);
+        // Nota de Crédito (07): hereda proveedor, moneda, forma de pago y tipo de cambio del documento referenciado.
+        var esNotaCredito = comprobante.Code == OrdenServicioRules.ComprobanteNotaCredito;
+        OrdenServicio? original = null;
+        string? referenciaCode = null, numeroReferencia = null, motivoNc = null;
+        if (esNotaCredito)
+        {
+            referenciaCode = OrdenServicioRules.NormalizeOrNull(request.ComprobantePagoReferenciaCode)
+                ?? throw new InvalidOperationException("Debe indicar el tipo de documento de referencia.");
+            numeroReferencia = request.NumeroReferencia?.Trim();
+            if (string.IsNullOrWhiteSpace(numeroReferencia))
+                throw new InvalidOperationException("Ingresar la serie y el número de referencia.");
+            motivoNc = OrdenServicioRules.NormalizeOrNull(request.MotivoDevolucionCode)
+                ?? throw new InvalidOperationException("Debe indicar el motivo de la Nota de Crédito.");
+            if (motivoNc != NotaIngresoRules.MotivoAjuste && motivoNc != NotaIngresoRules.MotivoDevolucion)
+                throw new InvalidOperationException("El motivo de la Nota de Crédito solo puede ser 01 (descuento por precio) o 02 (devolución de material).");
+
+            original = await _uow.Logistica.Transacciones.OrdenesServicio.Query().AsNoTracking()
+                .Include(x => x.Detalles)
+                .Where(x => x.PlantaCode == planta
+                            && x.ComprobantePagoCode == referenciaCode
+                            && x.ProveedorCode == proveedor
+                            && x.NumeroDocumento == numeroReferencia
+                            && x.Estado != EstadoOrdenServicio.Anulado)
+                .OrderByDescending(x => x.CreatedAt)
+                .FirstOrDefaultAsync(ct)
+                ?? throw new InvalidOperationException("No existe el documento de referencia (Orden de Servicio vigente). Verifique.");
+            moneda = original.MonedaCode;
+            formaPago = original.FormaPagoCode;
+        }
+
+        var tipoCambio = esNotaCredito
+            ? original!.TipoCambio
+            : await NotaIngresoRules.ResolveTipoCambioAsync(_uow, moneda, request.FechaEmision, ct);
 
         var os = new OrdenServicio
         {
@@ -87,13 +119,22 @@ public sealed class CreateOrdenServicioCommandHandler
             NotaCompraCode = notaCompra,
             UnidadNegocioCode = unidadNegocio,
             Observaciones1 = string.IsNullOrWhiteSpace(request.Observaciones1) ? null : request.Observaciones1.Trim(),
-            Observaciones2 = string.IsNullOrWhiteSpace(request.Observaciones2) ? null : request.Observaciones2.Trim()
+            Observaciones2 = string.IsNullOrWhiteSpace(request.Observaciones2) ? null : request.Observaciones2.Trim(),
+            FacturarA = string.IsNullOrWhiteSpace(request.FacturarA) ? null : request.FacturarA.Trim(),
+            MotivoCode = string.IsNullOrWhiteSpace(request.MotivoCode) ? null : request.MotivoCode.Trim(),
+            ComprobantePagoReferenciaCode = referenciaCode,
+            NumeroReferencia = numeroReferencia,
+            MotivoDevolucionCode = motivoNc
         };
 
         var item = 0;
         var origenesPorItem = new List<(int Item, OrdenServicioPedidoOrigenRequest Origen)>();
-        foreach (var linea in request.Detalles)
+        foreach (var lineaIn in request.Detalles)
         {
+            var linea = lineaIn;
+            if (esNotaCredito)
+                linea = ArmarLineaNotaCredito(original!, lineaIn, motivoNc!);
+
             var detalle = await OrdenServicioRules.BuildDetalleAsync(_uow, planta, linea, ct);
             detalle.ItemNumber = ++item;
             os.Detalles.Add(detalle);
@@ -156,6 +197,40 @@ public sealed class CreateOrdenServicioCommandHandler
 
         return await OrdenServicioReader.GetAsync(_uow, planta, os.Code, ct);
     }
+    /// <summary>
+    /// Nota de Crédito: la línea acredita un ítem de la orden referenciada. Motivo 02 (devolución): cantidad ≤ la original,
+    /// con el precio y descuento originales. Motivo 01 (descuento por precio): misma cantidad, precio y descuento nuevos.
+    /// </summary>
+    private static OrdenServicioDetalleRequest ArmarLineaNotaCredito(OrdenServicio original, OrdenServicioDetalleRequest l, string motivo)
+    {
+        var o = original.Detalles.FirstOrDefault(d => d.ItemNumber == l.ItemReferencia)
+            ?? throw new InvalidOperationException("Cada línea de la Nota de Crédito debe corresponder a un ítem de la orden referenciada.");
+
+        var devolucion = motivo == NotaIngresoRules.MotivoDevolucion;
+        if (devolucion)
+        {
+            if (l.Cantidad > o.Cantidad)
+                throw new InvalidOperationException($"La cantidad del ítem {o.ItemNumber} no puede superar la de la orden referenciada ({o.Cantidad}).");
+        }
+        else if (l.Cantidad != o.Cantidad)
+        {
+            throw new InvalidOperationException($"En un descuento por precio la cantidad del ítem {o.ItemNumber} debe ser {o.Cantidad}.");
+        }
+
+        return new OrdenServicioDetalleRequest
+        {
+            ArticuloCode = o.ArticuloCode,
+            Glosa = o.Glosa,
+            Cantidad = devolucion ? l.Cantidad : o.Cantidad,
+            Precio = devolucion ? o.Precio : l.Precio,
+            Descuento = devolucion ? o.Descuento : l.Descuento,
+            TipoValeCode = o.TipoValeCode,
+            SubCentroCostoCode = o.SubCentroCostoCode,
+            SubCentroEjecutorCode = o.SubCentroEjecutorCode,
+            OrdenTrabajoCode = o.OrdenTrabajoCode
+        };
+    }
+
     /// <summary>
     /// Las requisiciones de origen deben ser de la planta, estar Aprobadas o con compra parcial, tener saldo
     /// suficiente y sumar exactamente la cantidad de la línea.

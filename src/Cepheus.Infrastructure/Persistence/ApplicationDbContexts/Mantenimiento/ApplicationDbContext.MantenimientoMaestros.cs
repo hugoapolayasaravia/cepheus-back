@@ -8,6 +8,7 @@ public partial class ApplicationDbContext
 {
     // Mantenimiento - Maestros
     public DbSet<Equipo> Equipos => Set<Equipo>();
+    public DbSet<MaquinaPlanta> MaquinasPlanta => Set<MaquinaPlanta>();
     public DbSet<CentroEjecutor> CentrosEjecutores => Set<CentroEjecutor>();
     public DbSet<SubCentroEjecutor> SubCentrosEjecutores => Set<SubCentroEjecutor>();
     public DbSet<VerboActividad> VerbosActividad => Set<VerboActividad>();

@@ -24,7 +24,7 @@ public static class OrdenServicioRules
     /// <summary>Familia de artículos permitida (por ahora solo servicios, familia 50).</summary>
     public const string FamiliaServicio = "50";
 
-    public const string TipoValeTransferencia = "005"; //"TRA";
+    public const string TipoValeTransferencia = "TRA"; // código legacy (codigo_tva)
     public const string TipoValeOrdenTrabajo = "COT";
 
     public const string CodePrefix = "6";
@@ -101,55 +101,62 @@ public static class OrdenServicioRules
         string? notaCompraCode,
         string unidadNegocioCode,
         string trabajadorCode,
-        CancellationToken ct)
+        CancellationToken ct,
+        OrdenServicio? actual = null)
     {
+        // Al modificar, los datos que la orden ya tenía y luego quedaron inactivos se conservan (histórico).
+        var kComp = actual?.ComprobantePagoCode == comprobantePagoCode;
+        var kProv = actual?.ProveedorCode == proveedorCode;
+        var kMon = actual?.MonedaCode == monedaCode;
+        var kForma = actual?.FormaPagoCode == formaPagoCode;
+        var kCompr = actual?.CompradorCode == compradorCode;
+        var kLugar = actual?.LugarEnvioCode == lugarEnvioCode;
+        var kTram = actual?.TramiteCode == tramiteCode;
+        var kNota = actual?.NotaCompraCode == notaCompraCode;
+        var kUni = actual?.UnidadNegocioCode == unidadNegocioCode;
+
         var comprobante = await uow.Comunes.ComprobantesPago.Query()
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Code == comprobantePagoCode, ct);
 
-        if (comprobante is null || !comprobante.IsActive || !comprobante.AvailableForPurchaseOrder)
+        if (comprobante is null || (!comprobante.IsActive && !kComp) || !comprobante.AvailableForPurchaseOrder)
             throw new InvalidOperationException("El comprobante de pago no existe o no admite Orden de Servicio.");
 
         // PB: tipo de documento '00' no es válido.
         if (comprobante.Code == "00")
             throw new InvalidOperationException("El tipo de documento no es válido.");
 
-        // Nota de Crédito (07) sobre Orden de Servicio: flujo pendiente de migrar (fase 2).
-        if (comprobante.Code == ComprobanteNotaCredito)
-            throw new InvalidOperationException(
-                "La Nota de Crédito sobre Orden de Servicio aún no está disponible.");
-
         if (!await uow.Logistica.Maestros.Proveedores.Query().AsNoTracking()
-                .AnyAsync(p => p.Code == proveedorCode && p.IsActive, ct))
+                .AnyAsync(p => p.Code == proveedorCode && (p.IsActive || kProv), ct))
             throw new InvalidOperationException("El proveedor no existe o está inactivo.");
 
         if (!await uow.Comunes.Monedas.Query().AsNoTracking()
-                .AnyAsync(m => m.Code == monedaCode && m.IsActive, ct))
+                .AnyAsync(m => m.Code == monedaCode && (m.IsActive || kMon), ct))
             throw new InvalidOperationException("La moneda no existe o está inactiva.");
 
         if (!await uow.Logistica.Catalogos.FormasPago.Query().AsNoTracking()
-                .AnyAsync(f => f.Code == formaPagoCode && f.IsActive, ct))
+                .AnyAsync(f => f.Code == formaPagoCode && (f.IsActive || kForma), ct))
             throw new InvalidOperationException("La forma de pago no existe o está inactiva.");
 
         if (!await uow.Logistica.Catalogos.Compradores.Query().AsNoTracking()
-                .AnyAsync(c => c.Code == compradorCode && c.IsActive, ct))
+                .AnyAsync(c => c.Code == compradorCode && (c.IsActive || kCompr), ct))
             throw new InvalidOperationException("El comprador no existe o está inactivo.");
 
         if (!await uow.Logistica.Catalogos.LugaresEnvio.Query().AsNoTracking()
-                .AnyAsync(l => l.Code == lugarEnvioCode && l.IsActive, ct))
+                .AnyAsync(l => l.Code == lugarEnvioCode && (l.IsActive || kLugar), ct))
             throw new InvalidOperationException("El lugar de envío no existe o está inactivo.");
 
         if (!await uow.Logistica.Catalogos.Tramites.Query().AsNoTracking()
-                .AnyAsync(t => t.Code == tramiteCode && t.IsActive, ct))
+                .AnyAsync(t => t.Code == tramiteCode && (t.IsActive || kTram), ct))
             throw new InvalidOperationException("El trámite (prioridad) no existe o está inactivo.");
 
         if (notaCompraCode is not null &&
             !await uow.Logistica.Catalogos.NotasCompra.Query().AsNoTracking()
-                .AnyAsync(n => n.Code == notaCompraCode && n.IsActive, ct))
+                .AnyAsync(n => n.Code == notaCompraCode && (n.IsActive || kNota), ct))
             throw new InvalidOperationException("La nota de la orden no existe o está inactiva.");
 
         if (!await uow.Logistica.Catalogos.UnidadesNegocio.Query().AsNoTracking()
-                .AnyAsync(u => u.Code == unidadNegocioCode && u.IsActive, ct))
+                .AnyAsync(u => u.Code == unidadNegocioCode && (u.IsActive || kUni), ct))
             throw new InvalidOperationException("La unidad de negocio no existe o está inactiva.");
 
         if (!await uow.Rrhh.Maestros.Trabajadores.Query().AsNoTracking()
@@ -189,7 +196,8 @@ public static class OrdenServicioRules
         IUnitOfWork uow,
         string plantaCode,
         OrdenServicioDetalleRequest line,
-        CancellationToken ct)
+        CancellationToken ct,
+        OrdenServicioDetalle? actual = null)
     {
         var articuloCode = Normalize(line.ArticuloCode);
 
@@ -202,7 +210,7 @@ public static class OrdenServicioRules
             .FirstOrDefaultAsync(a => a.Code == articuloCode, ct)
             ?? throw new InvalidOperationException($"El artículo {articuloCode} no existe.");
 
-        if (!articulo.IsActive)
+        if (!articulo.IsActive && actual?.ArticuloCode != articuloCode)
             throw new InvalidOperationException($"El artículo {articuloCode} está inactivo.");
 
         var total = NotaIngresoRules.LineTotal(line.Cantidad, line.Precio, line.Descuento);
@@ -211,14 +219,16 @@ public static class OrdenServicioRules
                 $"El total del artículo {articuloCode} debe ser mayor a cero.");
 
         var tipoValeCode = Normalize(line.TipoValeCode);
+        var conservaTipo = actual is not null && actual.TipoValeCode == tipoValeCode;
         if (!await uow.Logistica.Catalogos.TiposVale.Query().AsNoTracking()
-                .AnyAsync(t => t.Code == tipoValeCode && t.IsActive, ct))
+                .AnyAsync(t => t.Code == tipoValeCode && (t.IsActive || conservaTipo), ct))
             throw new InvalidOperationException($"El tipo de vale {tipoValeCode} no existe o está inactivo.");
 
         var esCot = tipoValeCode == TipoValeOrdenTrabajo;
         var otCode = NormalizeOrNull(line.OrdenTrabajoCode);
         var sceCode = NormalizeOrNull(line.SubCentroEjecutorCode);
         var sccCode = NormalizeOrNull(line.SubCentroCostoCode);
+        var conservaSce = actual is not null && actual.SubCentroEjecutorCode == sceCode;
 
         if (esCot)
         {
@@ -255,7 +265,7 @@ public static class OrdenServicioRules
             .FirstOrDefaultAsync(s => s.Code == sccCode, ct)
             ?? throw new InvalidOperationException($"El sub centro de costo {sccCode} no existe.");
 
-        if (!scc.IsActive)
+        if (!scc.IsActive && actual?.SubCentroCostoCode != sccCode)
             throw new InvalidOperationException($"El sub centro de costo {sccCode} está inactivo.");
 
         // PB: el tipo TRA solo admite una lista fija de sub centros.
@@ -265,7 +275,7 @@ public static class OrdenServicioRules
 
         if (sceCode is not null &&
             !await uow.Mantenimiento.Maestros.SubCentrosEjecutores.Query().AsNoTracking()
-                .AnyAsync(s => s.Code == sceCode && s.IsActive, ct))
+                .AnyAsync(s => s.Code == sceCode && (s.IsActive || conservaSce), ct))
             throw new InvalidOperationException($"El sub centro ejecutor {sceCode} no existe o está inactivo.");
 
         return new OrdenServicioDetalle

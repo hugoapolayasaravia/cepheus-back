@@ -64,7 +64,7 @@ public sealed class UpdateOrdenServicioCommandHandler
 
         var comprobante = await OrdenServicioRules.ValidateHeaderAsync(
             _uow, comprobanteCode, proveedor, moneda, formaPago, comprador, lugarEnvio, tramite,
-            notaCompra, unidadNegocio, trabajador, ct);
+            notaCompra, unidadNegocio, trabajador, ct, os);
 
         var esGuia = comprobante.Code == OrdenServicioRules.ComprobanteGuia;
         var numeroDocumento = esGuia ? null : request.NumeroDocumento?.Trim();
@@ -109,6 +109,8 @@ public sealed class UpdateOrdenServicioCommandHandler
         os.ValeSalida.FechaEntrega = os.FechaRecepcion;
         os.Observaciones1 = string.IsNullOrWhiteSpace(request.Observaciones1) ? null : request.Observaciones1.Trim();
         os.Observaciones2 = string.IsNullOrWhiteSpace(request.Observaciones2) ? null : request.Observaciones2.Trim();
+        os.FacturarA = string.IsNullOrWhiteSpace(request.FacturarA) ? null : request.FacturarA.Trim();
+        os.MotivoCode = string.IsNullOrWhiteSpace(request.MotivoCode) ? null : request.MotivoCode.Trim();
 
         // Mientras la orden está Pendiente el vale refleja la orden (el tipo de cambio puede haber cambiado).
         if (os.Estado == EstadoOrdenServicio.Pendiente)

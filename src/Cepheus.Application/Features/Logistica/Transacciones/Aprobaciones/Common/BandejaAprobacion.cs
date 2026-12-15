@@ -24,8 +24,8 @@ public sealed record PendienteRow(
 /// </summary>
 public static class BandejaAprobacion
 {
-    private const string TipoValeCombustible = "006";   // VC
-    private const string TipoValeTransferencia = "005"; // TRA: no se aprueba
+    private const string TipoValeCombustible = "VSC";
+    private const string TipoValeTransferencia = "TRA"; // no se aprueba
 
     public static async Task<List<PendienteRow>> LeerPendientesAsync(
         IUnitOfWork uow,

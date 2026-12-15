@@ -73,13 +73,13 @@ namespace Cepheus.API.Endpoints.Mantenimiento.Transacciones
             group.MapPatch("/{codigoPlanta}/{codigo}/estado", async (
                 string codigoPlanta, string codigo, ChangeEstadoBody body, ISender sender) =>
             {
-                var result = await sender.Send(new ChangeOrdenTrabajoEstadoCommand(codigoPlanta, codigo, body.NuevoEstado));
+                var result = await sender.Send(new ChangeOrdenTrabajoEstadoCommand(codigoPlanta, codigo, body.NuevoEstado, body.AprobadorLogin, body.AprobadorClave));
                 return Results.Ok(result);
             })
             .WithName("ChangeOrdenTrabajoEstado")
             .RequireAuthorization("ORDENESTRABAJO.UPDATE");
         }
 
-        public record ChangeEstadoBody(string NuevoEstado);
+        public record ChangeEstadoBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null);
     }
 }

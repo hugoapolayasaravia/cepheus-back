@@ -32,6 +32,8 @@ public sealed class UpdateOrdenServicioCommand : IRequest<OrdenServicioResponse>
     public string TrabajadorCode { get; set; } = default!;
     public string? Observaciones1 { get; set; }
     public string? Observaciones2 { get; set; }
+    public string? FacturarA { get; set; }
+    public string? MotivoCode { get; set; }
     public decimal Igv { get; set; }
     public decimal NoGravable { get; set; }
     public decimal Renta { get; set; }

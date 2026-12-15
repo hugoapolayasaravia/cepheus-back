@@ -96,7 +96,13 @@ public sealed class ChangeEstadoOrdenServicioCommandHandler
                 break;
 
             case EstadoOrdenServicio.Anulado:
+                var motivo = request.Motivo?.Trim();
+                if (string.IsNullOrEmpty(motivo))
+                    throw new InvalidOperationException("Ingrese el motivo de la anulación.");
+                if (motivo.Length > 200)
+                    throw new InvalidOperationException("El motivo de la anulación no puede superar los 200 caracteres.");
                 await AnularAsync(os, ct);
+                os.MotivoAnulacion = motivo;
                 break;
         }
 

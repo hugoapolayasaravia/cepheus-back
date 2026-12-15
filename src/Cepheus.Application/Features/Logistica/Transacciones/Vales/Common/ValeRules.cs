@@ -12,12 +12,12 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.Vales.Common;
 /// </summary>
 public static class ValeRules
 {
-    // Códigos legacy de TipoVale que condicionan el flujo.
-    public const string TipoValeConOt = "002"; //"COT";
-    public const string TipoValeConOtPreventivo = "003"; //"CPE";
-    public const string TipoValeInterno = "001"; //"CIN";
-    public const string TipoValeCombustible = "006"; //"VSC";
-    public const string TipoValeTransferencia = "005"; //"TRA";
+    // Códigos legacy de TipoVale (codigo_tva del PowerBuilder) que condicionan el flujo.
+    public const string TipoValeConOt = "COT";
+    public const string TipoValeConOtPreventivo = "CPE";
+    public const string TipoValeInterno = "CIN";
+    public const string TipoValeCombustible = "VSC";
+    public const string TipoValeTransferencia = "TRA"; // código legacy (codigo_tva)
 
     // Tipos de transacción para el esquema de aprobación (Logi_sp_Verifica_Aprobacion_Transaccion).
     public const string TipoTransaccionVale = "VS";

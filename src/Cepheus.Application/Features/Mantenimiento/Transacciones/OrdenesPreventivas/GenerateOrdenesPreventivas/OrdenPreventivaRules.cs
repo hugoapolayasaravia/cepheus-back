@@ -21,7 +21,7 @@ internal static class OrdenPreventivaRules
     public const Turno TurnoPorDefecto = Turno.Manana;
 
     // Vale de salida generado con la OT (legacy: codigo_tva 'COT' = tipo "002"; Codigo_Une '001012').
-    public const string TipoValeCode = "002";
+    public const string TipoValeCode = "COT";
     public const string UnidadNegocioCode = "001012";
 
     public const int OtCodeLength = 6;

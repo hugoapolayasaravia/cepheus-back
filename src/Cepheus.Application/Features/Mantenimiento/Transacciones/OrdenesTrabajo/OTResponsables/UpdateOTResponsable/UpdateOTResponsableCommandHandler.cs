@@ -46,8 +46,9 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
                 TrabajadorCode = trabajadorCode,
 
                 TiempoProceso = request.TiempoProceso,
-                Basico = request.Basico,
-                CostoTotal = request.CostoTotal,
+                // El básico queda como se tomó de RRHH al asignar; el costo se recalcula con el nuevo tiempo.
+                Basico = current.Basico,
+                CostoTotal = OTObreroReader.Costo(request.TiempoProceso, current.Basico),
 
                 CreatedAt = current.CreatedAt,
                 CreatedBy = current.CreatedBy,

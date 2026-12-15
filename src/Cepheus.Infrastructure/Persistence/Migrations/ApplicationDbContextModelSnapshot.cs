@@ -13049,6 +13049,21 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(2)")
                         .IsFixedLength();
 
+                    b.Property<string>("ComprobantePagoReferenciaCode")
+                        .HasColumnType("char(2)")
+                        .IsFixedLength();
+
+                    b.Property<string>("CorreoEnviadoA")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CorreoEnviadoAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CorreoEnviadoPor")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -13058,6 +13073,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Estado")
                         .HasColumnType("int");
+
+                    b.Property<string>("FacturarA")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<DateTime?>("FechaAprobacion")
                         .HasColumnType("datetime2");
@@ -13094,6 +13113,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Monto")
                         .HasColumnType("decimal(12,2)");
 
+                    b.Property<string>("MotivoAnulacion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("MotivoCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("MotivoDevolucionCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("char(2)");
+
                     b.Property<decimal>("NoGravable")
                         .HasColumnType("decimal(12,2)");
 
@@ -13101,6 +13131,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(3)");
 
                     b.Property<string>("NumeroDocumento")
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("NumeroReferencia")
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
@@ -13161,11 +13195,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompradorCode");
 
+                    b.HasIndex("ComprobantePagoReferenciaCode");
+
                     b.HasIndex("FormaPagoCode");
 
                     b.HasIndex("LugarEnvioCode");
 
                     b.HasIndex("MonedaCode");
+
+                    b.HasIndex("MotivoDevolucionCode");
 
                     b.HasIndex("NotaCompraCode");
 
@@ -14840,6 +14878,54 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("ValeDetalles", "logistica");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.ValeMaquina", b =>
+                {
+                    b.Property<string>("PlantaCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("ValeCode")
+                        .HasColumnType("char(7)");
+
+                    b.Property<string>("MaquinaCode")
+                        .HasColumnType("char(4)");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaProceso")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Hora")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("PlantaCode", "ValeCode", "MaquinaCode");
+
+                    b.HasIndex("MaquinaCode");
+
+                    b.HasIndex("PlantaCode", "MaquinaCode", "Estado");
+
+                    b.ToTable("ValeMaquinas", "logistica");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Catalogos.Especialidad", b =>
                 {
                     b.Property<string>("Code")
@@ -15296,6 +15382,38 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasIndex("SubCentroCostoCode");
 
                     b.ToTable("Equipos", "mantenimiento");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Maestros.MaquinaPlanta", b =>
+                {
+                    b.Property<string>("PlantaCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("MaquinaCode")
+                        .HasColumnType("char(4)");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("PlantaCode", "MaquinaCode");
+
+                    b.HasIndex("MaquinaCode");
+
+                    b.ToTable("MaquinasPlanta", "mantenimiento");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Maestros.ObjetoActividad", b =>
@@ -22498,6 +22616,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cepheus.Domain.Comunes.ComprobantePago", "ComprobantePagoReferencia")
+                        .WithMany()
+                        .HasForeignKey("ComprobantePagoReferenciaCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Cepheus.Domain.Logistica.Catalogos.FormaPago", "FormaPago")
                         .WithMany()
                         .HasForeignKey("FormaPagoCode")
@@ -22515,6 +22638,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MonedaCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Logistica.Catalogos.MotivoDevolucionArticulo", "MotivoDevolucion")
+                        .WithMany()
+                        .HasForeignKey("MotivoDevolucionCode")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Cepheus.Domain.Logistica.Catalogos.NotaCompra", "NotaCompra")
                         .WithMany()
@@ -22555,11 +22683,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.Navigation("ComprobantePago");
 
+                    b.Navigation("ComprobantePagoReferencia");
+
                     b.Navigation("FormaPago");
 
                     b.Navigation("LugarEnvio");
 
                     b.Navigation("Moneda");
+
+                    b.Navigation("MotivoDevolucion");
 
                     b.Navigation("NotaCompra");
 
@@ -23051,6 +23183,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Vale");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Logistica.Transacciones.ValeMaquina", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Mantenimiento.Catalogos.Maquina", "Maquina")
+                        .WithMany()
+                        .HasForeignKey("MaquinaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Logistica.Transacciones.Vale", "Vale")
+                        .WithMany()
+                        .HasForeignKey("PlantaCode", "ValeCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Maquina");
+
+                    b.Navigation("Vale");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Maestros.Actividad", b =>
                 {
                     b.HasOne("Cepheus.Domain.Mantenimiento.Maestros.ObjetoActividad", "ObjetoActividad")
@@ -23097,6 +23248,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("SubCentroCosto");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Maestros.MaquinaPlanta", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Mantenimiento.Catalogos.Maquina", "Maquina")
+                        .WithMany()
+                        .HasForeignKey("MaquinaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Maquina");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Mantenimiento.Maestros.SubCentroEjecutor", b =>

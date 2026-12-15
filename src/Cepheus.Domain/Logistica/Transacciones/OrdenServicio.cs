@@ -115,6 +115,27 @@ public class OrdenServicio : IAuditableEntity
     public string? Observaciones1 { get; set; }
     public string? Observaciones2 { get; set; }
 
+    /// <summary>Legacy Emitir_Com ("Facturar a"): texto libre, máx. 30.</summary>
+    public string? FacturarA { get; set; }
+
+    /// <summary>Legacy Codigo_MotC: lista fija 01 Otros, 02 Detracciones, 03 Publicaciones, 04 Seminarios, 05 Artículos promocionales, 06 Folletería, 07 Auspicio.</summary>
+    public string? MotivoCode { get; set; }
+
+    // Nota de Crédito (comprobante 07). Legacy Codigo_td1 / Numero_Fac / Codigo_Mot (01 descuento por precio, 02 devolución de material).
+    public string? ComprobantePagoReferenciaCode { get; set; }
+    public ComprobantePago? ComprobantePagoReferencia { get; set; }
+    public string? NumeroReferencia { get; set; }
+    public string? MotivoDevolucionCode { get; set; }
+    public MotivoDevolucionArticulo? MotivoDevolucion { get; set; }
+
+    /// <summary>Motivo obligatorio al anular (igual que la orden de compra).</summary>
+    public string? MotivoAnulacion { get; set; }
+
+    /// <summary>Último envío de la orden (PDF) al proveedor: cuándo, quién y a qué correos. Reenviar está permitido.</summary>
+    public DateTime? CorreoEnviadoAt { get; set; }
+    public string? CorreoEnviadoPor { get; set; }
+    public string? CorreoEnviadoA { get; set; }
+
     public ICollection<OrdenServicioDetalle> Detalles { get; set; } = new List<OrdenServicioDetalle>();
 
     public DateTime CreatedAt { get; set; }

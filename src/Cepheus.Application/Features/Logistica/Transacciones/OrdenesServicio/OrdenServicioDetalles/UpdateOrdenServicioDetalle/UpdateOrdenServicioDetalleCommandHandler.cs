@@ -29,7 +29,7 @@ public sealed class UpdateOrdenServicioDetalleCommandHandler
             throw new InvalidOperationException(
                 "No se puede cambiar el artículo de una línea. Elimine la línea y agregue una nueva.");
 
-        var nuevo = await OrdenServicioRules.BuildDetalleAsync(_uow, planta, request.Detalle, ct);
+        var nuevo = await OrdenServicioRules.BuildDetalleAsync(_uow, planta, request.Detalle, ct, existente);
         OrdenServicioRules.CopyEditableFields(nuevo, existente);
 
         var comprobante = await _uow.Comunes.ComprobantesPago.Query().AsNoTracking()

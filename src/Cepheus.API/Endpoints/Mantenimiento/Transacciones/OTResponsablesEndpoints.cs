@@ -1,5 +1,6 @@
 using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.OTResponsables.CreateOTResponsable;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.OTResponsables.DeleteOTResponsable;
+using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.OTResponsables.GetOTObreros;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.OTResponsables.GetOTResponsablesByOrdenTrabajo;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.OTResponsables.UpdateOTResponsable;
 using MediatR;
@@ -22,6 +23,20 @@ namespace Cepheus.API.Endpoints.Mantenimiento.Transacciones
             })
             .WithName("CreateOTResponsable")
             .RequireAuthorization("ORDENESTRABAJO.UPDATE");
+
+            // Ayuda de personal: solo OBREROS de RRHH, con su básico.
+            group.MapGet("/obreros", async (string? search, int? pageNumber, int? pageSize, ISender sender) =>
+                Results.Ok(await sender.Send(new GetOTObrerosQuery(search, pageNumber ?? 1, pageSize ?? 8))))
+            .WithName("GetOTObreros")
+            .RequireAuthorization("ORDENESTRABAJO.VIEW");
+
+            group.MapGet("/obreros/{codigo}", async (string codigo, ISender sender) =>
+            {
+                var r = await sender.Send(new GetOTObreroByCodeQuery(codigo));
+                return r is null ? Results.NotFound() : Results.Ok(r);
+            })
+            .WithName("GetOTObreroByCode")
+            .RequireAuthorization("ORDENESTRABAJO.VIEW");
 
             group.MapGet("/{codigoPlanta}/{codigoOrden}", async (
                 string codigoPlanta, string codigoOrden, ISender sender) =>

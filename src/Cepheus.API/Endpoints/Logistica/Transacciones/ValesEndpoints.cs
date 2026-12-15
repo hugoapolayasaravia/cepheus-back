@@ -10,6 +10,7 @@ using Cepheus.Application.Features.Logistica.Transacciones.Vales.PrepararVale;
 using Cepheus.Application.Features.Logistica.Transacciones.Vales.ProcesarVale;
 using Cepheus.Application.Features.Logistica.Transacciones.Vales.UpdateVale;
 using Cepheus.Application.Features.Logistica.Transacciones.Vales.ValeDetalles.CreateValeDetalle;
+using Cepheus.Application.Features.Logistica.Transacciones.Vales.ValeMaquinas;
 using Cepheus.Application.Features.Logistica.Transacciones.Vales.ValeDetalles.DeleteValeDetalle;
 using Cepheus.Application.Features.Logistica.Transacciones.Vales.ValeDetalles.UpdateValeDetalle;
 using MediatR;
@@ -139,6 +140,53 @@ public static class ValesEndpoints
                 codigo,
                 articuloCode))))
         .WithName("DeleteValeDetalle")
+        .RequireAuthorization("VALESSALIDA.UPDATE");
+
+        // ---------------------------------------------------------------- máquinas y/o herramientas
+
+        group.MapGet("/{codigoPlanta}/{codigo}/maquinas", async (string codigoPlanta, string codigo, ISender sender) =>
+            Results.Ok(await sender.Send(new ListValeMaquinasQuery(codigoPlanta, codigo))))
+        .WithName("ListValeMaquinas")
+        .RequireAuthorization("VALESSALIDA.VIEW");
+
+        // Stock / pendiente / disponible de una máquina en el almacén (valeCode excluye la línea propia).
+        group.MapGet("/maquinas/{plantaCode}/{maquinaCode}", async (
+            string plantaCode, string maquinaCode, string? valeCode, ISender sender) =>
+            Results.Ok(await sender.Send(new GetMaquinaStockQuery(plantaCode, maquinaCode, valeCode))))
+        .WithName("GetValeMaquinaStock")
+        .RequireAuthorization("VALESSALIDA.VIEW");
+
+        // Vales que tienen la máquina retirada y sin devolver.
+        group.MapGet("/maquinas/{plantaCode}/{maquinaCode}/reservas", async (
+            string plantaCode, string maquinaCode, ISender sender) =>
+            Results.Ok(await sender.Send(new GetMaquinaReservasQuery(plantaCode, maquinaCode))))
+        .WithName("GetValeMaquinaReservas")
+        .RequireAuthorization("VALESSALIDA.VIEW");
+
+        group.MapPost("/{codigoPlanta}/{codigo}/maquinas", async (
+            string codigoPlanta, string codigo, CreateValeMaquinaRequest body, ISender sender) =>
+            Results.Ok(await sender.Send(new CreateValeMaquinaCommand(
+                codigoPlanta, codigo, body.MaquinaCode, body.FechaProceso, body.Cantidad, body.Hora))))
+        .WithName("CreateValeMaquina")
+        .RequireAuthorization("VALESSALIDA.UPDATE");
+
+        group.MapPut("/{codigoPlanta}/{codigo}/maquinas/{maquinaCode}", async (
+            string codigoPlanta, string codigo, string maquinaCode, ValeMaquinaRequest body, ISender sender) =>
+            Results.Ok(await sender.Send(new UpdateValeMaquinaCommand(
+                codigoPlanta, codigo, maquinaCode, body.FechaProceso, body.Cantidad, body.Hora))))
+        .WithName("UpdateValeMaquina")
+        .RequireAuthorization("VALESSALIDA.UPDATE");
+
+        group.MapDelete("/{codigoPlanta}/{codigo}/maquinas/{maquinaCode}", async (
+            string codigoPlanta, string codigo, string maquinaCode, ISender sender) =>
+            Results.Ok(await sender.Send(new DeleteValeMaquinaCommand(codigoPlanta, codigo, maquinaCode))))
+        .WithName("DeleteValeMaquina")
+        .RequireAuthorization("VALESSALIDA.UPDATE");
+
+        group.MapPost("/{codigoPlanta}/{codigo}/maquinas/{maquinaCode}/devolver", async (
+            string codigoPlanta, string codigo, string maquinaCode, ISender sender) =>
+            Results.Ok(await sender.Send(new DevolverValeMaquinaCommand(codigoPlanta, codigo, maquinaCode))))
+        .WithName("DevolverValeMaquina")
         .RequireAuthorization("VALESSALIDA.UPDATE");
 
         // ---------------------------------------------------------------- flujo

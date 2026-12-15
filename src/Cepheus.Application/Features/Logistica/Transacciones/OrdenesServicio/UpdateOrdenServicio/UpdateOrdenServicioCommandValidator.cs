@@ -23,6 +23,8 @@ public sealed class UpdateOrdenServicioCommandValidator : AbstractValidator<Upda
         RuleFor(x => x.TrabajadorCode).NotEmpty().MaximumLength(5).WithMessage("El trabajador responsable es obligatorio.");
         RuleFor(x => x.Observaciones1).MaximumLength(200);
         RuleFor(x => x.Observaciones2).MaximumLength(200);
+        RuleFor(x => x.FacturarA).MaximumLength(30);
+        RuleFor(x => x.MotivoCode).Must(m => string.IsNullOrWhiteSpace(m) || new[] { "01", "02", "03", "04", "05", "06", "07" }.Contains(m.Trim())).WithMessage("El motivo no es válido.");
 
         RuleFor(x => x.Igv).GreaterThanOrEqualTo(0).WithMessage("El IGV no puede ser negativo.");
         RuleFor(x => x.NoGravable).GreaterThanOrEqualTo(0).WithMessage("El importe no gravable no puede ser negativo.");

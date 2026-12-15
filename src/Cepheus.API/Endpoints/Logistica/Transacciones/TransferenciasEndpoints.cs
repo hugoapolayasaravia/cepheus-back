@@ -16,7 +16,7 @@ public static class TransferenciasEndpoints
         group.MapGet("/pendientes", async (string plantaDestinoCode, ISender sender) =>
             Results.Ok(await sender.Send(new GetTransferenciasPendientesQuery(plantaDestinoCode))))
         .WithName("GetTransferenciasPendientes")
-        .RequireAuthorization("TRANSFERENCIAS.VIEW");
+        .RequireAuthorization("NOTASINGRESO.VIEW");
 
         // Recibe el vale en el destino: genera la Nota de Ingreso y mueve el stock de ambas plantas.
         group.MapPost("/", async (GenerarTransferenciaCommand command, ISender sender) =>
@@ -26,6 +26,6 @@ public static class TransferenciasEndpoints
                 $"/api/logistica/transacciones/notas-ingreso/{nota.PlantaCode}/{nota.Code}", nota);
         })
         .WithName("GenerarTransferencia")
-        .RequireAuthorization("TRANSFERENCIAS.CREATE");
+        .RequireAuthorization("NOTASINGRESO.CREATE");
     }
 }

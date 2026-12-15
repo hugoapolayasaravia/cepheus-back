@@ -7,6 +7,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
     {
 
         IRepository<Equipo> Equipos { get; }
+        IRepository<MaquinaPlanta> MaquinasPlanta { get; }
         IRepository<CentroEjecutor> CentrosEjecutores { get; }
         IRepository<SubCentroEjecutor> SubCentrosEjecutores { get; }
         IRepository<VerboActividad> VerbosActividad { get; }

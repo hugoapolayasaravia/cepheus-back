@@ -45,6 +45,7 @@ namespace Cepheus.Infrastructure
             services.AddScoped<IExportService, ExportService>();
             services.AddScoped<IHojaCortePdfBuilder, HojaCortePdfBuilder>();
             services.AddScoped<IOrdenCompraPdfBuilder, OrdenCompraPdfBuilder>();
+            services.AddScoped<IOrdenServicioPdfBuilder, OrdenServicioPdfBuilder>();
             services.AddScoped<IUserInvitationService, UserInvitationService>();
             services.Configure<ReportSettings>(configuration.GetSection("Reports"));
             services.AddScoped<IReportSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ReportSettings>>().Value);

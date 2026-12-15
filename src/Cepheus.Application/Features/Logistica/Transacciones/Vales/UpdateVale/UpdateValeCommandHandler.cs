@@ -49,7 +49,8 @@ public sealed class UpdateValeCommandHandler
             request.PlantaAfectadaCode,
             vale.OrdenTrabajoCode,
             ordenTrabajo,
-            ct);
+            ct,
+            vale);
 
         vale.FechaEntrega = cabecera.FechaEntrega;
         vale.SubCentroCostoCode = cabecera.SubCentroCostoCode;

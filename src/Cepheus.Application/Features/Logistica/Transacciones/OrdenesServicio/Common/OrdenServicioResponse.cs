@@ -78,6 +78,16 @@ public sealed class OrdenServicioResponse
 
     public string? Observaciones1 { get; set; }
     public string? Observaciones2 { get; set; }
+    public string? FacturarA { get; set; }
+    public string? MotivoCode { get; set; }
+    public string? ComprobantePagoReferenciaCode { get; set; }
+    public string? NumeroReferencia { get; set; }
+    public string? MotivoDevolucionCode { get; set; }
+    public string? MotivoAnulacion { get; set; }
+
+    public DateTime? CorreoEnviadoAt { get; set; }
+    public string? CorreoEnviadoPor { get; set; }
+    public string? CorreoEnviadoA { get; set; }
 
     public string? CreatedBy { get; set; }
     public List<OrdenServicioDetalleResponse> Detalles { get; set; } = new();

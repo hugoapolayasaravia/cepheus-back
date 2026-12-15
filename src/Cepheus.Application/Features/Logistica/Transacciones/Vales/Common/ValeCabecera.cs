@@ -33,7 +33,8 @@ public static class ValeCabecera
         string? plantaAfectadaCode,
         string? ordenTrabajoCode,
         OrdenTrabajo? ordenTrabajo,
-        CancellationToken ct)
+        CancellationToken ct,
+        Vale? actual = null)
     {
         var planta = await uow.Comunes.Plantas
             .Query()
@@ -81,6 +82,8 @@ public static class ValeCabecera
             ?? ValeRules.NormalizeOrNull(subCentroEjecutorCode);
 
         var unidad = ValeRules.Normalize(unidadNegocioCode);
+        var conservaEjecutor = actual is not null && actual.SubCentroEjecutorCode == ejecutor;
+        var conservaUnidad = actual is not null && actual.UnidadNegocioCode == unidad;
 
         if (!await uow.Rrhh.Maestros.Trabajadores
                 .Query()
@@ -100,7 +103,8 @@ public static class ValeCabecera
             throw new InvalidOperationException($"El sub centro de costo {subCentro} no existe.");
         }
 
-        if (!subCentroEntidad.IsActive)
+        // Al modificar, un dato que ya tenía el vale y que luego quedó inactivo se conserva (histórico).
+        if (!subCentroEntidad.IsActive && actual?.SubCentroCostoCode != subCentro)
         {
             throw new InvalidOperationException(
                 $"El sub centro de costo {subCentro} se encuentra inactivo.");
@@ -110,7 +114,7 @@ public static class ValeCabecera
             !await uow.Mantenimiento.Maestros.SubCentrosEjecutores
                 .Query()
                 .AsNoTracking()
-                .AnyAsync(e => e.Code == ejecutor && e.IsActive, ct))
+                .AnyAsync(e => e.Code == ejecutor && (e.IsActive || conservaEjecutor), ct))
         {
             throw new InvalidOperationException(
                 $"El sub centro ejecutor {ejecutor} no existe o está inactivo.");
@@ -119,7 +123,7 @@ public static class ValeCabecera
         if (!await uow.Logistica.Catalogos.UnidadesNegocio
                 .Query()
                 .AsNoTracking()
-                .AnyAsync(u => u.Code == unidad && u.IsActive, ct))
+                .AnyAsync(u => u.Code == unidad && (u.IsActive || conservaUnidad), ct))
         {
             throw new InvalidOperationException(
                 $"La unidad de negocio {unidad} no existe o está inactiva.");

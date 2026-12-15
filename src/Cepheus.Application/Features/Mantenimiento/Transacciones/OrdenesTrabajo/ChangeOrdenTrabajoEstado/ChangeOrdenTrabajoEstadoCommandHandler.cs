@@ -1,5 +1,6 @@
 using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+using Cepheus.Application.Features.Logistica.Transacciones.Aprobaciones.Common;
 using Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabajo.Common;
 using Cepheus.Domain.Mantenimiento.Enum;
 using MediatR;
@@ -9,8 +10,8 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
 {
     /// <summary>
     /// Transiciones válidas del flujo de la OT:
-    ///   Pendiente -> EsperaAprobacion | Aprobada
-    ///   EsperaAprobacion -> Aprobada | Pendiente
+    ///   Pendiente -> Aprobada
+    ///   EsperaAprobacion (ya no se usa; solo para órdenes antiguas) -> Aprobada | Pendiente
     ///   Aprobada -> EnProceso
     ///   EnProceso -> Concluida
     /// Concluida es un estado final: no admite más transiciones. Al pasar a
@@ -21,7 +22,7 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
     {
         private static readonly Dictionary<EstadoOrdenTrabajo, EstadoOrdenTrabajo[]> ValidTransitions = new()
         {
-            [EstadoOrdenTrabajo.Pendiente] = new[] { EstadoOrdenTrabajo.EsperaAprobacion, EstadoOrdenTrabajo.Aprobada },
+            [EstadoOrdenTrabajo.Pendiente] = new[] { EstadoOrdenTrabajo.Aprobada },
             [EstadoOrdenTrabajo.EsperaAprobacion] = new[] { EstadoOrdenTrabajo.Aprobada, EstadoOrdenTrabajo.Pendiente },
             [EstadoOrdenTrabajo.Aprobada] = new[] { EstadoOrdenTrabajo.EnProceso },
             [EstadoOrdenTrabajo.EnProceso] = new[] { EstadoOrdenTrabajo.Concluida },
@@ -29,10 +30,12 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
         };
 
         private readonly IUnitOfWork _uow;
+        private readonly IAprobacionService _aprobacion;
 
-        public ChangeOrdenTrabajoEstadoCommandHandler(IUnitOfWork uow)
+        public ChangeOrdenTrabajoEstadoCommandHandler(IUnitOfWork uow, IAprobacionService aprobacion)
         {
             _uow = uow;
+            _aprobacion = aprobacion;
         }
 
         public async Task<OrdenTrabajoResponse> Handle(ChangeOrdenTrabajoEstadoCommand request, CancellationToken cancellationToken)
@@ -59,6 +62,12 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
                     $"No se puede pasar de '{ordenTrabajo.Estado}' a '{nuevoEstado}'. " +
                     $"Transiciones válidas desde '{ordenTrabajo.Estado}': " +
                     $"{string.Join(", ", ValidTransitions[ordenTrabajo.Estado])}.");
+            }
+
+            // Aprobar exige identificarse con usuario y clave (cuadro «Aprobación por usuario», igual que Pedido/OS/Vale).
+            if (nuevoEstado == EstadoOrdenTrabajo.Aprobada)
+            {
+                await _aprobacion.VerificarCredencialesAsync(request.AprobadorLogin, request.AprobadorClave, cancellationToken);
             }
 
             ordenTrabajo.Estado = nuevoEstado;

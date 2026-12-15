@@ -27,5 +27,12 @@ public sealed class CreateOrdenServicioCommand : IRequest<OrdenServicioResponse>
     public string TrabajadorCode { get; set; } = default!;
     public string? Observaciones1 { get; set; }
     public string? Observaciones2 { get; set; }
+    public string? FacturarA { get; set; }
+    public string? MotivoCode { get; set; }
+
+    /// <summary>Solo Nota de Crédito (07): documento que se referencia y motivo (01 descuento por precio, 02 devolución de material).</summary>
+    public string? ComprobantePagoReferenciaCode { get; set; }
+    public string? NumeroReferencia { get; set; }
+    public string? MotivoDevolucionCode { get; set; }
     public List<OrdenServicioDetalleRequest> Detalles { get; set; } = new();
 }

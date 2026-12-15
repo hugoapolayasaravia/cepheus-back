@@ -22,7 +22,6 @@ public static class LogisticaTransaccionesEndpointsExtensions
         app.MapTransferenciasEndpoints();
         app.MapKardexEndpoints();
         app.MapCierresMensualesEndpoints();
-        app.MapReporteCierreEndpoints();
         app.MapOrdenesCompraAdministracionEndpoints();
         app.MapPlanificaComprasEndpoints();
 

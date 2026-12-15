@@ -3,6 +3,7 @@ using Cepheus.Application.Features.Logistica.Transacciones.CierreMensual.GetCier
 using Cepheus.Application.Features.Logistica.Transacciones.CierreMensual.GetCierreMensualEstado;
 using Cepheus.Application.Features.Logistica.Transacciones.CierreMensual.ProcesarCierreMensual;
 using Cepheus.Application.Features.Logistica.Transacciones.CierreMensual.ReabrirCierreMensual;
+using Cepheus.Application.Features.Logistica.Transacciones.ReporteCierre.GetReporteCierre;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Logistica.Transacciones;
@@ -39,6 +40,27 @@ public static class CierresMensualesEndpoints
             async (string plantaCode, string periodCode, string? tipo, ISender sender) =>
                 Results.Ok(await sender.Send(new GetCierreIncidenciasQuery(plantaCode, periodCode, tipo))))
         .WithName("GetCierreIncidencias")
+        .RequireAuthorization("CIERREMENSUAL.VIEW");
+
+        // Inventario valorizado: saldos y costos de un período cerrado comparados con otro (por defecto el anterior).
+        // origen: T (todos), N (nacional), I (importado). Familia y subfamilia por rango desde-hasta.
+        group.MapGet("/inventario", async (
+            string plantaCode,
+            string periodoCode,
+            string? periodoComparacionCode,
+            string? origen,
+            string? familiaDesde,
+            string? familiaHasta,
+            string? subFamiliaDesde,
+            string? subFamiliaHasta,
+            string? articuloCode,
+            bool? incluirSaldoCero,
+            ISender sender) =>
+                Results.Ok(await sender.Send(new GetReporteCierreQuery(
+                    plantaCode, periodoCode, periodoComparacionCode, origen,
+                    familiaDesde, familiaHasta, subFamiliaDesde, subFamiliaHasta,
+                    articuloCode, incluirSaldoCero ?? false))))
+        .WithName("GetInventarioValorizadoCierre")
         .RequireAuthorization("CIERREMENSUAL.VIEW");
 
         // Reabre el último período cerrado.

@@ -23,6 +23,9 @@ public sealed class OrdenServicioDetalleRequest
     public string? SubCentroEjecutorCode { get; set; }
     public string? OrdenTrabajoCode { get; set; }
 
+    /// <summary>Solo Nota de Crédito: ítem de la orden referenciada que se acredita.</summary>
+    public int? ItemReferencia { get; set; }
+
     /// <summary>Líneas de requisición que atiende esta línea (OS generada desde «Generar compra por requisición»).</summary>
     public List<OrdenServicioPedidoOrigenRequest>? Origenes { get; set; }
 }

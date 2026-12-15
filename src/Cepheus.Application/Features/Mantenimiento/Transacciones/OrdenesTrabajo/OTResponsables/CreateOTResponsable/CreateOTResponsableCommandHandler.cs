@@ -17,6 +17,9 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
 
         public async Task<OTResponsableResponse> Handle(CreateOTResponsableCommand request, CancellationToken cancellationToken)
         {
+            // El básico se toma de RRHH (solo obreros) y el costo se calcula aquí: lo enviado por el cliente se ignora.
+            var obrero = await OTObreroReader.ObtenerAsync(_uow, request.TrabajadorCode, cancellationToken);
+
             var otResponsable = new OTResponsable
             {
                 PlantaCode = request.PlantaCode.Trim().ToUpperInvariant(),
@@ -24,8 +27,8 @@ namespace Cepheus.Application.Features.Mantenimiento.Transacciones.OrdenesTrabaj
                 FechaProceso = request.FechaProceso ?? DateTime.UtcNow,
                 TrabajadorCode = request.TrabajadorCode.Trim().ToUpperInvariant(),
                 TiempoProceso = request.TiempoProceso,
-                Basico = request.Basico,
-                CostoTotal = request.CostoTotal
+                Basico = obrero.Basico,
+                CostoTotal = OTObreroReader.Costo(request.TiempoProceso, obrero.Basico)
             };
 
             await _uow.Mantenimiento.Transacciones.OTResponsables.AddAsync(otResponsable, cancellationToken);

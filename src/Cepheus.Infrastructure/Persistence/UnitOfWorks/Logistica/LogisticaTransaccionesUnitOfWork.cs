@@ -88,6 +88,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Logistica
         private IRepository<ValeDetalle>? _valeDetalles;
         public IRepository<ValeDetalle> ValeDetalles => _valeDetalles ??= new Repository<ValeDetalle>(_context);
 
+        private IRepository<ValeMaquina>? _valeMaquinas;
+        public IRepository<ValeMaquina> ValeMaquinas => _valeMaquinas ??= new Repository<ValeMaquina>(_context);
+
         private IRepository<AjusteInventario>? _ajustesInventario;
         public IRepository<AjusteInventario> AjustesInventario => _ajustesInventario ??= new Repository<AjusteInventario>(_context);
 

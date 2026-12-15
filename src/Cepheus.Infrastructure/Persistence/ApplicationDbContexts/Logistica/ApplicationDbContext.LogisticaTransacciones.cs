@@ -38,6 +38,7 @@ public partial class ApplicationDbContext
 
     public DbSet<Vale> Vales => Set<Vale>();
     public DbSet<ValeDetalle> ValeDetalles => Set<ValeDetalle>();
+    public DbSet<ValeMaquina> ValeMaquinas => Set<ValeMaquina>();
 
     public DbSet<AjusteInventario> AjustesInventario => Set<AjusteInventario>();
     public DbSet<AjusteInventarioDetalle> AjusteInventarioDetalles => Set<AjusteInventarioDetalle>();

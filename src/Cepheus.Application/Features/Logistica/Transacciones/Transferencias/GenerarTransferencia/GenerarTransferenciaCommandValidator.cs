@@ -15,6 +15,10 @@ public sealed class GenerarTransferenciaCommandValidator : AbstractValidator<Gen
         RuleFor(x => x.ValeCode).NotEmpty().MaximumLength(7)
             .WithMessage("El código del vale es obligatorio.");
 
+        RuleFor(x => x.Items)
+            .Must(i => i is null || i.All(n => n > 0))
+            .WithMessage("Los artículos elegidos no son válidos.");
+
         RuleFor(x => x.FechaRecepcion)
             .NotEqual(default(DateTime)).WithMessage("La fecha de recepción es obligatoria.");
     }
