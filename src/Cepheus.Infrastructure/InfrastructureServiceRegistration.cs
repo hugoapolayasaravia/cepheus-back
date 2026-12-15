@@ -67,6 +67,9 @@ namespace Cepheus.Infrastructure
             services.AddScoped<ICierreRevaluador, ValeSalidaRevaluador>();
             services.AddScoped<ICierreRevaluador, AjusteInventarioSalidaRevaluador>();
 
+            services.AddScoped<IOrdenCompraPdfBuilder, OrdenCompraPdfBuilder>();
+            services.AddScoped<IOrdenServicioPdfBuilder, OrdenServicioPdfBuilder>();
+
             // Transferencias entre almacenes: el costo final del origen se lleva al ingreso del destino.
             services.AddScoped<TransferenciaIngresoRevaluador>();
             services.AddScoped<ICierreRevaluador>(sp => sp.GetRequiredService<TransferenciaIngresoRevaluador>());

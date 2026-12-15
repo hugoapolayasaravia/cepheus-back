@@ -1,6 +1,7 @@
 ﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.Common;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
