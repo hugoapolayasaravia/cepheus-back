@@ -62,6 +62,9 @@ namespace Cepheus.Application.Features.Administracion.Users.GetUsersPaginated
                 CreatedBy = u.CreatedBy,
                 UpdatedBy = u.UpdatedBy,
                 TrabajadorCode = u.TrabajadorCode,
+                SupervisorId = u.SupervisorId,
+                SupervisorLogin = u.Supervisor == null ? null : u.Supervisor.Login,
+                SupervisorNombre = u.Supervisor == null ? null : (u.Supervisor.FirstName + " " + u.Supervisor.LastName).Trim(),
                 RowVersion = u.RowVersion,
                 Roles = u.UserRoles.Select(ur => ur.Role.Name).ToList()
             });

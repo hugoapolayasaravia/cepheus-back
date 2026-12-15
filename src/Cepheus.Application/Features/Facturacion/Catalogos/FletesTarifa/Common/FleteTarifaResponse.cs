@@ -1,0 +1,17 @@
+﻿namespace Cepheus.Application.Features.Facturacion.Catalogos.FletesTarifa.Common
+{
+    public class FleteTarifaResponse
+    {
+        public string FleteCode { get; set; } = default!;
+        public string PlantaCode { get; set; } = default!;
+        public string ProductoTipoCode { get; set; } = default!;
+        public string ProductoCode { get; set; } = default!;
+        public string TransportistaCode { get; set; } = default!;
+        public decimal Amount { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public string? CreatedBy { get; set; }
+        public string? UpdatedBy { get; set; }
+        public byte[] RowVersion { get; set; } = default!;
+    }
+}

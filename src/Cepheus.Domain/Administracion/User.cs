@@ -13,6 +13,13 @@ namespace Cepheus.Domain.Administracion
         public string LastName { get; set; } = default!;
         public string? TrabajadorCode { get; set; }
         public Trabajador? Trabajador { get; set; }
+
+        /// <summary>
+        /// Supervisor aprobador del usuario (legacy: MUsuarios.codigo_ttu_sup + codigo_mus_sup). Autoriza con su clave
+        /// operaciones como «Genera documentos» de Caja Chica. Si es el mismo usuario, se aprueba solo.
+        /// </summary>
+        public int? SupervisorId { get; set; }
+        public User? Supervisor { get; set; }
         public bool IsActive { get; set; } = true;
 
         // Auditoría (IAuditableEntity)

@@ -1,4 +1,5 @@
-﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIngreso.Common;
 using Cepheus.Domain.Contabilidad.Enum;
@@ -39,7 +40,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
             PagoProveedor pago,
             Proveedor proveedor,
             PlantillaAsiento plantilla,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            IChequeMixtoSettings? mixto = null)
         {
             var anio = pago.FechaEmision.Year.ToString("0000");
             var mes = pago.FechaEmision.Month.ToString("00");
@@ -73,6 +75,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
             var nombre = AsientoNotaIngresoRules.Truncate(proveedor.LegalName, AsientoNotaIngresoRules.DescripcionLineaMax);
             var item = 0;
             string? plantaUltima = null;
+            PlantillaAsientoLinea? lineaTotal = null;
 
             foreach (var tl in plantilla.Lines.OrderBy(l => l.Order))
             {
@@ -113,6 +116,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                         break;
 
                     case ConceptoAsiento.PagoTotal:
+                        lineaTotal = tl;
                         var cuentaBanco = await EnsureCuentaAsync(uow, pago.CuentaContableCode.Trim(), cancellationToken);
                         if (cuentaBanco.Trim().Length != 8)
                         {
@@ -142,6 +146,37 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                             nombre, string.IsNullOrWhiteSpace(pago.NumeroCheque) ? null : pago.NumeroCheque.Trim(),
                             null, pago.PlantaCode));
                         break;
+                }
+            }
+
+            // Cheque Clientes-Proveedores (legacy fc_genasicanprv): los documentos de venta no tienen línea propia;
+            // el desbalance entre el cargo al proveedor y el abono (retención + banco) va a la cuenta de diferencia.
+            if (mixto is not null && lineaTotal is not null)
+            {
+                var cargo = asiento.Detalles.Sum(d => d.CargoSol);
+                var abono = asiento.Detalles.Sum(d => d.AbonoSol);
+                var diferencia = Math.Round(cargo - abono, 2, MidpointRounding.AwayFromZero);
+
+                if (diferencia != 0)
+                {
+                    var abonar = diferencia > 0;
+                    var cuentaDiferencia = (abonar ? mixto.CuentaGananciaDiferencia : mixto.CuentaPerdidaDiferencia ?? string.Empty).Trim();
+                    if (cuentaDiferencia.Length != 8)
+                    {
+                        throw new InvalidOperationException(
+                            $"El asiento tiene una diferencia de {Math.Abs(diferencia):0.00} y no hay cuenta configurada para " +
+                            $"{(abonar ? "ganancia" : "pérdida")} por diferencia. Configure la sección \"ChequeMixto\" de appsettings.");
+                    }
+
+                    await EnsureCuentaAsync(uow, cuentaDiferencia, cancellationToken);
+
+                    var lineaDiferencia = NuevaLinea(
+                        asiento, ++item, lineaTotal, abonar ? NaturalezaAsiento.Haber : NaturalezaAsiento.Debe,
+                        Math.Abs(diferencia), plantaUltima ?? pago.PlantaCode, cuentaDiferencia, null, null,
+                        nombre, string.IsNullOrWhiteSpace(pago.NumeroCheque) ? null : pago.NumeroCheque.Trim(),
+                        null, plantaUltima ?? pago.PlantaCode);
+                    lineaDiferencia.EsDestino = false;
+                    asiento.Detalles.Add(lineaDiferencia);
                 }
             }
 

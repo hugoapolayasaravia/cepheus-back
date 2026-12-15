@@ -54,4 +54,7 @@ public partial class ApplicationDbContext
     public DbSet<ChequeMixtoDocumento> ChequesMixtosDocumentos => Set<ChequeMixtoDocumento>();
 
     public DbSet<CobranzaDudosa> CobranzasDudosas => Set<CobranzaDudosa>();
+
+    public DbSet<DetraccionVenta> DetraccionesVenta => Set<DetraccionVenta>();
+    public DbSet<DetraccionVentaDocumento> DetraccionesVentaDocumentos => Set<DetraccionVentaDocumento>();
 }

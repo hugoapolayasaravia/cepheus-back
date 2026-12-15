@@ -10,6 +10,12 @@ using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.D
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraAsiento.GenerarAsientoDocumentoCompra;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetCancelacionesDocumentoCompra;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.ActualizarReferenciaDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.AgregarGuiaTransporte;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.QuitarGuiaTransporte;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.GetGuiasPendientesTransporte;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.GetGuiasTransporteDocumento;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.AsientosMultiples.GetDocumentosAsientoMultiple;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.AsientosMultiples.GenerarAsientoMultiple;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
@@ -31,6 +37,17 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             })
             .WithName("CreateDocumentoCompra")
             .RequireAuthorization("DOCUMENTOSCOMPRA.CREATE");
+
+            // Asientos M (legacy: w_com_reg_asientos_multiples). Rutas fijas, antes de las de clave.
+            group.MapGet("/asientos-multiples", async (DateTime desde, DateTime hasta, string? proveedorCode, ISender sender) =>
+                Results.Ok(await sender.Send(new GetDocumentosAsientoMultipleQuery(desde, hasta, proveedorCode))))
+            .WithName("GetDocumentosAsientoMultiple")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
+
+            group.MapPost("/asientos-multiples", async (GenerarAsientoMultipleCommand command, ISender sender) =>
+                Results.Ok(await sender.Send(command)))
+            .WithName("GenerarAsientoMultiple")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
 
             group.MapGet("/paged", async ([AsParameters] GetDocumentosCompraPaginatedQuery query, ISender sender) =>
                 Results.Ok(await sender.Send(query)))
@@ -140,6 +157,36 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
                 Results.Ok(await sender.Send(new EliminarAsientoDocumentoCompraCommand(comprobantePagoCode, proveedorCode, numeroDocumento))))
             .WithName("EliminarAsientoDocumentoCompra")
             .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
+
+            // Transporte (botón «Transportistas» del legacy): guías de venta del transportista.
+            group.MapGet("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/transporte/pendientes", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento,
+                DateTime? desde, DateTime? hasta, ISender sender) =>
+                Results.Ok(await sender.Send(new GetGuiasPendientesTransporteQuery(
+                    comprobantePagoCode, proveedorCode, numeroDocumento, desde, hasta))))
+            .WithName("GetGuiasPendientesTransporte")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.VIEW");
+
+            group.MapGet("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/transporte", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>
+                Results.Ok(await sender.Send(new GetGuiasTransporteDocumentoQuery(
+                    comprobantePagoCode, proveedorCode, numeroDocumento))))
+            .WithName("GetGuiasTransporteDocumento")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.VIEW");
+
+            group.MapPost("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/transporte/{guiaNumber}", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, string guiaNumber, ISender sender) =>
+                Results.Ok(await sender.Send(new AgregarGuiaTransporteCommand(
+                    comprobantePagoCode, proveedorCode, numeroDocumento, guiaNumber))))
+            .WithName("AgregarGuiaTransporte")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
+
+            group.MapDelete("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/transporte/{guiaNumber}", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, string guiaNumber, ISender sender) =>
+                Results.Ok(await sender.Send(new QuitarGuiaTransporteCommand(
+                    comprobantePagoCode, proveedorCode, numeroDocumento, guiaNumber))))
+            .WithName("QuitarGuiaTransporte")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
         }
 
         private static bool KeyMatches(

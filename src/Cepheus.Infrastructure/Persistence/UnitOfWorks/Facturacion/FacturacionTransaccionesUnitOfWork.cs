@@ -117,5 +117,11 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks
 
         private IRepository<CobranzaDudosa>? _cobranzasDudosas;
         public IRepository<CobranzaDudosa> CobranzasDudosas => _cobranzasDudosas ??= new Repository<CobranzaDudosa>(_context);
+
+        private IRepository<DetraccionVenta>? _detraccionesVenta;
+        public IRepository<DetraccionVenta> DetraccionesVenta => _detraccionesVenta ??= new Repository<DetraccionVenta>(_context);
+
+        private IRepository<DetraccionVentaDocumento>? _detraccionesVentaDocumentos;
+        public IRepository<DetraccionVentaDocumento> DetraccionesVentaDocumentos => _detraccionesVentaDocumentos ??= new Repository<DetraccionVentaDocumento>(_context);
     }
 }

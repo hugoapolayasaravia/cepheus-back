@@ -25,6 +25,7 @@ public static class FacturacionCatalogosEndpointsExtensions
         app.MapFletesEndpoints();
         app.MapAlturasLosaEndpoints();
         app.MapPreciosProductoEndpoints();
+        app.MapFletesTarifaEndpoints();
         app.MapNotasCotizacionPlantillaEndpoints();
         app.MapResponsablesObraEndpoints();
         app.MapTiposHojaCorteEndpoints();

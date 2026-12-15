@@ -15,6 +15,8 @@ public static class ContabilidadTransaccionesEndpointsExtensions
         app.MapCajasChicaEndpoints();
         app.MapDetraccionesEndpoints();
         app.MapPagosProveedorEndpoints();
+        app.MapChequesVariosEndpoints();
+        app.MapChequesMixtosEndpoints();
 
         return app;
     }

@@ -26,6 +26,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                 .Include(p => p.Proveedor)
                 .Include(p => p.Banco);
 
+            var tipo = request.Tipo ?? Cepheus.Domain.Contabilidad.Enum.TipoPagoProveedor.Proveedores;
+            query = query.Where(p => p.Tipo == tipo);
+
             if (request.FechaDesde.HasValue && request.FechaHasta.HasValue)
             {
                 var desde = request.FechaDesde.Value.Date;

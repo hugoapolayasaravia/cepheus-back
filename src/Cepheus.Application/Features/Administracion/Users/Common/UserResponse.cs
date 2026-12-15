@@ -14,6 +14,11 @@
         public string LastName { get; set; } = default!;
         public string? TrabajadorCode { get; set; }
 
+        /// <summary>Supervisor aprobador (ver User.SupervisorId).</summary>
+        public int? SupervisorId { get; set; }
+        public string? SupervisorLogin { get; set; }
+        public string? SupervisorNombre { get; set; }
+
         public bool IsActive { get; set; }
         public List<string> Roles { get; set; } = new();
         public DateTime CreatedAt { get; set; }

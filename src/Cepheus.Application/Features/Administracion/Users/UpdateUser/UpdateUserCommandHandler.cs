@@ -36,6 +36,7 @@ namespace Cepheus.Application.Features.Administracion.Users.UpdateUser
                 TrabajadorCode = request.TrabajadorCode,
                 // Campos que este Update NO modifica: se conservan del registro actual
                 PasswordHash = current.PasswordHash,
+                SupervisorId = current.SupervisorId,
                 
                 IsActive = current.IsActive,
                 CreatedAt = current.CreatedAt,
@@ -64,6 +65,7 @@ namespace Cepheus.Application.Features.Administracion.Users.UpdateUser
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 TrabajadorCode = user.TrabajadorCode!,
+                SupervisorId = user.SupervisorId,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt,

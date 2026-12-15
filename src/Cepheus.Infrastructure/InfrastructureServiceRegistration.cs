@@ -44,14 +44,15 @@ namespace Cepheus.Infrastructure
             services.AddScoped<IEmailSender, SmtpEmailSender>();
             services.AddScoped<IExportService, ExportService>();
             services.AddScoped<IHojaCortePdfBuilder, HojaCortePdfBuilder>();
-            services.AddScoped<IOrdenCompraPdfBuilder, OrdenCompraPdfBuilder>();
-            services.AddScoped<IOrdenServicioPdfBuilder, OrdenServicioPdfBuilder>();
             services.AddScoped<IUserInvitationService, UserInvitationService>();
             services.Configure<ReportSettings>(configuration.GetSection("Reports"));
             services.AddScoped<IReportSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ReportSettings>>().Value);
 
             services.Configure<DetraccionSettings>(configuration.GetSection("Detraccion"));
             services.AddScoped<IDetraccionSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DetraccionSettings>>().Value);
+
+            services.Configure<ChequeMixtoSettings>(configuration.GetSection("ChequeMixto"));
+            services.AddScoped<IChequeMixtoSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ChequeMixtoSettings>>().Value);
 
             services.Configure<PasswordResetSettings>(configuration.GetSection("PasswordReset"));
             services.AddScoped<IPasswordResetSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<PasswordResetSettings>>().Value);

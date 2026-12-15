@@ -39,6 +39,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
         public string? DocumentoReferenciaComprobantePagoCode { get; set; }
         public string? DocumentoReferenciaNumero { get; set; }
         public DateTime? DocumentoReferenciaFecha { get; set; }
+        /// <summary>Asiento de provisión del documento de compra generado para la línea (legacy: columna Asiento de la grilla).</summary>
+        public string? AsientoProvisionCode { get; set; }
     }
 
     public class CajaChicaResponse
@@ -195,7 +197,27 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
                 .Include(c => c.Details).ThenInclude(d => d.Proveedor)
                 .FirstOrDefaultAsync(c => c.Code == code, cancellationToken);
 
-            return caja is null ? null : Map(caja);
+            if (caja is null) return null;
+
+            var response = Map(caja);
+
+            // Asiento de provisión de cada línea = el del documento de compra (tipo + número + proveedor) que se generó.
+            var docs = await uow.Contabilidad.Transacciones.DocumentosCompra.Query()
+                .AsNoTracking()
+                .Where(d => caja.Details.Select(x => x.NumeroDocumento).Contains(d.NumeroDocumento)
+                            && caja.Details.Select(x => x.ProveedorCode).Contains(d.ProveedorCode))
+                .Select(d => new { d.ComprobantePagoCode, d.NumeroDocumento, d.ProveedorCode, d.AsientoProvisionCode })
+                .ToListAsync(cancellationToken);
+
+            foreach (var linea in response.Details)
+            {
+                linea.AsientoProvisionCode = docs
+                    .FirstOrDefault(x => x.ComprobantePagoCode == linea.ComprobantePagoCode
+                                         && x.NumeroDocumento == linea.NumeroDocumento
+                                         && x.ProveedorCode == linea.ProveedorCode)?.AsientoProvisionCode;
+            }
+
+            return response;
         }
     }
 }

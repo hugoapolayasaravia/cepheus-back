@@ -22,6 +22,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<Flete> Fletes { get; }
         IRepository<AlturaLosa> AlturasLosa { get; }
         IRepository<PrecioProducto> PreciosProducto { get; }
+        IRepository<FleteTarifa> FletesTarifa { get; }
         IRepository<NotaCotizacionPlantilla> NotasCotizacionPlantilla { get; }
         IRepository<ResponsableObra> ResponsablesObra { get; }
         IRepository<TipoHojaCorte> TiposHojaCorte { get; }

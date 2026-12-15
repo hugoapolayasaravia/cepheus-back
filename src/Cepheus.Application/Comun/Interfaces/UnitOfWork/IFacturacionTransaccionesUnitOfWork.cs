@@ -49,5 +49,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<CancelacionVentaDetalle> CancelacionesVentaDetalle { get; }
         IRepository<ChequeMixtoDocumento> ChequesMixtosDocumentos { get; }
         IRepository<CobranzaDudosa> CobranzasDudosas { get; }
+        IRepository<DetraccionVenta> DetraccionesVenta { get; }
+        IRepository<DetraccionVentaDocumento> DetraccionesVentaDocumentos { get; }
     }
 }

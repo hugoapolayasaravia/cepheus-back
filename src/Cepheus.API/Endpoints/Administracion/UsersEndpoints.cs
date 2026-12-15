@@ -6,6 +6,7 @@ using Cepheus.Application.Features.Administracion.Users.GetUserRoles;
 using Cepheus.Application.Features.Administracion.Users.GetUsersPaginated;
 using Cepheus.Application.Features.Administracion.Users.ToggleUserStatus;
 using Cepheus.Application.Features.Administracion.Users.UpdateUser;
+using Cepheus.Application.Features.Administracion.Users.SetUserSupervisor;
 using Cepheus.Application.Comun.Models;
 using Cepheus.Application.Features.Administracion.Users.ExportUsers;
 using Cepheus.Application.Features.Administracion.Users.SendPasswordLink;
@@ -108,6 +109,12 @@ namespace Cepheus.API.Endpoints.Administracion
             .WithName("UpdateUser")
             .RequireAuthorization("USERS.UPDATE");
 
+            // PUT /api/users/{id}/supervisor : supervisor aprobador del usuario (null = sin supervisor)
+            group.MapPut("/{id:int}/supervisor", async (int id, SetUserSupervisorBody body, ISender sender) =>
+                Results.Ok(await sender.Send(new SetUserSupervisorCommand(id, body.SupervisorId))))
+            .WithName("SetUserSupervisor")
+            .RequireAuthorization("USERS.UPDATE");
+
             // PATCH /api/users/{id}/toggle-status
             group.MapPatch("/{id:int}/toggle-status", async (int id, ISender sender) =>
             {
@@ -159,4 +166,5 @@ namespace Cepheus.API.Endpoints.Administracion
         }
     }
 
+    public record SetUserSupervisorBody(int? SupervisorId);
 }

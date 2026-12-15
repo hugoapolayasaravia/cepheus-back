@@ -6,6 +6,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
     {
         IRepository<DocumentoCompra> DocumentosCompra { get; }
         IRepository<DocumentoCompraDetalle> DocumentoCompraDetalles { get; }
+        IRepository<DocumentoCompraGuiaTransporte> DocumentoCompraGuiasTransporte { get; }
         IRepository<AsientoContable> AsientosContables { get; }
         IRepository<AsientoContableDetalle> AsientoContableDetalles { get; }
 
@@ -18,5 +19,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
 
         IRepository<PagoProveedor> PagosProveedor { get; }
         IRepository<PagoProveedorDetalle> PagoProveedorDetalles { get; }
+        IRepository<ChequeVario> ChequesVarios { get; }
+        IRepository<ChequeVarioLinea> ChequeVarioLineas { get; }
     }
 }

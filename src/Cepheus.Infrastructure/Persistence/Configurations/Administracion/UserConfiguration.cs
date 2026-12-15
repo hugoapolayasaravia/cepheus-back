@@ -39,6 +39,9 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Administracion
             builder.HasOne(x => x.Trabajador).WithMany().HasForeignKey(x => x.TrabajadorCode)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(x => x.Supervisor).WithMany().HasForeignKey(x => x.SupervisorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.Property(x => x.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);

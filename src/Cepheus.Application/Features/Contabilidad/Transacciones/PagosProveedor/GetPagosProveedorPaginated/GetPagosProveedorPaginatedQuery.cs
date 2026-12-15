@@ -14,5 +14,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
         public string? Code { get; set; }
         public DateTime? FechaDesde { get; set; }
         public DateTime? FechaHasta { get; set; }
+
+        /// <summary>Tipo de operación: por defecto Proveedores (Pagos a Proveedores); Mixtos para Cheques Clientes-Proveedores.</summary>
+        public Cepheus.Domain.Contabilidad.Enum.TipoPagoProveedor? Tipo { get; set; }
     }
 }

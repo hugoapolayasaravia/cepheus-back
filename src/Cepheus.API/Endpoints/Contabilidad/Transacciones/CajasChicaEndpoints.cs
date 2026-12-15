@@ -1,6 +1,7 @@
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.AnularCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.CancelarCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.GenerarDocumentosCajaChica;
+using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.GetAprobacionSupervisor;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.ProvisionarCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.ReabrirCajaChica;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.CreateCajaChica;
@@ -95,9 +96,14 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .WithName("ProvisionarCajaChica")
             .RequireAuthorization("CAJASCHICA.PROVISIONAR");
 
-            group.MapPost("/{codigo}/generar-documentos", async (string codigo, ISender sender) =>
+            group.MapGet("/aprobacion-supervisor", async (ISender sender) =>
+                Results.Ok(await sender.Send(new GetAprobacionSupervisorQuery())))
+            .WithName("GetAprobacionSupervisorCajaChica")
+            .RequireAuthorization("CAJASCHICA.GENERARDOCUMENTOS");
+
+            group.MapPost("/{codigo}/generar-documentos", async (string codigo, GenerarDocumentosCajaChicaBody? body, ISender sender) =>
             {
-                var result = await sender.Send(new GenerarDocumentosCajaChicaCommand(codigo));
+                var result = await sender.Send(new GenerarDocumentosCajaChicaCommand(codigo, body?.ClaveSupervisor));
                 return Results.Ok(result);
             })
             .WithName("GenerarDocumentosCajaChica")
@@ -124,4 +130,6 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
     public record ImprimirCajaChicaRequestBody(bool Printed);
 
     public record CancelarCajaChicaRequestBody(string? ReversionYear, string? ReversionMonth);
+
+    public record GenerarDocumentosCajaChicaBody(string? ClaveSupervisor);
 }

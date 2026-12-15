@@ -76,34 +76,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 throw new InvalidOperationException($"Tipo de cambio no registrado para el {fechaTc:dd/MM/yyyy}.");
             }
 
-            var lineas = doc.Detalles.OrderBy(d => d.ItemNumber).ToList();
-            var fuente = new AsientoFuente
-            {
-                PlantaCode = lineas[0].PlantaCode,
-                Glosa = doc.Glosa,
-                NumeroDocumento = doc.NumeroDocumento,
-                ComprobantePagoCode = doc.ComprobantePagoCode,
-                EsNotaCredito = doc.ComprobantePagoCode == AsientoNotaIngresoRules.NotaCreditoComprobanteCode,
-                ProveedorCode = doc.ProveedorCode,
-                ProveedorNombre = doc.Proveedor?.LegalName,
-                CuentaPorPagarCode = cuentaPorPagar,
-                Total = doc.TotalSol,
-                Igv = doc.IgvSol,
-                IgvExterior = doc.IgvExteriorSol,
-                Renta = doc.RentaSol,
-                Fonavi = doc.FonaviSol,
-                NoGravable = doc.NoGravableSol,
-                Servicio = doc.ServicioSol,
-                Lineas = lineas.Select(d => new AsientoFuenteLinea
-                {
-                    PlantaCode = d.PlantaCode,
-                    Detalle = d.Detalle,
-                    CuentaCode = d.CuentaContableCode,
-                    AnexoTipoCode = d.AnexoTipoCode,
-                    AnexoCode = d.AnexoCode,
-                    Parcial = d.ParcialSol
-                }).ToList()
-            };
+            var fuente = BuildFuente(doc, cuentaPorPagar);
 
             await uow.AcquireAppLockAsync(AsientoNumeroGenerator.LockResource(anio, mes, plantilla.TipoAsientoCode), 15000, ct);
             var correlativo = await AsientoNumeroGenerator.NextAsync(uow, anio, mes, plantilla.TipoAsientoCode, ct);
@@ -142,6 +115,41 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 AsientoCodigo = asiento.Codigo,
                 Message = $"Se generó el asiento de provisión {asiento.Codigo}."
             };
+        }
+
+        /// <summary>Datos del documento para el motor de plantillas (los usa también el asiento múltiple).</summary>
+        public static AsientoFuente BuildFuente(DocumentoCompra doc, string cuentaPorPagar)
+        {
+            var lineas = doc.Detalles.OrderBy(d => d.ItemNumber).ToList();
+            var fuente = new AsientoFuente
+            {
+                PlantaCode = lineas[0].PlantaCode,
+                Glosa = doc.Glosa,
+                NumeroDocumento = doc.NumeroDocumento,
+                ComprobantePagoCode = doc.ComprobantePagoCode,
+                EsNotaCredito = doc.ComprobantePagoCode == AsientoNotaIngresoRules.NotaCreditoComprobanteCode,
+                ProveedorCode = doc.ProveedorCode,
+                ProveedorNombre = doc.Proveedor?.LegalName,
+                CuentaPorPagarCode = cuentaPorPagar,
+                Total = doc.TotalSol,
+                Igv = doc.IgvSol,
+                IgvExterior = doc.IgvExteriorSol,
+                Renta = doc.RentaSol,
+                Fonavi = doc.FonaviSol,
+                NoGravable = doc.NoGravableSol,
+                Servicio = doc.ServicioSol,
+                Lineas = lineas.Select(d => new AsientoFuenteLinea
+                {
+                    PlantaCode = d.PlantaCode,
+                    Detalle = d.Detalle,
+                    CuentaCode = d.CuentaContableCode,
+                    AnexoTipoCode = d.AnexoTipoCode,
+                    AnexoCode = d.AnexoCode,
+                    Parcial = d.ParcialSol
+                }).ToList()
+            };
+
+            return fuente;
         }
     }
 }

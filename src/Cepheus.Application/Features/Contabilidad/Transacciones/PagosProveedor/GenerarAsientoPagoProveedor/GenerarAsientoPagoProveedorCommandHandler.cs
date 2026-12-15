@@ -39,6 +39,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                         throw new KeyNotFoundException($"Pago {code} no encontrado.");
                     }
 
+                    PagoProveedorRules.EnsureTipo(pago, TipoPagoProveedor.Proveedores);
+
                     if (pago.Estado != EstadoPagoProveedor.Pendiente)
                     {
                         throw new InvalidOperationException("Asiento no puede ser generado: el pago no está Pendiente.");

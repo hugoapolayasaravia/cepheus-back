@@ -22,6 +22,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Contabilidad
         private IRepository<DocumentoCompraDetalle>? _documentoCompraDetalles;
         public IRepository<DocumentoCompraDetalle> DocumentoCompraDetalles => _documentoCompraDetalles ??= new Repository<DocumentoCompraDetalle>(_context);
 
+        private IRepository<DocumentoCompraGuiaTransporte>? _documentoCompraGuiasTransporte;
+        public IRepository<DocumentoCompraGuiaTransporte> DocumentoCompraGuiasTransporte => _documentoCompraGuiasTransporte ??= new Repository<DocumentoCompraGuiaTransporte>(_context);
+
         private IRepository<AsientoContable>? _asientosContables;
         public IRepository<AsientoContable> AsientosContables => _asientosContables ??= new Repository<AsientoContable>(_context);
 
@@ -48,6 +51,12 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Contabilidad
 
         private IRepository<PagoProveedorDetalle>? _pagoProveedorDetalles;
         public IRepository<PagoProveedorDetalle> PagoProveedorDetalles => _pagoProveedorDetalles ??= new Repository<PagoProveedorDetalle>(_context);
+
+        private IRepository<ChequeVario>? _chequesVarios;
+        public IRepository<ChequeVario> ChequesVarios => _chequesVarios ??= new Repository<ChequeVario>(_context);
+
+        private IRepository<ChequeVarioLinea>? _chequeVarioLineas;
+        public IRepository<ChequeVarioLinea> ChequeVarioLineas => _chequeVarioLineas ??= new Repository<ChequeVarioLinea>(_context);
 
 
     }

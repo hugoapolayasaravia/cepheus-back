@@ -68,6 +68,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Facturacion
         private IRepository<PrecioProducto>? _preciosProducto;
         public IRepository<PrecioProducto> PreciosProducto => _preciosProducto ??= new Repository<PrecioProducto>(_context);
 
+        private IRepository<FleteTarifa>? _fletesTarifa;
+        public IRepository<FleteTarifa> FletesTarifa => _fletesTarifa ??= new Repository<FleteTarifa>(_context);
+
         private IRepository<NotaCotizacionPlantilla>? _notasCotizacionPlantilla;
         public IRepository<NotaCotizacionPlantilla> NotasCotizacionPlantilla => _notasCotizacionPlantilla ??= new Repository<NotaCotizacionPlantilla>(_context);
 

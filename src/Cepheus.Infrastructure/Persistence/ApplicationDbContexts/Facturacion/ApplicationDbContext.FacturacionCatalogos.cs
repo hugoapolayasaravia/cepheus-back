@@ -25,6 +25,7 @@ public partial class ApplicationDbContext
     public DbSet<Flete> Fletes => Set<Flete>();
     public DbSet<AlturaLosa> AlturasLosa => Set<AlturaLosa>();
     public DbSet<PrecioProducto> PreciosProducto => Set<PrecioProducto>();
+    public DbSet<FleteTarifa> FletesTarifa => Set<FleteTarifa>();
     public DbSet<NotaCotizacionPlantilla> NotasCotizacionPlantilla => Set<NotaCotizacionPlantilla>();
     public DbSet<ResponsableObra> ResponsablesObra => Set<ResponsableObra>();
     public DbSet<TipoHojaCorte> TiposHojaCorte => Set<TipoHojaCorte>();

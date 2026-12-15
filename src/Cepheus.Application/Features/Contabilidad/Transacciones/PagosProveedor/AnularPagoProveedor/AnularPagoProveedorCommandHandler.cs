@@ -30,6 +30,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                 throw new KeyNotFoundException($"Pago {code} no encontrado.");
             }
 
+            PagoProveedorRules.EnsureTipo(pago, TipoPagoProveedor.Proveedores);
+
             if (pago.Estado == EstadoPagoProveedor.Anulado)
             {
                 throw new InvalidOperationException("Cheque ya se encuentra Anulado ...");

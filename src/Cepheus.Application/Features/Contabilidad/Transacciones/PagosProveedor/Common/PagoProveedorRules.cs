@@ -43,9 +43,21 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
             => PeriodoContableRules.EnsureOpenAsync(
                 uow, date.Year.ToString("0000"), date.Month.ToString("00"), cancellationToken);
 
-        /// <summary>Legacy: solo se edita un pago Pendiente sin asiento de cancelación generado.</summary>
-        public static void EnsureEditable(PagoProveedor pago)
+        /// <summary>Cada pantalla trabaja solo con su tipo de operación (Pagos a Proveedores / Cheques Clientes-Proveedores).</summary>
+        public static void EnsureTipo(PagoProveedor pago, TipoPagoProveedor tipo)
         {
+            if (pago.Tipo != tipo)
+            {
+                throw new InvalidOperationException(
+                    $"La operación {pago.Code} es de tipo {pago.Tipo} y no se puede gestionar desde esta opción.");
+            }
+        }
+
+        /// <summary>Legacy: solo se edita un pago Pendiente sin asiento de cancelación generado.</summary>
+        public static void EnsureEditable(PagoProveedor pago, TipoPagoProveedor tipo = TipoPagoProveedor.Proveedores)
+        {
+            EnsureTipo(pago, tipo);
+
             if (pago.Estado != EstadoPagoProveedor.Pendiente)
             {
                 throw new InvalidOperationException(

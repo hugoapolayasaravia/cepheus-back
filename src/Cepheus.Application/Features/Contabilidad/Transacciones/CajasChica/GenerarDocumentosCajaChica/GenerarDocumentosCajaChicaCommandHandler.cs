@@ -1,3 +1,4 @@
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Common;
 using Cepheus.Domain.Contabilidad.Enum;
@@ -9,12 +10,21 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Gen
     public class GenerarDocumentosCajaChicaCommandHandler : IRequestHandler<GenerarDocumentosCajaChicaCommand, CajaChicaResponse>
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICurrentUserService _currentUser;
+        private readonly IPasswordHasher _hasher;
 
-        public GenerarDocumentosCajaChicaCommandHandler(IUnitOfWork uow) => _uow = uow;
+        public GenerarDocumentosCajaChicaCommandHandler(IUnitOfWork uow, ICurrentUserService currentUser, IPasswordHasher hasher)
+        {
+            _uow = uow;
+            _currentUser = currentUser;
+            _hasher = hasher;
+        }
 
         public async Task<CajaChicaResponse> Handle(GenerarDocumentosCajaChicaCommand request, CancellationToken cancellationToken)
         {
             var code = request.Code.Trim();
+
+            await CajaChicaAprobacionSupervisor.ValidarAsync(_uow, _currentUser, _hasher, request.ClaveSupervisor, cancellationToken);
 
             try
             {

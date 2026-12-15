@@ -26,6 +26,7 @@ public static class FacturacionTransaccionesEndpointsExtensions
         app.MapCobranzasEndpoints();
         app.MapCancelacionesVentaEndpoints();
         app.MapCobranzasDudosasEndpoints();
+        app.MapDetraccionesVentaEndpoints();
 
         return app;
     }
