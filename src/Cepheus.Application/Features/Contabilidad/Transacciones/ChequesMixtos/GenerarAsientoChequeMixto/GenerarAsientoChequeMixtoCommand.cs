@@ -40,7 +40,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                         .FirstOrDefaultAsync(p => p.Code == code, ct)
                         ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 
-                    PagoProveedorRules.EnsureTipo(pago, TipoPagoProveedor.Mixtos);
+                    ChequeMixtoRules.EnsureTipoMixto(pago);
+                    var esCliente = pago.Tipo == TipoPagoProveedor.Clientes;
 
                     if (pago.Estado != EstadoPagoProveedor.Pendiente)
                     {
@@ -60,7 +61,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                         throw new InvalidOperationException("Nro. de Cheque no registrado ...");
                     }
 
-                    if (pago.Detalles.Count == 0)
+                    var ventas = await _uow.Facturacion.Transacciones.ChequesMixtosDocumentos.Query().AsNoTracking()
+                        .Where(r => r.ChequeCode == code && r.ChequeType == ChequeMixtoRules.TipoVenta)
+                        .OrderBy(r => r.TypeCode).ThenBy(r => r.DocumentNumber)
+                        .ToListAsync(ct);
+
+                    // Cheque de cliente: puede pagar solo documentos de venta.
+                    if (pago.Detalles.Count == 0 && !(esCliente && ventas.Count > 0))
                     {
                         throw new InvalidOperationException($"Cancelación {code} no registra documentos de compra ... Reintente ...");
                     }
@@ -96,8 +103,18 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                         pago.Estado = EstadoPagoProveedor.Procesado;
                     }
 
+                    ChequeClienteContexto? contexto = null;
+                    if (esCliente)
+                    {
+                        var clienteCode = (pago.ClienteCode ?? string.Empty).Trim();
+                        var cliente = await _uow.Facturacion.Maestros.Clientes.Query().AsNoTracking()
+                            .FirstOrDefaultAsync(c => c.Code == clienteCode, ct)
+                            ?? throw new KeyNotFoundException($"Cliente {clienteCode} no encontrado.");
+                        contexto = new ChequeClienteContexto(clienteCode, cliente.Name ?? string.Empty, ventas);
+                    }
+
                     var asiento = await AsientoCancelacionProveedorGenerator.BuildAsync(
-                        _uow, pago, proveedor, plantilla, ct, _settings);
+                        _uow, pago, proveedor, plantilla, ct, _settings, contexto);
 
                     pago.AsientoCancelacionCode = asiento.Codigo;
 

@@ -31,7 +31,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                     .FirstOrDefaultAsync(p => p.Code == code, ct)
                     ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 
-                PagoProveedorRules.EnsureEditable(pago, TipoPagoProveedor.Mixtos);
+                ChequeMixtoRules.EnsureTipoMixto(pago);
+                PagoProveedorRules.EnsureEditable(pago, pago.Tipo);
 
                 var tieneVenta = await _uow.Facturacion.Transacciones.ChequesMixtosDocumentos.Query().AsNoTracking()
                     .AnyAsync(r => r.ChequeCode == code && r.ChequeType == ChequeMixtoRules.TipoVenta, ct);
@@ -44,7 +45,23 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                 {
                     var proveedor = await _uow.Logistica.Maestros.Proveedores.Query().AsNoTracking()
                         .FirstAsync(p => p.Code == pago.ProveedorCode, ct);
-                    pago.ClienteCode = await ChequeMixtoRules.ResolveClienteCodeAsync(_uow, proveedor, ct);
+                    if (pago.Tipo == TipoPagoProveedor.Clientes)
+                    {
+                        // Cheque de cliente: el cliente es el elegido y el proveedor el de su mismo RUC.
+                        var clienteCode = (request.ClienteCode ?? string.Empty).Trim().ToUpperInvariant();
+                        var proveedorDelCliente = await ChequeMixtoRules.ResolveProveedorDeClienteAsync(_uow, clienteCode, ct);
+                        if (proveedorDelCliente is null || proveedorDelCliente.Code != pago.ProveedorCode)
+                        {
+                            throw new InvalidOperationException(
+                                "El proveedor del cheque debe ser el que tiene el mismo RUC del cliente.");
+                        }
+
+                        pago.ClienteCode = clienteCode;
+                    }
+                    else
+                    {
+                        pago.ClienteCode = await ChequeMixtoRules.ResolveClienteCodeAsync(_uow, proveedor, ct);
+                    }
                 }
 
                 await ChequeMixtoRules.ResyncVentaHeaderAsync(_uow, pago, ct);

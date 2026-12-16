@@ -19,7 +19,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
         string FormaPagoCancelacionCode,
         int? ProveedorCuentaId,
         bool Canje = false,
-        bool DepositoElectronico = false
+        bool DepositoElectronico = false,
+        string? ClienteCode = null
     ) : IRequest<ChequeMixtoResponse>, IPagoProveedorCabecera;
 
     public class UpdateChequeMixtoCommandValidator : PagoProveedorCabeceraValidator<UpdateChequeMixtoCommand>

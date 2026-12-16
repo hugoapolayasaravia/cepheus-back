@@ -71,7 +71,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                 .FirstOrDefaultAsync(p => p.Code == code, ct)
                 ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 
-            PagoProveedorRules.EnsureTipo(pago, TipoPagoProveedor.Mixtos);
+            ChequeMixtoRules.EnsureTipoMixto(pago);
 
             if (pago.Estado == EstadoPagoProveedor.Anulado)
             {

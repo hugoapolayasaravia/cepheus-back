@@ -12,6 +12,38 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
         /// <summary>Legacy DCheMixtos.tipo_che: 'C' = documento de compra (va en el detalle del pago), 'V' = documento de venta.</summary>
         public const string TipoVenta = "V";
 
+        /// <summary>Cheques Clientes-Proveedores (Mixtos) y Cheques Clientes comparten documentos de compra y de venta.</summary>
+        public static void EnsureTipoMixto(PagoProveedor pago)
+        {
+            if (pago.Tipo != Cepheus.Domain.Contabilidad.Enum.TipoPagoProveedor.Mixtos
+                && pago.Tipo != Cepheus.Domain.Contabilidad.Enum.TipoPagoProveedor.Clientes)
+            {
+                throw new InvalidOperationException(
+                    $"La operación {pago.Code} es de tipo {pago.Tipo} y no se puede gestionar desde esta opción.");
+            }
+        }
+
+        /// <summary>Legacy dw_1 itemchanged codigo_cli: el proveedor del cheque de cliente es el de su mismo RUC.</summary>
+        public static async Task<Proveedor?> ResolveProveedorDeClienteAsync(
+            IUnitOfWork uow, string clienteCode, CancellationToken cancellationToken)
+        {
+            var ruc = await uow.Facturacion.Maestros.Clientes.Query().AsNoTracking()
+                .Where(c => c.Code == clienteCode)
+                .Select(c => c.DocumentNumber)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            ruc = ruc?.Trim();
+            if (string.IsNullOrEmpty(ruc))
+            {
+                return null;
+            }
+
+            return await uow.Logistica.Maestros.Proveedores.Query().AsNoTracking()
+                .Where(p => p.DocumentNumber == ruc)
+                .OrderBy(p => p.Code)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         public static readonly string[] TiposDocumentoVenta =
         {
             CobranzaTipoDocumento.Factura,

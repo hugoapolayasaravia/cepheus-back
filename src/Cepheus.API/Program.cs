@@ -218,5 +218,6 @@ app.MapFacturacionTransaccionesEndpoints();
 app.MapContabilidadCatalogosEndpoints();
 app.MapContabilidadMaestrosEndpoints();
 app.MapContabilidadTransaccionesEndpoints();
+app.MapContabilidadReportesEndpoints();
 
 app.Run();

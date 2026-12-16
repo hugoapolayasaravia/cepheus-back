@@ -59,7 +59,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
                 .FirstOrDefaultAsync(p => p.Code == code, ct)
                 ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 
-            PagoProveedorRules.EnsureEditable(pago, TipoPagoProveedor.Mixtos);
+            ChequeMixtoRules.EnsureTipoMixto(pago);
+            PagoProveedorRules.EnsureEditable(pago, pago.Tipo);
             await PagoProveedorRules.EnsurePeriodOpenAsync(_uow, pago.FechaEmision, ct);
 
             var clienteCode = (pago.ClienteCode ?? string.Empty).Trim();

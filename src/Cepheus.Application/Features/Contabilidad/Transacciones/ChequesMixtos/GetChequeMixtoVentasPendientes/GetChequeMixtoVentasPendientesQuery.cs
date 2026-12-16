@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.GetChequeMixtoVentasPendientes
 {
-    public record GetChequeMixtoVentasPendientesQuery(string ProveedorCode) : IRequest<ChequeMixtoVentasPendientesResponse>;
+    public record GetChequeMixtoVentasPendientesQuery(string ProveedorCode, string? ClienteCode = null) : IRequest<ChequeMixtoVentasPendientesResponse>;
 
     public class ChequeMixtoVentasPendientesResponse
     {
@@ -48,16 +48,27 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
         public async Task<ChequeMixtoVentasPendientesResponse> Handle(
             GetChequeMixtoVentasPendientesQuery request, CancellationToken cancellationToken)
         {
-            var prvCode = request.ProveedorCode.Trim().ToUpperInvariant();
-            var proveedor = await _uow.Logistica.Maestros.Proveedores.Query().AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Code == prvCode, cancellationToken)
-                ?? throw new KeyNotFoundException($"Proveedor {prvCode} no encontrado.");
+            // Cheque de cliente: el cliente viene elegido; en el mixto se busca por el RUC del proveedor.
+            var clienteElegido = request.ClienteCode?.Trim().ToUpperInvariant();
+            string? ruc;
+            if (!string.IsNullOrEmpty(clienteElegido))
+            {
+                ruc = null;
+            }
+            else
+            {
+                var prvCode = request.ProveedorCode.Trim().ToUpperInvariant();
+                var proveedor = await _uow.Logistica.Maestros.Proveedores.Query().AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Code == prvCode, cancellationToken)
+                    ?? throw new KeyNotFoundException($"Proveedor {prvCode} no encontrado.");
+                ruc = proveedor.DocumentNumber?.Trim();
+            }
 
-            var ruc = proveedor.DocumentNumber?.Trim();
-            var cliente = string.IsNullOrEmpty(ruc)
+            var cliente = string.IsNullOrEmpty(clienteElegido) && string.IsNullOrEmpty(ruc)
                 ? null
                 : await _uow.Facturacion.Maestros.Clientes.Query().AsNoTracking()
-                    .Where(c => c.DocumentNumber == ruc).OrderBy(c => c.Code)
+                    .Where(c => !string.IsNullOrEmpty(clienteElegido) ? c.Code == clienteElegido : c.DocumentNumber == ruc)
+                    .OrderBy(c => c.Code)
                     .Select(c => new { c.Code, c.Name })
                     .FirstOrDefaultAsync(cancellationToken);
 

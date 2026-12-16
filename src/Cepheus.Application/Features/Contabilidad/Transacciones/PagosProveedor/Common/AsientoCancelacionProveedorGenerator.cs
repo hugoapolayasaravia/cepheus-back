@@ -11,6 +11,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor.Common
 {
     /// <summary>
+    /// Cheque Clientes (legacy fc_genasicanprvcli): además de los documentos de compra, el asiento lleva una línea por
+    /// cada documento de venta del cliente (cuenta 12 con el cliente como anexo).
+    /// </summary>
+    public sealed record ChequeClienteContexto(
+        string ClienteCode,
+        string ClienteNombre,
+        IReadOnlyList<Cepheus.Domain.Facturacion.Transacciones.ChequeMixtoDocumento> Ventas);
+
+    /// <summary>
     /// Arma el asiento de cancelación del pago (legacy fc_genasicanprv + co_genera_destino) con la
     /// plantilla del proceso CancelacionProveedor. Todo en soles (tipo de cambio 1).
     ///
@@ -41,7 +50,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
             Proveedor proveedor,
             PlantillaAsiento plantilla,
             CancellationToken cancellationToken,
-            IChequeMixtoSettings? mixto = null)
+            IChequeMixtoSettings? mixto = null,
+            ChequeClienteContexto? cliente = null)
         {
             var anio = pago.FechaEmision.Year.ToString("0000");
             var mes = pago.FechaEmision.Month.ToString("00");
@@ -100,6 +110,30 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                                 provision.AnexoTipoCode, provision.AnexoCode,
                                 nombre, linea.NumeroDocumento, linea.ComprobantePagoCode, provision.PlantaCode));
                         }
+
+                        // Cheque de cliente: una línea por documento de venta, en el lado contrario al de compra
+                        // (la nota de crédito de venta va al mismo lado que la compra).
+                        if (cliente is not null)
+                        {
+                            foreach (var venta in cliente.Ventas)
+                            {
+                                var provisionVenta = await BuscarLineaProvisionVentaAsync(uow, venta, cliente.ClienteCode, cancellationToken);
+                                var esNotaCredito = venta.TypeCode.Trim() == PagoProveedorRules.NotaCredito;
+                                var natVenta = tl.Nature;
+                                if (!esNotaCredito)
+                                {
+                                    natVenta = natVenta == NaturalezaAsiento.Debe ? NaturalezaAsiento.Haber : NaturalezaAsiento.Debe;
+                                }
+
+                                plantaUltima = provisionVenta.PlantaCode;
+                                asiento.Detalles.Add(NuevaLinea(
+                                    asiento, ++item, tl, natVenta, Math.Abs(venta.PaidSoles),
+                                    provisionVenta.PlantaCode, provisionVenta.CuentaContableCode,
+                                    provisionVenta.AnexoTipoCode, provisionVenta.AnexoCode,
+                                    AsientoNotaIngresoRules.Truncate(cliente.ClienteNombre, AsientoNotaIngresoRules.DescripcionLineaMax),
+                                    venta.DocumentNumber.Trim(), venta.TypeCode.Trim(), provisionVenta.PlantaCode));
+                            }
+                        }
                         break;
 
                     case ConceptoAsiento.PagoRetencion:
@@ -130,7 +164,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                         if (tl.AnnexSource == OrigenAnexoAsiento.Proveedor && tipoCuenta.Trim().Length == 3)
                         {
                             anexoTipo = tipoCuenta.Trim();
-                            anexoCode = proveedor.Code;
+                            anexoCode = cliente?.ClienteCode ?? proveedor.Code;
                             var existe = await uow.Contabilidad.Maestros.Anexos.Query().AsNoTracking()
                                 .AnyAsync(a => a.TipoAnexoCode == anexoTipo && a.Code == anexoCode, cancellationToken);
                             if (!existe)
@@ -245,6 +279,35 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
 
             return provision ?? throw new InvalidOperationException(
                 $"El asiento de provisión {codigo} no registra datos de la cuenta {prefijoCuenta} ni el anexo {proveedorCode}.");
+        }
+
+        /// <summary>Legacy: línea de la provisión de la venta con cuenta 12 y el cliente como anexo.</summary>
+        private static async Task<AsientoContableDetalle> BuscarLineaProvisionVentaAsync(
+            IUnitOfWork uow, Cepheus.Domain.Facturacion.Transacciones.ChequeMixtoDocumento venta, string clienteCode,
+            CancellationToken cancellationToken)
+        {
+            var codigo = (venta.ProvisionEntryNumber ?? string.Empty).Trim();
+            if (codigo.Length != PagoProveedorRules.AsientoLength)
+            {
+                throw new InvalidOperationException(
+                    $"No se registra asiento de provisión del documento de venta {venta.TypeCode.Trim()} {venta.DocumentNumber.Trim()}.");
+            }
+
+            var anio = codigo[..4];
+            var mes = codigo.Substring(4, 2);
+            var tipo = codigo.Substring(6, 2);
+            var numero = codigo.Substring(8, 5);
+
+            var linea = await uow.Contabilidad.Transacciones.AsientoContableDetalles.Query()
+                .AsNoTracking()
+                .Where(d => d.Anio == anio && d.Mes == mes && d.TipoAsientoCode == tipo && d.Numero == numero
+                            && d.CuentaContableCode.StartsWith("12")
+                            && d.AnexoCode == clienteCode)
+                .OrderBy(d => d.ItemNumber)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            return linea ?? throw new InvalidOperationException(
+                $"El asiento de provisión {codigo} no registra datos de la cuenta 12 ni el anexo {clienteCode}.");
         }
 
         private static async Task<string> EnsureCuentaAsync(IUnitOfWork uow, string code, CancellationToken cancellationToken)

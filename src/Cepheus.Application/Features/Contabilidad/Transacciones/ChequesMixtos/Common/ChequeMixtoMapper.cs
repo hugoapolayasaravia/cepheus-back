@@ -11,7 +11,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesMixtos.
             IUnitOfWork uow, string code, CancellationToken cancellationToken)
         {
             var cheque = await PagoProveedorMapper.LoadAsync(uow, code, cancellationToken);
-            if (cheque is null || cheque.Tipo != TipoPagoProveedor.Mixtos)
+            if (cheque is null || (cheque.Tipo != TipoPagoProveedor.Mixtos && cheque.Tipo != TipoPagoProveedor.Clientes))
             {
                 return null;
             }
