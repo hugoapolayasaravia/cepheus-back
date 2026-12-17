@@ -1,4 +1,5 @@
 using Cepheus.API.Authorization;
+using Cepheus.API.Endpoints.Dashboard;
 using Cepheus.API.Extensions.Endpoints.Administracion;
 using Cepheus.API.Extensions.Endpoints.Comunes;
 using Cepheus.API.Extensions.Endpoints.Contabilidad;
@@ -202,6 +203,7 @@ app.MapMantenimientoCatalogosEndpoints();
 app.MapMantenimientoMaestrosEndpoints();
 app.MapMantenimientoTransaccionesEndpoints();
 app.MapMantenimientoReportesEndpoints();
+app.MapDashboardEndpoints();
 
 // Recursos Humanos
 app.MapRrhhCatalogosEndpoints();
