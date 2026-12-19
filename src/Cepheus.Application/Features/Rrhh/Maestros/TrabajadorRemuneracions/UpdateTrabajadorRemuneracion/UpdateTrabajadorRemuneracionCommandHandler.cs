@@ -34,6 +34,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Upd
                 SueldoBasico = request.SueldoBasico,
                 MonedaCode = string.IsNullOrWhiteSpace(request.MonedaCode) ? null : request.MonedaCode!.Trim(),
                 ModoPagoCode = request.ModoPagoCode,
+                HijosAsignacionFamiliar = request.HijosAsignacionFamiliar,
 
                 IsActive = current.IsActive,
                 CreatedAt = current.CreatedAt,

@@ -23,6 +23,7 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Maestros
             builder.HasIndex(x => x.TrabajadorCode).IsUnique();
 
             builder.Property(x => x.SueldoBasico).IsRequired().HasColumnType("decimal(18,4)").HasDefaultValue(0);
+            builder.Property(x => x.HijosAsignacionFamiliar).IsRequired().HasDefaultValue(0);
             builder.Property(x => x.MonedaCode).HasMaxLength(3);
             builder.HasOne(x => x.Moneda).WithMany().HasForeignKey(x => x.MonedaCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.ModoPago).WithMany().HasForeignKey(x => x.ModoPagoCode).OnDelete(DeleteBehavior.Restrict);

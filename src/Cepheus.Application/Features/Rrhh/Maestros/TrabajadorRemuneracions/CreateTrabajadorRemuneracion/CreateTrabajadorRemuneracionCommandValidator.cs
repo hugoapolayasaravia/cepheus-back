@@ -28,6 +28,10 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Cre
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("El sueldo básico no puede ser negativo.");
 
+            RuleFor(x => x.HijosAsignacionFamiliar)
+                .InclusiveBetween(0, 30)
+                .WithMessage("La cantidad de hijos con asignación familiar debe estar entre 0 y 30.");
+
             RuleFor(x => x.MonedaCode)
                 .MustAsync(MonedaExists)
                 .WithMessage("La moneda indicada no existe.");

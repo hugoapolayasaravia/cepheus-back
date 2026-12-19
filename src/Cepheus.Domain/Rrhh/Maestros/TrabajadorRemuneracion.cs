@@ -41,6 +41,7 @@ namespace Cepheus.Domain.Rrhh.Maestros
         public Moneda? Moneda { get; set; }
         public string? ModoPagoCode { get; set; } // legacy: modo_pago_id
         public ModoPago? ModoPago { get; set; }
+        public int HijosAsignacionFamiliar { get; set; } // legacy: mtrabajador.nrohijos_asig_tra (default 0)
 
         public bool IsActive { get; set; } = true;
 

@@ -23,6 +23,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Cre
                 SueldoBasico = request.SueldoBasico,
                 MonedaCode = string.IsNullOrWhiteSpace(request.MonedaCode) ? null : request.MonedaCode!.Trim(),
                 ModoPagoCode = request.ModoPagoCode,
+                HijosAsignacionFamiliar = request.HijosAsignacionFamiliar,
                 IsActive = true
             };
 
@@ -39,6 +40,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Cre
             SueldoBasico = e.SueldoBasico,
             MonedaCode = e.MonedaCode,
             ModoPagoCode = e.ModoPagoCode,
+            HijosAsignacionFamiliar = e.HijosAsignacionFamiliar,
             IsActive = e.IsActive,
             CreatedAt = e.CreatedAt,
             UpdatedAt = e.UpdatedAt,

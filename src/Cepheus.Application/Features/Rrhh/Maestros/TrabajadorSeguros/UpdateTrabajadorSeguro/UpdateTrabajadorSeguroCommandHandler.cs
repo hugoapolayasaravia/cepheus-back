@@ -37,7 +37,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorSeguros.UpdateTra
                 SctrTipoCode = request.SctrTipoCode,
                 SctrSaludCode = request.SctrSaludCode,
                 SctrPensionCode = request.SctrPensionCode,
-                EpsActivo = request.EspsActivo,
+                EpsActivo = request.EpsActivo,
                 SeguroMedico = request.SeguroMedico,
                 EssaludVida = request.EssaludVida,
 

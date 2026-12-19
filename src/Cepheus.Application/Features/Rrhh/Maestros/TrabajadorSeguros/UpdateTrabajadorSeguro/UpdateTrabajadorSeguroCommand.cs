@@ -12,7 +12,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorSeguros.UpdateTra
         string? SctrTipoCode,
         string? SctrSaludCode,
         string? SctrPensionCode,
-        bool EspsActivo,
+        bool EpsActivo,
         bool SeguroMedico,
         bool EssaludVida,
         byte[] RowVersion

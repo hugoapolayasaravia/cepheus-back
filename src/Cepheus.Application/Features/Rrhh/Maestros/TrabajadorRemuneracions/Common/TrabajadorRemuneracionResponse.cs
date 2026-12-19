@@ -7,6 +7,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Com
         public decimal SueldoBasico { get; set; }
         public string? MonedaCode { get; set; }
         public string? ModoPagoCode { get; set; }
+        public int HijosAsignacionFamiliar { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

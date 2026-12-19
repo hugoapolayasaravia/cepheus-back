@@ -45,5 +45,19 @@ public partial class ApplicationDbContext
     public DbSet<Horario> Horarios => Set<Horario>();
     public DbSet<TipoSangre> TiposSangre => Set<TipoSangre>();
     public DbSet<Alergia> Alergias => Set<Alergia>();
+    public DbSet<Concepto> Conceptos => Set<Concepto>();
+    public DbSet<ConceptoAfectacion> ConceptosAfectaciones => Set<ConceptoAfectacion>();
+    public DbSet<ConceptoTipoTrabajador> ConceptosTiposTrabajador => Set<ConceptoTipoTrabajador>();
+    public DbSet<VariablePlanilla> VariablesPlanilla => Set<VariablePlanilla>();
+    public DbSet<FormulaPlanilla> FormulasPlanilla => Set<FormulaPlanilla>();
+    public DbSet<ControlFijo> ControlesFijos => Set<ControlFijo>();
+    public DbSet<AfpTasa> AfpTasas => Set<AfpTasa>();
+    public DbSet<ControlFijoValor> ControlesFijosValores => Set<ControlFijoValor>();
+    public DbSet<RentaQuintaParametro> RentaQuintaParametros => Set<RentaQuintaParametro>();
+    public DbSet<RentaQuintaTramo> RentaQuintaTramos => Set<RentaQuintaTramo>();
+    public DbSet<TipoPlanilla> TiposPlanilla => Set<TipoPlanilla>();
+    public DbSet<TipoConcepto> TiposConcepto => Set<TipoConcepto>();
+    public DbSet<MotivoDia> MotivosDia => Set<MotivoDia>();
+    public DbSet<TopeHorasOrdinarias> TopesHorasOrdinarias => Set<TopeHorasOrdinarias>();
 
 }

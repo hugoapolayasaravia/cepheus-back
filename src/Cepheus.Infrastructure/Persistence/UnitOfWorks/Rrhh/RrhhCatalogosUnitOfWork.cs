@@ -129,6 +129,48 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Rrhh
         
         private IRepository<Alergia>? _alergias;
         public IRepository<Alergia> Alergias => _alergias ??= new Repository<Alergia>(_context);
+
+        private IRepository<Concepto>? _conceptos;
+        public IRepository<Concepto> Conceptos => _conceptos ??= new Repository<Concepto>(_context);
+
+        private IRepository<ConceptoAfectacion>? _conceptosAfectaciones;
+        public IRepository<ConceptoAfectacion> ConceptosAfectaciones => _conceptosAfectaciones ??= new Repository<ConceptoAfectacion>(_context);
+
+        private IRepository<ConceptoTipoTrabajador>? _conceptosTiposTrabajador;
+        public IRepository<ConceptoTipoTrabajador> ConceptosTiposTrabajador => _conceptosTiposTrabajador ??= new Repository<ConceptoTipoTrabajador>(_context);
+
+        private IRepository<VariablePlanilla>? _variablesPlanilla;
+        public IRepository<VariablePlanilla> VariablesPlanilla => _variablesPlanilla ??= new Repository<VariablePlanilla>(_context);
+
+        private IRepository<FormulaPlanilla>? _formulasPlanilla;
+        public IRepository<FormulaPlanilla> FormulasPlanilla => _formulasPlanilla ??= new Repository<FormulaPlanilla>(_context);
+
+        private IRepository<ControlFijo>? _controlesFijos;
+        public IRepository<ControlFijo> ControlesFijos => _controlesFijos ??= new Repository<ControlFijo>(_context);
+
+        private IRepository<AfpTasa>? _afpTasas;
+        public IRepository<AfpTasa> AfpTasas => _afpTasas ??= new Repository<AfpTasa>(_context);
+
+        private IRepository<ControlFijoValor>? _controlesFijosValores;
+        public IRepository<ControlFijoValor> ControlesFijosValores => _controlesFijosValores ??= new Repository<ControlFijoValor>(_context);
+
+        private IRepository<RentaQuintaParametro>? _rentaQuintaParametros;
+        public IRepository<RentaQuintaParametro> RentaQuintaParametros => _rentaQuintaParametros ??= new Repository<RentaQuintaParametro>(_context);
+
+        private IRepository<RentaQuintaTramo>? _rentaQuintaTramos;
+        public IRepository<RentaQuintaTramo> RentaQuintaTramos => _rentaQuintaTramos ??= new Repository<RentaQuintaTramo>(_context);
+
+        private IRepository<TipoPlanilla>? _tiposPlanilla;
+        public IRepository<TipoPlanilla> TiposPlanilla => _tiposPlanilla ??= new Repository<TipoPlanilla>(_context);
+
+        private IRepository<TipoConcepto>? _tiposConcepto;
+        public IRepository<TipoConcepto> TiposConcepto => _tiposConcepto ??= new Repository<TipoConcepto>(_context);
+
+        private IRepository<MotivoDia>? _motivosDia;
+        public IRepository<MotivoDia> MotivosDia => _motivosDia ??= new Repository<MotivoDia>(_context);
+
+        private IRepository<TopeHorasOrdinarias>? _topesHorasOrdinarias;
+        public IRepository<TopeHorasOrdinarias> TopesHorasOrdinarias => _topesHorasOrdinarias ??= new Repository<TopeHorasOrdinarias>(_context);
         
         
     }

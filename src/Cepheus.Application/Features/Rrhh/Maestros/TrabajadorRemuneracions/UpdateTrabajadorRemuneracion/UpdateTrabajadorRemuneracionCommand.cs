@@ -9,6 +9,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Upd
         decimal SueldoBasico,
         string? MonedaCode,
         string? ModoPagoCode,
-        byte[] RowVersion
+        byte[] RowVersion,
+        int HijosAsignacionFamiliar = 0
     ) : IRequest<TrabajadorRemuneracionResponse>;
 }

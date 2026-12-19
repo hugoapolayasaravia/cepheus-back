@@ -165,6 +165,9 @@ using (var scope = app.Services.CreateScope())
     //await ComunesSeeder.SeedAsync(dbContext);
     //await LogisticaSeeder.SeedAsync(dbContext);
     await PlanificaComprasSeeder.SeedAsync(dbContext);
+    await PlanillaParametrosSeeder.SeedAsync(dbContext);
+    await PlanillaLegalSeeder.SeedAsync(dbContext);
+    await PlanillaConceptosSeeder.SeedAsync(dbContext);
 }
 
 app.UseExceptionHandling();

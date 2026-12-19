@@ -43,6 +43,20 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<Horario> Horarios { get; }
         IRepository<TipoSangre> TiposSangre { get; }
         IRepository<Alergia> Alergias { get; }
+        IRepository<Concepto> Conceptos { get; }
+        IRepository<ConceptoAfectacion> ConceptosAfectaciones { get; }
+        IRepository<ConceptoTipoTrabajador> ConceptosTiposTrabajador { get; }
+        IRepository<VariablePlanilla> VariablesPlanilla { get; }
+        IRepository<FormulaPlanilla> FormulasPlanilla { get; }
+        IRepository<ControlFijo> ControlesFijos { get; }
+        IRepository<AfpTasa> AfpTasas { get; }
+        IRepository<ControlFijoValor> ControlesFijosValores { get; }
+        IRepository<RentaQuintaParametro> RentaQuintaParametros { get; }
+        IRepository<RentaQuintaTramo> RentaQuintaTramos { get; }
+        IRepository<TipoPlanilla> TiposPlanilla { get; }
+        IRepository<TipoConcepto> TiposConcepto { get; }
+        IRepository<MotivoDia> MotivosDia { get; }
+        IRepository<TopeHorasOrdinarias> TopesHorasOrdinarias { get; }
 
 
     }

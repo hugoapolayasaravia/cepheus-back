@@ -7,6 +7,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Cre
         string TrabajadorCode,
         decimal SueldoBasico,
         string? MonedaCode,
-        string? ModoPagoCode
+        string? ModoPagoCode,
+        int HijosAsignacionFamiliar = 0
     ) : IRequest<TrabajadorRemuneracionResponse>;
 }

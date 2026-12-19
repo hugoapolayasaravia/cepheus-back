@@ -32,6 +32,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorRemuneracions.Get
             SueldoBasico = e.SueldoBasico,
             MonedaCode = e.MonedaCode,
             ModoPagoCode = e.ModoPagoCode,
+            HijosAsignacionFamiliar = e.HijosAsignacionFamiliar,
             IsActive = e.IsActive,
             CreatedAt = e.CreatedAt,
             UpdatedAt = e.UpdatedAt,
