@@ -51,6 +51,9 @@ namespace Cepheus.Infrastructure
             services.Configure<DetraccionSettings>(configuration.GetSection("Detraccion"));
             services.AddScoped<IDetraccionSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DetraccionSettings>>().Value);
 
+            services.Configure<OrdenCompraAdmSettings>(configuration.GetSection("OrdenCompraAdm"));
+            services.AddScoped<IOrdenCompraAdmSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OrdenCompraAdmSettings>>().Value);
+
             services.Configure<ChequeMixtoSettings>(configuration.GetSection("ChequeMixto"));
             services.AddScoped<IChequeMixtoSettings>(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ChequeMixtoSettings>>().Value);
 

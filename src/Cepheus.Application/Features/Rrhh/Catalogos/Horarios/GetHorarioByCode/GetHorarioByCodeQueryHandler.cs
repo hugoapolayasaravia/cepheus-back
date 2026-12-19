@@ -24,6 +24,10 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.GetHorarioByCode
                 {
                     Code = h.Code,
                     Name = h.Name,
+                    ScheduleType = h.ScheduleType,
+                    HasMeals = h.HasMeals,
+                    TopeHorasOrdinariasCode = h.TopeHorasOrdinariasCode,
+                    TopeHorasOrdinariasName = h.TopeHorasOrdinarias != null ? h.TopeHorasOrdinarias.Name : null,
                     IsActive = h.IsActive,
                     CreatedAt = h.CreatedAt,
                     UpdatedAt = h.UpdatedAt,

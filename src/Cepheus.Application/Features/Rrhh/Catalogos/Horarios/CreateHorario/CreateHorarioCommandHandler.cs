@@ -25,10 +25,21 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.CreateHorario
             {
                 Code = code,
                 Name = request.Name.Trim(),
+                ScheduleType = request.ScheduleType.Trim(),
+                HasMeals = request.HasMeals,
+                TopeHorasOrdinariasCode = string.IsNullOrWhiteSpace(request.TopeHorasOrdinariasCode) ? null : request.TopeHorasOrdinariasCode.Trim().ToUpper(),
                 IsActive = true
             };
 
             await _uow.Rrhh.Catalogos.Horarios.AddAsync(horario, cancellationToken);
+
+            // Los 7 días del horario (1 = domingo ... 7 = sábado) se crean vacíos para completarlos en "Horarios por día".
+            for (var dia = 1; dia <= 7; dia++)
+            {
+                await _uow.Rrhh.Catalogos.HorariosDias.AddAsync(
+                    new HorarioDia { HorarioCode = code, WeekDay = dia }, cancellationToken);
+            }
+
             await _uow.SaveChangesAsync(cancellationToken);
 
             return Map(horario);
@@ -38,6 +49,9 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.CreateHorario
         {
             Code = horario.Code,
             Name = horario.Name,
+            ScheduleType = horario.ScheduleType,
+            HasMeals = horario.HasMeals,
+            TopeHorasOrdinariasCode = horario.TopeHorasOrdinariasCode,
             IsActive = horario.IsActive,
             CreatedAt = horario.CreatedAt,
             UpdatedAt = horario.UpdatedAt,

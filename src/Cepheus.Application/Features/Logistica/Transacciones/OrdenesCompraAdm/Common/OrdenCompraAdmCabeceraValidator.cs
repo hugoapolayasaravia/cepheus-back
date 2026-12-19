@@ -95,6 +95,13 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
             RuleFor(x => x.NoGravableCompra).GreaterThanOrEqualTo(0);
             RuleFor(x => x.ServicioCompra).GreaterThanOrEqualTo(0);
             RuleFor(x => x.IgvExteriorCompra).GreaterThanOrEqualTo(0);
+
+            RuleFor(x => x.IgvCompra).GreaterThanOrEqualTo(0).When(x => x.IgvCompra.HasValue)
+                .WithMessage("El IGV no puede ser negativo.");
+            RuleFor(x => x.RentaCompra).GreaterThanOrEqualTo(0).When(x => x.RentaCompra.HasValue)
+                .WithMessage("La renta no puede ser negativa.");
+            RuleFor(x => x.FonaviCompra).GreaterThanOrEqualTo(0).When(x => x.FonaviCompra.HasValue)
+                .WithMessage("El Fonavi no puede ser negativo.");
         }
     }
 }

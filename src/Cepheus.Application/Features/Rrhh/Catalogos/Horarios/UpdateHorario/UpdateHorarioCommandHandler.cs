@@ -31,7 +31,9 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.UpdateHorario
             {
                 Code = request.Code,
                 Name = request.Name.Trim(),
-
+                ScheduleType = request.ScheduleType.Trim(),
+                HasMeals = request.HasMeals,
+                TopeHorasOrdinariasCode = string.IsNullOrWhiteSpace(request.TopeHorasOrdinariasCode) ? null : request.TopeHorasOrdinariasCode.Trim().ToUpper(),
                 IsActive = current.IsActive,
                 CreatedAt = current.CreatedAt,
                 CreatedBy = current.CreatedBy,
@@ -55,6 +57,9 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.UpdateHorario
             {
                 Code = horario.Code,
                 Name = horario.Name,
+                ScheduleType = horario.ScheduleType,
+                HasMeals = horario.HasMeals,
+                TopeHorasOrdinariasCode = horario.TopeHorasOrdinariasCode,
                 IsActive = horario.IsActive,
                 CreatedAt = horario.CreatedAt,
                 UpdatedAt = horario.UpdatedAt,

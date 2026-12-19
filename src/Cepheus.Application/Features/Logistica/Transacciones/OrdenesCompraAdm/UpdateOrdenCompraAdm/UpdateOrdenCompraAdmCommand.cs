@@ -24,6 +24,9 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
         decimal NoGravableCompra,
         decimal ServicioCompra,
         decimal IgvExteriorCompra,
-        byte[] RowVersion
+        byte[] RowVersion,
+        decimal? IgvCompra = null,
+        decimal? RentaCompra = null,
+        decimal? FonaviCompra = null
     ) : IRequest<OrdenCompraAdmResponse>, IOrdenCompraAdmCabecera;
 }

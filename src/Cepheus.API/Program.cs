@@ -168,6 +168,8 @@ using (var scope = app.Services.CreateScope())
     await PlanillaParametrosSeeder.SeedAsync(dbContext);
     await PlanillaLegalSeeder.SeedAsync(dbContext);
     await PlanillaConceptosSeeder.SeedAsync(dbContext);
+    await PlanillaCalendarioSeeder.SeedAsync(dbContext);
+    await OrdenCompraAdmSeeder.SeedAsync(dbContext);
 }
 
 app.UseExceptionHandling();

@@ -20,6 +20,13 @@ namespace Cepheus.Domain.Rrhh.Catalogos
         public string Code { get; set; } = default!;
 
         public string Name { get; set; } = default!;
+        /// <summary>Tipo de horario (legacy: cod_item_tta): 001 = 08 horas, 002 = 48 horas, 003 = refrigerio almuerzos, 004 = refrigerio cenas.</summary>
+        public string ScheduleType { get; set; } = "001";
+        /// <summary>Horario con refrigerio (legacy: horref_trh).</summary>
+        public bool HasMeals { get; set; }
+        /// <summary>Tope de horas ordinarias (legacy: codigo_tth).</summary>
+        public string? TopeHorasOrdinariasCode { get; set; }
+        public TopeHorasOrdinarias? TopeHorasOrdinarias { get; set; }
 
         public bool IsActive { get; set; } = true;
 

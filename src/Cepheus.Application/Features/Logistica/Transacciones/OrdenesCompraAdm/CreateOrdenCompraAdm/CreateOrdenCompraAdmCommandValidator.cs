@@ -11,10 +11,6 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
     {
         public CreateOrdenCompraAdmCommandValidator(IUnitOfWork uow) : base(uow)
         {
-            RuleFor(x => x.FechaEntrega)
-                .GreaterThanOrEqualTo(DateTime.Today)
-                .WithMessage("La fecha de entrega no puede ser anterior a la fecha del sistema.");
-
             RuleFor(x => x.Detalles)
                 .NotEmpty()
                 .WithMessage("La Orden de Compra de Administración debe tener al menos una línea.");
@@ -39,12 +35,17 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
                         .WithMessage("La cantidad debe ser mayor a 0.");
 
                     line.RuleFor(l => l.Precio)
-                        .GreaterThanOrEqualTo(0)
-                        .WithMessage("El precio no puede ser negativo.");
+                        .GreaterThan(0)
+                        .WithMessage("El precio debe ser mayor a 0.");
 
                     line.RuleFor(l => l.Descuento)
-                        .GreaterThanOrEqualTo(0)
-                        .WithMessage("El descuento no puede ser negativo.");
+                        .InclusiveBetween(0, 100)
+                        .WithMessage("El descuento es un porcentaje entre 0 y 100.");
+
+                    line.RuleFor(l => l)
+                        .Must(l => OrdenCompraAdmTotalsCalculator.CalculateLineTotal(l.Cantidad, l.Precio, l.Descuento) > 0)
+                        .When(l => l.Cantidad > 0 && l.Precio > 0 && l.Descuento >= 0 && l.Descuento <= 100)
+                        .WithMessage("El total de la línea debe ser mayor a 0.");
 
                     line.RuleFor(l => l.SubCentroCostoCode)
                         .Cascade(CascadeMode.Stop)

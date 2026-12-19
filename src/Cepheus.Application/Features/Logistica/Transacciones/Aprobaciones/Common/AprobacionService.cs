@@ -337,6 +337,18 @@ public sealed class AprobacionService : IAprobacionService
                         .ToList();
                     break;
 
+                case AprobacionTipos.OrdenCompraAdm:
+                    resultado = (await T.OrdenesCompraAdministracion.Query().AsNoTracking()
+                            .Where(x => x.AprobadoPor != null
+                                     && nombres.Contains(x.AprobadoPor)
+                                     && x.FechaAprobacion >= inicioMes
+                                     && x.Estado != EstadoOrdenCompraAdministracion.Anulado)
+                            .Select(x => new { x.FechaAprobacion, x.TotalCompra, x.MonedaCode })
+                            .ToListAsync(ct))
+                        .Select(x => new MontoAprobado(x.FechaAprobacion!.Value, x.TotalCompra, x.MonedaCode))
+                        .ToList();
+                    break;
+
                 case AprobacionTipos.OrdenServicio:
                     resultado = (await T.OrdenesServicio.Query().AsNoTracking()
                             .Where(x => x.AprobadoPor != null

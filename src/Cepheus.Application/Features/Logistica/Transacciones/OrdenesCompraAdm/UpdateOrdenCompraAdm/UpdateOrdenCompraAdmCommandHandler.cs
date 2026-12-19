@@ -37,6 +37,9 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
                     $"La Orden de Compra de Administración está en estado '{orden.Estado}' y ya no admite edición de cabecera.");
             }
 
+            // Los maestros inactivos solo se rechazan si el usuario los cambió en esta edición.
+            await OrdenCompraAdmActivosGuard.ValidarCabeceraAsync(_uow, request, orden, cancellationToken);
+
             orden.ComprobantePagoCode = request.ComprobantePagoCode.Trim().ToUpperInvariant();
             orden.EmitirDocumento = request.EmitirDocumento?.Trim();
             orden.FechaEntrega = request.FechaEntrega;
@@ -59,7 +62,10 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
             orden.RowVersion = request.RowVersion;
 
             // Recalcular totales por cambios que afectan la fórmula (comprobante, fecha, montos digitados).
-            await OrdenCompraAdmTotalsCalculator.RecalculateAsync(_uow, orden, cancellationToken);
+            // IGV / Renta / Fonavi digitados en la cabecera se respetan (legacy), si el tipo de documento los admite.
+            await OrdenCompraAdmTotalsCalculator.RecalculateAsync(
+                _uow, orden, cancellationToken,
+                new OrdenCompraAdmTotalesManuales(request.IgvCompra, request.RentaCompra, request.FonaviCompra));
 
             try
             {

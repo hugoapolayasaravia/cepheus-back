@@ -24,5 +24,13 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
         decimal NoGravableCompra { get; }
         decimal ServicioCompra { get; }
         decimal IgvExteriorCompra { get; }
+
+        /// <summary>
+        /// IGV / Renta / Fonavi digitados en la cabecera. Null = calcular. Solo se aplican si el tipo de
+        /// documento los admite (ComprobantePago.AffectsIgv / AffectsIncomeTax / AffectsFonavi).
+        /// </summary>
+        decimal? IgvCompra { get; }
+        decimal? RentaCompra { get; }
+        decimal? FonaviCompra { get; }
     }
 }

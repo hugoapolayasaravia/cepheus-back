@@ -45,6 +45,9 @@ public partial class ApplicationDbContext
     public DbSet<Horario> Horarios => Set<Horario>();
     public DbSet<TipoSangre> TiposSangre => Set<TipoSangre>();
     public DbSet<Alergia> Alergias => Set<Alergia>();
+    public DbSet<Feriado> Feriados => Set<Feriado>();
+    public DbSet<SemanaPlanilla> SemanasPlanilla => Set<SemanaPlanilla>();
+    public DbSet<HorarioDia> HorariosDias => Set<HorarioDia>();
     public DbSet<Concepto> Conceptos => Set<Concepto>();
     public DbSet<ConceptoAfectacion> ConceptosAfectaciones => Set<ConceptoAfectacion>();
     public DbSet<ConceptoTipoTrabajador> ConceptosTiposTrabajador => Set<ConceptoTipoTrabajador>();

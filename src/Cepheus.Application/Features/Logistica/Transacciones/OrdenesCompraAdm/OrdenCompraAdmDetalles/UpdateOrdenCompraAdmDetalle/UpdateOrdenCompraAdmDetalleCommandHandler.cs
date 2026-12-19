@@ -45,6 +45,9 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
                     $"La línea {request.ItemNumber} no existe en la Orden de Compra de Administración {ordenCode}.");
             }
 
+            await OrdenCompraAdmActivosGuard.ValidarLineaAsync(
+                _uow, request.SubCentroCostoCode, request.UnidadMedidaCode, detalle, cancellationToken);
+
             detalle.Glosa = request.Glosa.Trim();
             detalle.UnidadMedidaCode = request.UnidadMedidaCode.Trim().ToUpperInvariant();
             detalle.Cantidad = request.Cantidad;

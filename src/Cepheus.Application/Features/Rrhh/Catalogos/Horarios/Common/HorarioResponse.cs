@@ -4,6 +4,10 @@
     {
         public string Code { get; set; } = default!;
         public string Name { get; set; } = default!;
+        public string ScheduleType { get; set; } = default!;
+        public bool HasMeals { get; set; }
+        public string? TopeHorasOrdinariasCode { get; set; }
+        public string? TopeHorasOrdinariasName { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

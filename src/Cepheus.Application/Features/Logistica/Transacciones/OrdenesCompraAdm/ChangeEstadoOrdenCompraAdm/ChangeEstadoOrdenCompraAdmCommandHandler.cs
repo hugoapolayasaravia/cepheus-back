@@ -1,11 +1,8 @@
 ﻿// Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdministracion/ChangeEstadoOrdenCompraAdministracion/ChangeEstadoOrdenCompraAdministracionCommandHandler.cs
-using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
-using Cepheus.Application.Features.Logistica.Maestros.AprobadoresAsignados.GetAprobadoresPorCombinacion;
-using Cepheus.Application.Features.Logistica.Maestros.RangosAprobacion.ResolverRangoAprobacion;
+using Cepheus.Application.Features.Logistica.Transacciones.Aprobaciones.Common;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.Common;
 using Cepheus.Domain.Logistica.Enum;
-using Cepheus.Domain.Logistica.Transacciones;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,24 +11,22 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
     public class ChangeEstadoOrdenCompraAdmCommandHandler
         : IRequestHandler<ChangeEstadoOrdenCompraAdmCommand, OrdenCompraAdmResponse>
     {
+        // Legacy: solo se anula una orden Pendiente (una Aprobada primero se devuelve a Pendiente).
         private static readonly Dictionary<EstadoOrdenCompraAdministracion, EstadoOrdenCompraAdministracion[]> ValidTransitions = new()
         {
             [EstadoOrdenCompraAdministracion.Pendiente] = new[] { EstadoOrdenCompraAdministracion.Aprobado, EstadoOrdenCompraAdministracion.Anulado },
-            [EstadoOrdenCompraAdministracion.Aprobado] = new[] { EstadoOrdenCompraAdministracion.Cerrado, EstadoOrdenCompraAdministracion.Anulado },
+            [EstadoOrdenCompraAdministracion.Aprobado] = new[] { EstadoOrdenCompraAdministracion.Pendiente, EstadoOrdenCompraAdministracion.Cerrado },
             [EstadoOrdenCompraAdministracion.Cerrado] = Array.Empty<EstadoOrdenCompraAdministracion>(),
             [EstadoOrdenCompraAdministracion.Anulado] = Array.Empty<EstadoOrdenCompraAdministracion>()
         };
 
         private readonly IUnitOfWork _uow;
-        private readonly ISender _sender;
-        private readonly ICurrentUserService _currentUser;
+        private readonly IAprobacionService _aprobacion;
 
-        public ChangeEstadoOrdenCompraAdmCommandHandler(
-            IUnitOfWork uow, ISender sender, ICurrentUserService currentUser)
+        public ChangeEstadoOrdenCompraAdmCommandHandler(IUnitOfWork uow, IAprobacionService aprobacion)
         {
             _uow = uow;
-            _sender = sender;
-            _currentUser = currentUser;
+            _aprobacion = aprobacion;
         }
 
         public async Task<OrdenCompraAdmResponse> Handle(
@@ -58,14 +53,30 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
             {
                 throw new InvalidOperationException(
                     $"No se puede pasar de '{orden.Estado}' a '{nuevoEstado}'. " +
-                    $"Transiciones válidas: {string.Join(", ", ValidTransitions[orden.Estado])}.");
+                    (ValidTransitions[orden.Estado].Length > 0
+                        ? $"Transiciones válidas: {string.Join(", ", ValidTransitions[orden.Estado])}."
+                        : "El estado es final."));
             }
 
             if (nuevoEstado == EstadoOrdenCompraAdministracion.Aprobado)
             {
-                await ValidarAprobadorAsync(orden, cancellationToken);
-                orden.AprobadoPor = _currentUser.Login;
-                orden.FechaAprobacion = DateTime.UtcNow;
+                // Regla única de aprobación (nivel asignado + límites diario/mensual), evaluada para quien se
+                // identificó con login y clave (sin credenciales: el usuario de la sesión).
+                var aprobador = await _aprobacion.ValidarAprobadorAsync(
+                    DocumentoDe(orden), request.AprobadorLogin, request.AprobadorClave, cancellationToken);
+
+                orden.AprobadoPor = aprobador.Login;
+                orden.FechaAprobacion = DateTime.Now;
+            }
+            else if (orden.Estado == EstadoOrdenCompraAdministracion.Aprobado
+                     && nuevoEstado == EstadoOrdenCompraAdministracion.Pendiente)
+            {
+                await DevolverAPendienteAsync(orden, request, cancellationToken);
+            }
+
+            if (nuevoEstado == EstadoOrdenCompraAdministracion.Anulado)
+            {
+                await AsegurarSinDocumentosAsync(orden, "anular", cancellationToken);
             }
 
             orden.Estado = nuevoEstado;
@@ -75,60 +86,67 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
             return OrdenCompraAdmMapper.Map(orden);
         }
 
-        private async Task ValidarAprobadorAsync(OrdenCompraAdministracion orden, CancellationToken cancellationToken)
+        /// <summary>
+        /// Legacy (w_aprobar_ocompra): la orden Aprobada se puede volver a Pendiente solo si nadie la usó.
+        /// Solo lo hace quien la aprobó; si se aprobó sola por monto, cualquiera que pueda aprobarla.
+        /// </summary>
+        private async Task DevolverAPendienteAsync(
+            Domain.Logistica.Transacciones.OrdenCompraAdministracion orden,
+            ChangeEstadoOrdenCompraAdmCommand request,
+            CancellationToken cancellationToken)
         {
-            if (_currentUser.UserId is null)
+            await AsegurarSinDocumentosAsync(orden, "volver a Pendiente", cancellationToken);
+
+            if (orden.Detalles.Any(d => d.CantidadEntregada > 0))
             {
-                throw new InvalidOperationException("No se pudo identificar al usuario autenticado.");
+                throw new InvalidOperationException(
+                    "La Orden de Compra de Administración tiene entregas, no se puede volver a Pendiente.");
             }
 
-            var trabajadorCode = await _uow.Administracion.Users.Query()
+            if (string.Equals(orden.AprobadoPor, OrdenCompraAdmRules.AprobadoAutomaticamente, StringComparison.Ordinal))
+            {
+                await _aprobacion.ValidarAprobadorAsync(
+                    DocumentoDe(orden), request.AprobadorLogin, request.AprobadorClave, cancellationToken);
+            }
+            else
+            {
+                var identificado = await _aprobacion.VerificarCredencialesAsync(
+                    request.AprobadorLogin, request.AprobadorClave, cancellationToken);
+
+                if (!string.Equals(orden.AprobadoPor, identificado.Login, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        $"Usuario es diferente al que aprobó la transacción. Solo el usuario {orden.AprobadoPor} puede volverla a Pendiente.");
+                }
+            }
+
+            orden.AprobadoPor = null;
+            orden.FechaAprobacion = null;
+        }
+
+        private async Task AsegurarSinDocumentosAsync(
+            Domain.Logistica.Transacciones.OrdenCompraAdministracion orden,
+            string accion,
+            CancellationToken cancellationToken)
+        {
+            var conDocumentos = await _uow.Contabilidad.Transacciones.DocumentosCompra.Query()
                 .AsNoTracking()
-                .Where(u => u.Id == _currentUser.UserId.Value)
-                .Select(u => u.TrabajadorCode)
-                .FirstOrDefaultAsync(cancellationToken);
+                .AnyAsync(d => d.OrdenCompraAdministracionCode == orden.Code, cancellationToken);
 
-            if (string.IsNullOrWhiteSpace(trabajadorCode))
+            if (conDocumentos)
             {
                 throw new InvalidOperationException(
-                    "Tu usuario no tiene un Trabajador de RRHH vinculado — no puedes aprobar Órdenes de Compra de Administración.");
-            }
-
-            var rango = await _sender.Send(
-                new ResolverRangoAprobacionQuery(
-                    OrdenCompraAdmRules.TipoTransaccionOCA,
-                    orden.UnidadNegocioCode,
-                    orden.MonedaCode,
-                    orden.TotalCompra),
-                cancellationToken);
-
-            if (rango.RangoAplicable is null)
-            {
-                throw new InvalidOperationException(
-                    $"No existe un rango de aprobación configurado que cubra {orden.TotalCompra:N2} " +
-                    $"para la unidad de negocio {orden.UnidadNegocioCode} en {orden.MonedaCode} " +
-                    $"(tipo de transacción {OrdenCompraAdmRules.TipoTransaccionOCA}).");
-            }
-
-            var aprobadores = await _sender.Send(
-                new GetAprobadoresPorCombinacionQuery(
-                    rango.RangoAplicable.NivelCode,
-                    OrdenCompraAdmRules.TipoTransaccionOCA,
-                    rango.UnidadNegocioEfectivaCode,
-                    orden.MonedaCode),
-                cancellationToken);
-
-            var autorizado = aprobadores.Any(a =>
-                a.TrabajadorCode == trabajadorCode ||
-                a.SuplenteTrabajadorCode == trabajadorCode ||
-                a.SuperiorTrabajadorCode == trabajadorCode);
-
-            if (!autorizado)
-            {
-                throw new InvalidOperationException(
-                    $"No estás autorizado para aprobar esta Orden de Compra de Administración (nivel {rango.RangoAplicable.NivelCode}, " +
-                    $"monto {orden.TotalCompra:N2}).");
+                    $"La Orden de Compra de Administración {orden.Code} ya tiene documentos de compra registrados, no se puede {accion}.");
             }
         }
+
+        private static DocumentoAprobable DocumentoDe(Domain.Logistica.Transacciones.OrdenCompraAdministracion orden) =>
+            new(
+                OrdenCompraAdmRules.TipoTransaccionOCA,
+                OrdenCompraAdmRules.PlantaAprobacion,
+                orden.Code,
+                orden.UnidadNegocioCode,
+                orden.MonedaCode,
+                orden.TotalCompra);
     }
 }

@@ -15,6 +15,9 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.ExportHorarios
         {
             new("code", "Código", f => f.Code),
             new("name", "Nombre", f => f.Name),
+            new("scheduleType", "Tipo de horario", f => f.ScheduleType == "001" ? "08 horas" : f.ScheduleType == "002" ? "48 horas" : f.ScheduleType == "003" ? "Refrigerio - almuerzos" : f.ScheduleType == "004" ? "Refrigerio - cenas" : f.ScheduleType),
+            new("hasMeals", "Con refrigerio", f => f.HasMeals ? "Sí" : "No"),
+            new("topeHorasOrdinariasName", "Tope de horas ordinarias", f => f.TopeHorasOrdinariasName),
             new("isActive", "Estado", f => ExportBuilder.Estado(f.IsActive)),
             new("createdAt", "Creado", f => HoraLocal.Convertir(f.CreatedAt)),
             new("updatedAt", "Modificado", f => HoraLocal.Convertir(f.UpdatedAt)),
@@ -22,7 +25,7 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.ExportHorarios
             new("updatedBy", "Modificado por", f => f.UpdatedBy),
         };
 
-        private static readonly string[] PorDefecto = { "code", "name", "isActive" };
+        private static readonly string[] PorDefecto = { "code", "name", "scheduleType", "hasMeals", "topeHorasOrdinariasName", "isActive" };
 
         private readonly IUnitOfWork _uow;
         private readonly IExportService _exportService;
@@ -66,6 +69,10 @@ namespace Cepheus.Application.Features.Rrhh.Catalogos.Horarios.ExportHorarios
             {
                 Code = h.Code,
                 Name = h.Name,
+                ScheduleType = h.ScheduleType,
+                HasMeals = h.HasMeals,
+                TopeHorasOrdinariasCode = h.TopeHorasOrdinariasCode,
+                TopeHorasOrdinariasName = h.TopeHorasOrdinarias != null ? h.TopeHorasOrdinarias.Name : null,
                 IsActive = h.IsActive,
                 CreatedAt = h.CreatedAt,
                 UpdatedAt = h.UpdatedAt,

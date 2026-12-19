@@ -13,10 +13,17 @@ public static class AprobacionTipos
     public const string OrdenServicio = "OS";
     public const string Vale = "VS";
     public const string ValeCliente = "VC";
+    public const string OrdenCompraAdm = "OA";
+
+    /// <summary>
+    /// La Orden de Compra de Administración no tiene planta; se usa la planta 'OF' (oficina) del legacy
+    /// para identificarla en la bandeja y en la matriz de aprobación.
+    /// </summary>
+    public const string PlantaAdministracion = "OF";
 
     public const string MonedaSoles = "PEN";
 
-    public static readonly string[] Todos = { Pedido, OrdenCompra, OrdenServicio, Vale, ValeCliente };
+    public static readonly string[] Todos = { Pedido, OrdenCompra, OrdenServicio, Vale, ValeCliente, OrdenCompraAdm };
 
     public static string Normalizar(string? tipo) => (tipo ?? string.Empty).Trim().ToUpperInvariant();
 }

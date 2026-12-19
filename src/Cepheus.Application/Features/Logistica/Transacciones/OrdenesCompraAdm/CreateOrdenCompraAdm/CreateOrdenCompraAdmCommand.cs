@@ -23,7 +23,10 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
         decimal NoGravableCompra,
         decimal ServicioCompra,
         decimal IgvExteriorCompra,
-        List<CreateOrdenCompraAdmDetalleInput> Detalles
+        List<CreateOrdenCompraAdmDetalleInput> Detalles,
+        decimal? IgvCompra = null,
+        decimal? RentaCompra = null,
+        decimal? FonaviCompra = null
     ) : IRequest<OrdenCompraAdmResponse>, IOrdenCompraAdmCabecera;
 
     public record CreateOrdenCompraAdmDetalleInput(
@@ -31,7 +34,7 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
         string UnidadMedidaCode,
         decimal Cantidad,
         decimal Precio,
-        decimal Descuento,
+        decimal Descuento, // porcentaje (0 a <100), igual que el legacy
         string SubCentroCostoCode
     );
 }

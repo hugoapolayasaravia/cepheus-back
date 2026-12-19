@@ -17280,6 +17280,54 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("EstadosTrabajador", "rrhh");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.Feriado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Feriados_Date");
+
+                    b.ToTable("Feriados", "rrhh");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.FormulaPlanilla", b =>
                 {
                     b.Property<string>("Code")
@@ -17394,6 +17442,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<bool>("HasMeals")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -17410,6 +17463,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<string>("ScheduleType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(3)")
+                        .HasDefaultValue("001");
+
+                    b.Property<string>("TopeHorasOrdinariasCode")
+                        .HasColumnType("char(2)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -17419,7 +17481,84 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Code");
 
+                    b.HasIndex("TopeHorasOrdinariasCode");
+
                     b.ToTable("Horarios", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.HorarioDia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("DinnerEnd")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("DinnerStart")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("EntryTime")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("ExitTime")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("HorarioCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsRestDay")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("LunchEnd")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("LunchStart")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("ToleranceMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("WeekDay")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HorarioCode", "WeekDay")
+                        .IsUnique()
+                        .HasDatabaseName("UX_HorariosDias_HorarioCode_WeekDay");
+
+                    b.ToTable("HorariosDias", "rrhh");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.ModalidadFormativa", b =>
@@ -18062,6 +18201,61 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("SctrSalud", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SemanaPlanilla", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Year", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SemanasPlanilla_Year_Code");
+
+                    b.ToTable("SemanasPlanilla", "rrhh");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.Sexo", b =>
@@ -24978,6 +25172,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("TipoTrabajador");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.Horario", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.TopeHorasOrdinarias", "TopeHorasOrdinarias")
+                        .WithMany()
+                        .HasForeignKey("TopeHorasOrdinariasCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("TopeHorasOrdinarias");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.HorarioDia", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.Horario", "Horario")
+                        .WithMany()
+                        .HasForeignKey("HorarioCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Horario");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.RentaQuintaParametro", b =>

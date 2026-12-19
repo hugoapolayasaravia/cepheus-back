@@ -1,4 +1,5 @@
 ﻿// Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdministracion/CreateOrdenCompraAdministracion/CreateOrdenCompraAdministracionCommandHandler.cs
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.Common;
 using Cepheus.Domain.Logistica.Enum;
@@ -14,16 +15,26 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
         private const int MaxConcurrencyRetries = 3;
 
         private readonly IUnitOfWork _uow;
+        private readonly IOrdenCompraAdmSettings _settings;
 
-        public CreateOrdenCompraAdmCommandHandler(IUnitOfWork uow)
+        public CreateOrdenCompraAdmCommandHandler(IUnitOfWork uow, IOrdenCompraAdmSettings settings)
         {
             _uow = uow;
+            _settings = settings;
         }
 
         public async Task<OrdenCompraAdmResponse> Handle(
             CreateOrdenCompraAdmCommand request, CancellationToken cancellationToken)
         {
             var motivo = System.Enum.Parse<MotivoOrdenCompraAdministracion>(request.Motivo, true);
+
+            // Al registrar solo se admiten maestros activos.
+            await OrdenCompraAdmActivosGuard.ValidarCabeceraAsync(_uow, request, null, cancellationToken);
+            foreach (var line in request.Detalles)
+            {
+                await OrdenCompraAdmActivosGuard.ValidarLineaAsync(
+                    _uow, line.SubCentroCostoCode, line.UnidadMedidaCode, null, cancellationToken);
+            }
 
             for (var attempt = 1; attempt <= MaxConcurrencyRetries; attempt++)
             {
@@ -73,7 +84,12 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
                     });
                 }
 
-                await OrdenCompraAdmTotalsCalculator.RecalculateAsync(_uow, orden, cancellationToken);
+                await OrdenCompraAdmTotalsCalculator.RecalculateAsync(
+                    _uow, orden, cancellationToken,
+                    new OrdenCompraAdmTotalesManuales(request.IgvCompra, request.RentaCompra, request.FonaviCompra));
+
+                // Legacy: las órdenes de poco monto nacen aprobadas.
+                OrdenCompraAdmAprobacionAutomatica.Aplicar(_settings, orden);
 
                 await _uow.Logistica.Transacciones.OrdenesCompraAdministracion.AddAsync(orden, cancellationToken);
 

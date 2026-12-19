@@ -95,6 +95,15 @@ public static class BandejaAprobacion
                         x.MonedaCode, x.TotalCompra, x.CreatedAt, x.ProveedorCode, x.CreatedBy))
                     .OrderByDescending(x => x.Fecha).ToList();
 
+            case AprobacionTipos.OrdenCompraAdm:
+                return (await T.OrdenesCompraAdministracion.Query().AsNoTracking()
+                        .Where(x => x.Estado == EstadoOrdenCompraAdministracion.Pendiente && x.TotalCompra > 0)
+                        .Select(x => new { x.Code, x.UnidadNegocioCode, x.MonedaCode, x.TotalCompra, x.CreatedAt, x.ProveedorCode, x.CreatedBy })
+                        .ToListAsync(ct))
+                    .Select(x => new PendienteRow(tipo, AprobacionTipos.PlantaAdministracion, x.Code, x.UnidadNegocioCode,
+                        x.MonedaCode, x.TotalCompra, x.CreatedAt, x.ProveedorCode, x.CreatedBy))
+                    .OrderByDescending(x => x.Fecha).ToList();
+
             case AprobacionTipos.OrdenServicio:
                 return (await T.OrdenesServicio.Query().AsNoTracking()
                         .Where(x => x.Estado == EstadoOrdenServicio.Pendiente && x.Monto > 0)
@@ -155,6 +164,16 @@ public static class BandejaAprobacion
                     .FirstOrDefaultAsync(ct);
                 if (oc is not null)
                     doc = new(tipo, plantaCode, code, oc.UnidadNegocioCode, oc.MonedaCode, oc.TotalCompra);
+                break;
+
+            case AprobacionTipos.OrdenCompraAdm:
+                // Sin planta: la clave es solo el código (el plantaCode que llega es el de aprobación, 'OF').
+                var oa = await T.OrdenesCompraAdministracion.Query().AsNoTracking()
+                    .Where(x => x.Code == code)
+                    .Select(x => new { x.UnidadNegocioCode, x.MonedaCode, x.TotalCompra })
+                    .FirstOrDefaultAsync(ct);
+                if (oa is not null)
+                    doc = new(tipo, AprobacionTipos.PlantaAdministracion, code, oa.UnidadNegocioCode, oa.MonedaCode, oa.TotalCompra);
                 break;
 
             case AprobacionTipos.OrdenServicio:

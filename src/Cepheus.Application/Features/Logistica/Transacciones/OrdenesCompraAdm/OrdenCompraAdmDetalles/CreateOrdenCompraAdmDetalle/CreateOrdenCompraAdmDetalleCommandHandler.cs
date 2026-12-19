@@ -39,6 +39,9 @@ namespace Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.
                     $"La Orden de Compra de Administración está en estado '{orden.Estado}' y ya no admite agregar líneas.");
             }
 
+            await OrdenCompraAdmActivosGuard.ValidarLineaAsync(
+                _uow, request.SubCentroCostoCode, request.UnidadMedidaCode, null, cancellationToken);
+
             var nextItem = orden.Detalles.Count == 0 ? 1 : orden.Detalles.Max(d => d.ItemNumber) + 1;
 
             var detalle = new OrdenCompraAdministracionDetalle

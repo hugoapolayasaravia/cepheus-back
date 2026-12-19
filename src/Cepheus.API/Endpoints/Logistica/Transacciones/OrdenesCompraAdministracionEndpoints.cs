@@ -2,6 +2,7 @@
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.ChangeEstadoOrdenCompraAdm;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.CreateOrdenCompraAdm;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.GetOrdenCompraAdmByCode;
+using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.GetOrdenCompraAdmImpresion;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.GetOrdenesCompraAdmPaginated;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.OrdenCompraAdmDetalles.CreateOrdenCompraAdmDetalle;
 using Cepheus.Application.Features.Logistica.Transacciones.OrdenesCompraAdm.OrdenCompraAdmDetalles.DeleteOrdenCompraAdmDetalle;
@@ -42,6 +43,11 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
             .WithName("GetOrdenCompraAdministracionByCode")
             .RequireAuthorization("ORDENESCOMPRAADM.VIEW");
 
+            group.MapGet("/{codigo}/impresion", async (string codigo, ISender sender) =>
+                Results.Ok(await sender.Send(new GetOrdenCompraAdmImpresionQuery(codigo))))
+            .WithName("GetOrdenCompraAdministracionImpresion")
+            .RequireAuthorization("ORDENESCOMPRAADM.VIEW");
+
             group.MapPut("/{codigo}", async (
                 string codigo, UpdateOrdenCompraAdmCommand command, ISender sender) =>
             {
@@ -56,7 +62,8 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
 
             group.MapPatch("/{codigo}/estado", async (
                 string codigo, ChangeEstadoBody body, ISender sender) =>
-                Results.Ok(await sender.Send(new ChangeEstadoOrdenCompraAdmCommand(codigo, body.NuevoEstado))))
+                Results.Ok(await sender.Send(new ChangeEstadoOrdenCompraAdmCommand(
+                    codigo, body.NuevoEstado, body.AprobadorLogin, body.AprobadorClave))))
             .WithName("ChangeEstadoOrdenCompraAdministracion")
             .RequireAuthorization("ORDENESCOMPRAADM.UPDATE");
 
@@ -92,6 +99,6 @@ namespace Cepheus.API.Endpoints.Logistica.Transacciones
             .RequireAuthorization("ORDENESCOMPRAADM.UPDATE");
         }
 
-        public record ChangeEstadoBody(string NuevoEstado);
+        public record ChangeEstadoBody(string NuevoEstado, string? AprobadorLogin = null, string? AprobadorClave = null);
     }
 }

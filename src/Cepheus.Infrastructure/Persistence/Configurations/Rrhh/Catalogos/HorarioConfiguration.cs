@@ -20,6 +20,11 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Catalogos
                 .IsRequired()
                 .HasMaxLength(150);
 
+            builder.Property(x => x.ScheduleType).IsRequired().HasColumnType("char(3)").HasDefaultValue("001");
+            builder.Property(x => x.HasMeals).IsRequired().HasDefaultValue(false);
+            builder.Property(x => x.TopeHorasOrdinariasCode).HasColumnType("char(2)");
+            builder.HasOne(x => x.TopeHorasOrdinarias).WithMany().HasForeignKey(x => x.TopeHorasOrdinariasCode).OnDelete(DeleteBehavior.Restrict);
+
             // El script solo define UNIQUE(codigo); no hay UNIQUE(nombre) en rrhh.horario.
 
             builder.Property(x => x.IsActive)

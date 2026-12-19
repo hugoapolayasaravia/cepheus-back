@@ -130,6 +130,15 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Rrhh
         private IRepository<Alergia>? _alergias;
         public IRepository<Alergia> Alergias => _alergias ??= new Repository<Alergia>(_context);
 
+        private IRepository<Feriado>? _feriados;
+        public IRepository<Feriado> Feriados => _feriados ??= new Repository<Feriado>(_context);
+
+        private IRepository<SemanaPlanilla>? _semanasPlanilla;
+        public IRepository<SemanaPlanilla> SemanasPlanilla => _semanasPlanilla ??= new Repository<SemanaPlanilla>(_context);
+
+        private IRepository<HorarioDia>? _horariosDias;
+        public IRepository<HorarioDia> HorariosDias => _horariosDias ??= new Repository<HorarioDia>(_context);
+
         private IRepository<Concepto>? _conceptos;
         public IRepository<Concepto> Conceptos => _conceptos ??= new Repository<Concepto>(_context);
 
