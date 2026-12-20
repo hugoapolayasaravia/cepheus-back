@@ -22,6 +22,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.UpdateTr
         string? ProveedorCode,
         bool? Permanente,
         bool? Pensionista,
-        byte[] RowVersion
+        byte[] RowVersion,
+        string? SubAreaCode = null
     ) : IRequest<TrabajadorLaboralResponse>;
 }

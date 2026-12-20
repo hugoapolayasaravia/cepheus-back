@@ -16,6 +16,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.Common
         public string? SubCategoriaOcupacionalCode { get; set; }
         public string? OficinaCode { get; set; }
         public string? PlantaCode { get; set; }
+        public string? SubAreaCode { get; set; }
         public string? CargoCode { get; set; }
         public string? NivelCode { get; set; }
         public string? RegimenLaboralCode { get; set; }

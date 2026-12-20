@@ -41,6 +41,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.UpdateTr
                 SubOcupacionCode = request.SubOcupacionCode,
                 OficinaCode = request.OficinaCode,
                 PlantaCode = request.PlantaCode,
+                SubAreaCode = string.IsNullOrWhiteSpace(request.SubAreaCode) ? null : request.SubAreaCode.Trim().ToUpper(),
                 CargoCode = request.CargoCode,
                 NivelCode = request.NivelCode,
                 RegimenLaboralCode = request.RegimenLaboralCode,

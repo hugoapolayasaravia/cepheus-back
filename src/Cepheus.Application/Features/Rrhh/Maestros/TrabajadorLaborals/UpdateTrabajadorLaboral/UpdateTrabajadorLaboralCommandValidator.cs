@@ -110,6 +110,12 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.UpdateTr
             // PLANTA
             // ============================================================
 
+            RuleFor(x => x.SubAreaCode)
+                .MustAsync(async (code, ct) => await _uow.Rrhh.Catalogos.SubAreas.Query()
+                    .AnyAsync(a => a.Code == code!.Trim().ToUpper(), ct))
+                .WithMessage("La subárea indicada no existe.")
+                .When(x => !string.IsNullOrWhiteSpace(x.SubAreaCode));
+
             RuleFor(x => x.PlantaCode)
                 .Cascade(CascadeMode.Stop)
                 .MustAsync(PlantaExists)

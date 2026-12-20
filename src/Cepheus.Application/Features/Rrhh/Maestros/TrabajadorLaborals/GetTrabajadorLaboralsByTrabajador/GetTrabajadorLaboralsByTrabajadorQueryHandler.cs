@@ -39,6 +39,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.GetTraba
             SubOcupacionCode = e.SubOcupacionCode,
             OficinaCode = e.OficinaCode,
             PlantaCode = e.PlantaCode,
+            SubAreaCode = e.SubAreaCode,
             CargoCode = e.CargoCode,
             NivelCode = e.NivelCode,
             RegimenLaboralCode = e.RegimenLaboralCode,

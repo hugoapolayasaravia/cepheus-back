@@ -30,6 +30,8 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Maestros
             builder.HasOne(x => x.SubOcupacion).WithMany().HasForeignKey(x => x.SubOcupacionCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.Oficina).WithMany().HasForeignKey(x => x.OficinaCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.Planta).WithMany().HasForeignKey(x => x.PlantaCode).OnDelete(DeleteBehavior.Restrict);
+            builder.Property(x => x.SubAreaCode).HasColumnType("char(3)");
+            builder.HasOne(x => x.SubArea).WithMany().HasForeignKey(x => x.SubAreaCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.Cargo).WithMany().HasForeignKey(x => x.CargoCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.Nivel).WithMany().HasForeignKey(x => x.NivelCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(x => x.RegimenLaboral).WithMany().HasForeignKey(x => x.RegimenLaboralCode).OnDelete(DeleteBehavior.Restrict);

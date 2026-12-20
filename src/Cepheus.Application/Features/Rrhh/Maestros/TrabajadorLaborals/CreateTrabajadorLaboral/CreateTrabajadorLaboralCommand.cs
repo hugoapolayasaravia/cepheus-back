@@ -20,6 +20,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorLaborals.CreateTr
         string? RegimenLaboralCode,
         string? ProveedorCode,
         bool? Permanente,
-        bool? Pensionista
+        bool? Pensionista,
+        string? SubAreaCode = null
     ) : IRequest<TrabajadorLaboralResponse>;
 }

@@ -27,6 +27,10 @@ public static class RrhhCatalogosEndpointsExtensions
         app.MapCargosEndpoints();
         app.MapRegimenesLaboralesEndpoints();
         app.MapTiposContratoEndpoints();
+        app.MapSubAreasEndpoints();
+        app.MapHorariosSubAreasEndpoints();
+        app.MapSubAreasRefrigeriosEndpoints();
+        app.MapSubAreasHorasAl40Endpoints();
         app.MapFeriadosEndpoints();
         app.MapSemanasPlanillaEndpoints();
         app.MapHorariosDiasEndpoints();

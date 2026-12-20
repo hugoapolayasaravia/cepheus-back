@@ -169,6 +169,7 @@ using (var scope = app.Services.CreateScope())
     await PlanillaLegalSeeder.SeedAsync(dbContext);
     await PlanillaConceptosSeeder.SeedAsync(dbContext);
     await PlanillaCalendarioSeeder.SeedAsync(dbContext);
+    await PlanillaSubAreasSeeder.SeedAsync(dbContext);
     await OrdenCompraAdmSeeder.SeedAsync(dbContext);
 }
 

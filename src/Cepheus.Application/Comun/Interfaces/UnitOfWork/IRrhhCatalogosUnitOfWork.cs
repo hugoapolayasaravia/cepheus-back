@@ -43,6 +43,10 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<Horario> Horarios { get; }
         IRepository<TipoSangre> TiposSangre { get; }
         IRepository<Alergia> Alergias { get; }
+        IRepository<SubArea> SubAreas { get; }
+        IRepository<HorarioSubArea> HorariosSubAreas { get; }
+        IRepository<SubAreaRefrigerio> SubAreasRefrigerios { get; }
+        IRepository<SubAreaHoraAl40> SubAreasHorasAl40 { get; }
         IRepository<Feriado> Feriados { get; }
         IRepository<SemanaPlanilla> SemanasPlanilla { get; }
         IRepository<HorarioDia> HorariosDias { get; }

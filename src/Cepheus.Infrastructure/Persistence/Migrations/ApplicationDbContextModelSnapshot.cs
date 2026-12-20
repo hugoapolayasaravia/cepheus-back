@@ -17561,6 +17561,58 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("HorariosDias", "rrhh");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.HorarioSubArea", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("HorarioCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SubAreaCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HorarioCode");
+
+                    b.HasIndex("SubAreaCode", "HorarioCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_HorariosSubAreas_SubAreaCode_HorarioCode");
+
+                    b.ToTable("HorariosSubAreas", "rrhh");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.ModalidadFormativa", b =>
                 {
                     b.Property<string>("Code")
@@ -18339,6 +18391,166 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("SituacionesEps", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubArea", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("SubAreas", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubAreaHoraAl40", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("EndTime")
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("StartTime")
+                        .IsRequired()
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("SubAreaCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubAreaCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SubAreasHorasAl40_SubAreaCode");
+
+                    b.ToTable("SubAreasHorasAl40", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubAreaRefrigerio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("DinnerMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasDinner")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("HasLunch")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("LunchMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SubAreaCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<string>("TipoTrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TipoTrabajadorCode");
+
+                    b.HasIndex("SubAreaCode", "TipoTrabajadorCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_SubAreasRefrigerios_SubAreaCode_TipoTrabajadorCode");
+
+                    b.ToTable("SubAreasRefrigerios", "rrhh");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubOcupacion", b =>
@@ -20070,6 +20282,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<string>("SubAreaCode")
+                        .HasColumnType("char(3)");
+
                     b.Property<string>("SubOcupacionCode")
                         .HasColumnType("char(3)");
 
@@ -20108,6 +20323,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProveedorCode");
 
                     b.HasIndex("RegimenLaboralCode");
+
+                    b.HasIndex("SubAreaCode");
 
                     b.HasIndex("SubOcupacionCode");
 
@@ -25195,6 +25412,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Horario");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.HorarioSubArea", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.Horario", "Horario")
+                        .WithMany()
+                        .HasForeignKey("HorarioCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.SubArea", "SubArea")
+                        .WithMany()
+                        .HasForeignKey("SubAreaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Horario");
+
+                    b.Navigation("SubArea");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.RentaQuintaParametro", b =>
                 {
                     b.HasOne("Cepheus.Domain.Rrhh.Catalogos.TipoPlanilla", "TipoPlanilla")
@@ -25204,6 +25440,36 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("TipoPlanilla");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubAreaHoraAl40", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.SubArea", "SubArea")
+                        .WithMany()
+                        .HasForeignKey("SubAreaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SubArea");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Catalogos.SubAreaRefrigerio", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.SubArea", "SubArea")
+                        .WithMany()
+                        .HasForeignKey("SubAreaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.TipoTrabajador", "TipoTrabajador")
+                        .WithMany()
+                        .HasForeignKey("TipoTrabajadorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SubArea");
+
+                    b.Navigation("TipoTrabajador");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Maestros.Trabajador", b =>
@@ -25548,6 +25814,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RegimenLaboralCode")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Cepheus.Domain.Rrhh.Catalogos.SubArea", "SubArea")
+                        .WithMany()
+                        .HasForeignKey("SubAreaCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Cepheus.Domain.Rrhh.Catalogos.SubOcupacion", "SubOcupacion")
                         .WithMany()
                         .HasForeignKey("SubOcupacionCode")
@@ -25583,6 +25854,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Proveedor");
 
                     b.Navigation("RegimenLaboral");
+
+                    b.Navigation("SubArea");
 
                     b.Navigation("SubOcupacion");
 

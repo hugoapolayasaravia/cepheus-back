@@ -55,6 +55,8 @@ namespace Cepheus.Domain.Rrhh.Maestros
         public Oficina? Oficina { get; set; }
         public string? PlantaCode { get; set; } // legacy: planta_id
         public Planta? Planta { get; set; }
+        public string? SubAreaCode { get; set; } // legacy: planta_tta (subárea de trabajo, 3 dígitos)
+        public SubArea? SubArea { get; set; }
         public string? CargoCode { get; set; } // legacy: cargo_id
         public Cargo? Cargo { get; set; }
         public string? NivelCode { get; set; } // legacy: nivel_id
