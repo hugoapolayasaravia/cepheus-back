@@ -30,6 +30,19 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
         }
 
         /// <summary>
+        /// Legacy: el menú de líneas solo existe cuando el documento no viene de una orden (codigo_com vacío).
+        /// Las líneas de un documento ligado a una orden se generan desde la orden.
+        /// </summary>
+        public static void EnsureSinOrden(DocumentoCompra doc, string accion)
+        {
+            if (!string.IsNullOrWhiteSpace(doc.OrdenCode))
+            {
+                throw new InvalidOperationException(
+                    $"El documento está ligado a la orden {doc.OrdenCode} y no admite {accion} manualmente.");
+            }
+        }
+
+        /// <summary>
         /// Legacy (w_com_reg_documentos, Modificar): un documento incluido en una detracción no se modifica.
         /// </summary>
         public static async Task EnsureNotInDetraccionAsync(

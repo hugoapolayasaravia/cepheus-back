@@ -33,29 +33,86 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                     $"Ya existe el documento {tdo} {numero} del proveedor {prv}.");
             }
 
+            await DocumentoCompraActivosGuard.ValidarCabeceraAsync(_uow, request, null, cancellationToken);
+            foreach (var l in request.Detalles)
+            {
+                await DocumentoCompraActivosGuard.ValidarLineaAsync(
+                    _uow, l.PlantaCode, l.CuentaContableCode, l.UnidadMedidaCode, null, cancellationToken);
+            }
+
             var monedaCode = request.MonedaCode.Trim().ToUpperInvariant();
             var esSoles = monedaCode == DocumentoCompraRules.MonedaSoles;
+            var formaPagoCode = request.FormaPagoCode.Trim().ToUpperInvariant();
+            var emision = request.FechaEmision.Date;
+            var ordenCode = Clean(request.OrdenCode);
+            var plantaOrden = Clean(request.PlantaCode);
+            var procedencia = string.IsNullOrWhiteSpace(request.Procedencia)
+                ? (ProcedenciaDocumentoCompra?)null
+                : System.Enum.Parse<ProcedenciaDocumentoCompra>(request.Procedencia, true);
+
+            if (ordenCode is not null)
+            {
+                if (procedencia is not (ProcedenciaDocumentoCompra.OrdenCompra or ProcedenciaDocumentoCompra.OrdenServicio))
+                {
+                    throw new InvalidOperationException("La procedencia debe ser Orden de Compra u Orden de Servicio para ligar una orden.");
+                }
+                if (plantaOrden is null)
+                {
+                    throw new InvalidOperationException("Indique la planta de la orden.");
+                }
+                if (request.Detalles.Any(l => string.IsNullOrWhiteSpace(l.OrdenItemCode)))
+                {
+                    throw new InvalidOperationException("Todas las líneas de un documento ligado a una orden deben provenir de la orden.");
+                }
+            }
+            else if (request.Detalles.Any(l => !string.IsNullOrWhiteSpace(l.OrdenItemCode)))
+            {
+                throw new InvalidOperationException("Hay líneas de orden sin indicar la orden.");
+            }
+
+            // Notas de crédito / débito: heredan fecha del documento y tipo de cambio del documento que corrigen.
+            DateTime? fechaDocumento = request.FechaDocumento?.Date;
+            DateOnly? tipoCambioFecha = esSoles ? null : request.TipoCambioFecha;
+            if (DocumentoCompraRules.EsNotaCreditoDebito(tdo))
+            {
+                var otdo = Clean(request.DocumentoOrigenComprobantePagoCode);
+                var onum = request.DocumentoOrigenNumero?.Trim();
+                var origen = await _uow.Contabilidad.Transacciones.DocumentosCompra.Query()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(d => d.ComprobantePagoCode == otdo && d.NumeroDocumento == onum && d.ProveedorCode == prv,
+                        cancellationToken)
+                    ?? throw new InvalidOperationException("El documento origen no existe para este proveedor.");
+                fechaDocumento = origen.FechaEmision.Date;
+                if (!esSoles && origen.TipoCambioFecha is not null) tipoCambioFecha = origen.TipoCambioFecha;
+            }
+
+            var vencimiento = await DocumentoCompraActivosGuard.CalcularVencimientoAsync(
+                _uow, formaPagoCode, emision, request.FechaVencimiento, cancellationToken);
+            if (vencimiento < emision)
+            {
+                throw new InvalidOperationException("La fecha de vencimiento no puede ser anterior a la fecha de emisión.");
+            }
 
             var doc = new DocumentoCompra
             {
                 ComprobantePagoCode = tdo,
                 NumeroDocumento = numero,
                 ProveedorCode = prv,
-                FechaEmision = request.FechaEmision.Date,
+                FechaEmision = emision,
                 FechaRecepcion = request.FechaRecepcion.Date,
-                FechaDocumento = request.FechaDocumento?.Date,
-                FechaVencimiento = request.FechaVencimiento.Date,
-                FormaPagoCode = request.FormaPagoCode.Trim().ToUpperInvariant(),
+                FechaDocumento = fechaDocumento,
+                FechaVencimiento = vencimiento,
+                FormaPagoCode = formaPagoCode,
                 MonedaCode = monedaCode,
-                TipoCambioFecha = esSoles ? null : request.TipoCambioFecha,
+                TipoCambioFecha = tipoCambioFecha,
                 NoGravableSol = request.NoGravableSol,
                 ServicioSol = request.ServicioSol,
                 IgvExteriorSol = request.IgvExteriorSol,
                 Glosa = request.Glosa.Trim(),
                 Origen = System.Enum.Parse<OrigenDocumentoCompra>(request.Origen, true),
-                Procedencia = string.IsNullOrWhiteSpace(request.Procedencia)
-                    ? null
-                    : System.Enum.Parse<ProcedenciaDocumentoCompra>(request.Procedencia, true),
+                Procedencia = procedencia,
+                PlantaCode = ordenCode is null ? null : plantaOrden,
+                OrdenCode = ordenCode is null ? null : ordenCode.PadLeft(6, '0'),
                 Estado = EstadoDocumentoCompra.Pendiente,
                 TipoBienCode = Clean(request.TipoBienCode),
                 TipoOperacionCode = Clean(request.TipoOperacionCode),
@@ -96,11 +153,23 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                     ParcialSol = DocumentoCompraTotalsCalculator.CalculateLineTotal(line.Cantidad, line.PrecioSol),
                     NumeroGuiaVenta = line.NumeroGuiaVenta?.Trim(),
                     ProductoTipoCode = Clean(line.ProductoTipoCode),
-                    ProductoCode = Clean(line.ProductoCode)
+                    ProductoCode = Clean(line.ProductoCode),
+                    OrdenItemCode = Clean(line.OrdenItemCode)
                 });
             }
 
-            await DocumentoCompraTotalsCalculator.RecalculateAsync(_uow, doc, cancellationToken);
+            if (doc.OrdenCode is not null)
+            {
+                var tcVenta = await DocumentoCompraTipoCambioResolver.GetVentaAsync(
+                    _uow, doc.MonedaCode, doc.TipoCambioFecha, cancellationToken);
+                var servicio = await DocumentoCompraOrdenService.AplicarAsync(_uow, doc, tcVenta, cancellationToken);
+                if (servicio > 0) doc.ServicioSol = servicio;
+            }
+
+            await DocumentoCompraTotalsCalculator.RecalculateAsync(
+                _uow, doc, cancellationToken,
+                new DocumentoCompraTotalesManuales(
+                    request.IgvManualSol, request.RentaManualSol, request.FonaviManualSol, request.IgvExteriorSol));
 
             await _uow.Contabilidad.Transacciones.DocumentosCompra.AddAsync(doc, cancellationToken);
             await _uow.SaveChangesAsync(cancellationToken);

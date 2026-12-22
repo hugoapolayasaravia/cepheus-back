@@ -35,7 +35,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             }
 
             DocumentoCompraEdicionRules.EnsureEditable(doc, "modificar líneas");
-            await DocumentoCompraEdicionRules.EnsureNotInDetraccionAsync(_uow, doc, "modificar líneas", cancellationToken);
+            DocumentoCompraEdicionRules.EnsureSinOrden(doc, "modificar líneas");
 
             var detalle = doc.Detalles.FirstOrDefault(d => d.ItemNumber == request.ItemNumber);
             if (detalle is null)
@@ -43,6 +43,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 throw new KeyNotFoundException(
                     $"La línea {request.ItemNumber} no existe en el documento {tdo} {numero}.");
             }
+
+            await DocumentoCompraActivosGuard.ValidarLineaAsync(
+                _uow, request.PlantaCode, request.CuentaContableCode, request.UnidadMedidaCode, detalle, cancellationToken);
 
             detalle.PlantaCode = request.PlantaCode.Trim().ToUpperInvariant();
             detalle.CuentaContableCode = request.CuentaContableCode.Trim().ToUpperInvariant();

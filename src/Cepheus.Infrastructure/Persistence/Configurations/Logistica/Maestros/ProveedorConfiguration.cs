@@ -56,6 +56,9 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Logistica.Maestros
             builder.Property(x => x.Observations)
                 .HasMaxLength(500);
 
+            builder.Property(x => x.DetractionAccount)
+                .HasMaxLength(11);
+
             builder.Property(x => x.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);

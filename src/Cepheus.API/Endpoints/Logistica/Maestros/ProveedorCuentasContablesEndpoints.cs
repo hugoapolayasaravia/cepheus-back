@@ -22,23 +22,23 @@ namespace Cepheus.API.Endpoints.Logistica.Maestros
                     $"/api/logistica/maestros/proveedor-cuentas-contables/{result.ProveedorCode}/{result.MonedaCode}", result);
             })
             .WithName("CreateProveedorCuentaContable")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.CREATE");
+            .RequireAuthorization("PROVEEDORES.UPDATE");
 
             group.MapGet("/paged", async ([AsParameters] GetProveedorCuentasContablesPaginatedQuery query, ISender sender) =>
                 Results.Ok(await sender.Send(query)))
             .WithName("GetProveedorCuentasContablesPagedQueryString")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.VIEW");
+            .RequireAuthorization("PROVEEDORES.VIEW");
 
             group.MapPost("/paged/body", async (GetProveedorCuentasContablesPaginatedQuery query, ISender sender) =>
                 Results.Ok(await sender.Send(query)))
             .WithName("GetProveedorCuentasContablesPagedBody")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.VIEW");
+            .RequireAuthorization("PROVEEDORES.VIEW");
 
             group.MapGet("/{proveedorCode}/{monedaCode}", async (
                 string proveedorCode, string monedaCode, ISender sender) =>
                 Results.Ok(await sender.Send(new GetProveedorCuentaContableByKeyQuery(proveedorCode, monedaCode))))
             .WithName("GetProveedorCuentaContableByKey")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.VIEW");
+            .RequireAuthorization("PROVEEDORES.VIEW");
 
             group.MapPut("/{proveedorCode}/{monedaCode}", async (
                 string proveedorCode, string monedaCode, UpdateProveedorCuentaContableCommand command, ISender sender) =>
@@ -51,7 +51,7 @@ namespace Cepheus.API.Endpoints.Logistica.Maestros
                 return Results.Ok(await sender.Send(command));
             })
             .WithName("UpdateProveedorCuentaContable")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.UPDATE");
+            .RequireAuthorization("PROVEEDORES.UPDATE");
 
             group.MapDelete("/{proveedorCode}/{monedaCode}", async (
                 string proveedorCode, string monedaCode, ISender sender) =>
@@ -60,7 +60,7 @@ namespace Cepheus.API.Endpoints.Logistica.Maestros
                 return Results.NoContent();
             })
             .WithName("DeleteProveedorCuentaContable")
-            .RequireAuthorization("PROVEEDORCUENTASCONTABLES.DELETE");
+            .RequireAuthorization("PROVEEDORES.UPDATE");
         }
     }
 }

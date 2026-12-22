@@ -13,6 +13,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.CreateProv
         ProviderOrigin Origin,
         SunatCondition? SunatCondition,
         SunatTaxpayerStatus? SunatStatus,
-        string? Observations
+        string? Observations,
+        string? DetractionAccount = null
     ) : IRequest<ProveedorResponse>;
 }

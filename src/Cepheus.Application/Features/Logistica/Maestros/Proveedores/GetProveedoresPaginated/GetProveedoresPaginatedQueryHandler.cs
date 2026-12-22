@@ -67,6 +67,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.GetProveed
                 SunatCondition = p.SunatCondition,
                 SunatStatus = p.SunatStatus,
                 Observations = p.Observations,
+                DetractionAccount = p.DetractionAccount,
                 IsActive = p.IsActive,
                 DeactivatedAt = p.DeactivatedAt,
                 CreatedAt = p.CreatedAt,

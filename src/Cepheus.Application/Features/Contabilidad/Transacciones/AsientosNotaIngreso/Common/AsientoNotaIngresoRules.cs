@@ -9,6 +9,12 @@
         public const string NotaCreditoComprobanteCode = "07";
 
         /// <summary>Máximo de caracteres de la descripción de una línea de asiento (nvarchar(50) del legacy).</summary>
+        /// <summary>Comprobantes que admite el legacy al generar la provisión de una nota de ingreso.</summary>
+        public static readonly string[] ComprobantesProvisionNotaIngreso = { "01", "03", "07", "02", "12", "50" };
+
+        /// <summary>Comprobantes que admite el legacy al generar la provisión de una orden de servicio (agrega el 21).</summary>
+        public static readonly string[] ComprobantesProvisionOrdenServicio = { "01", "03", "07", "02", "12", "50", "21" };
+
         public const int DescripcionLineaMax = 50;
 
         public static string Truncate(string? value, int max)

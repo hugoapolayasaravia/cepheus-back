@@ -15,6 +15,8 @@
         public string? NumeroGuiaVenta { get; set; }
         public string? ProductoTipoCode { get; set; }
         public string? ProductoCode { get; set; }
+        /// <summary>Línea de la orden de origen (artículo en OC, número de ítem en OS).</summary>
+        public string? OrdenItemCode { get; set; }
     }
 
     public class DocumentoCompraResponse
@@ -55,6 +57,9 @@
         public string? DocumentoOrigenComprobantePagoCode { get; set; }
         public string? DocumentoOrigenNumero { get; set; }
         public string? OrdenCompraAdministracionCode { get; set; }
+        /// <summary>Planta y código de la orden de compra / servicio que originó el documento (según Procedencia).</summary>
+        public string? PlantaCode { get; set; }
+        public string? OrdenCode { get; set; }
         public decimal PagadoSol { get; set; }
         public DateTime? FechaCancelacion { get; set; }
         public decimal PendienteSol { get; set; }

@@ -32,7 +32,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
         string? DocumentoOrigenNumero,
         string? OrdenCompraAdministracionCode,
         List<CreateDocumentoCompraDetalleInput> Detalles,
-        DateTime? FechaDocumento = null
+        DateTime? FechaDocumento = null,
+        decimal? IgvManualSol = null,
+        decimal? RentaManualSol = null,
+        decimal? FonaviManualSol = null,
+        string? PlantaCode = null,
+        string? OrdenCode = null
     ) : IRequest<DocumentoCompraResponse>, IDocumentoCompraCabecera;
 
     public record CreateDocumentoCompraDetalleInput(
@@ -46,6 +51,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
         decimal PrecioSol,
         string? NumeroGuiaVenta,
         string? ProductoTipoCode,
-        string? ProductoCode
+        string? ProductoCode,
+        string? OrdenItemCode = null
     );
 }

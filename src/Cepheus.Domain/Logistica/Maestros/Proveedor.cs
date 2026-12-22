@@ -63,6 +63,9 @@ namespace Cepheus.Domain.Logistica.Maestros
 
         public string? Observations { get; set; }
 
+        /// <summary>Cuenta corriente de detracción (Banco de la Nación), 11 dígitos. Legacy: MProveedores.ctacte_detraccion.</summary>
+        public string? DetractionAccount { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         /// <summary>

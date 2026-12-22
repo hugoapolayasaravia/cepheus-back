@@ -170,6 +170,7 @@ using (var scope = app.Services.CreateScope())
     await PlanillaConceptosSeeder.SeedAsync(dbContext);
     await PlanillaCalendarioSeeder.SeedAsync(dbContext);
     await PlanillaSubAreasSeeder.SeedAsync(dbContext);
+    await RrhhTransaccionesSeeder.SeedAsync(dbContext);
     await OrdenCompraAdmSeeder.SeedAsync(dbContext);
 }
 

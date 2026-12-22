@@ -67,7 +67,7 @@ public static class OrdenServicioRules
 
     // ---------------------------------------------------------------- estado legacy
 
-    /// <summary>Acepta el código legacy (01, 09, 13, 11, 04) o el nombre del enum.</summary>
+    /// <summary>Acepta el código legacy (01, 09, 13, 12, 11, 04) o el nombre del enum.</summary>
     public static bool TryParseEstado(string? value, out EstadoOrdenServicio estado)
     {
         switch (value?.Trim())
@@ -75,6 +75,7 @@ public static class OrdenServicioRules
             case "01": estado = EstadoOrdenServicio.Pendiente; return true;
             case "09": estado = EstadoOrdenServicio.Aprobado; return true;
             case "13": estado = EstadoOrdenServicio.Procesado; return true;
+            case "12": estado = EstadoOrdenServicio.EntregaParcial; return true;
             case "11": estado = EstadoOrdenServicio.Cerrado; return true;
             case "04": estado = EstadoOrdenServicio.Anulado; return true;
             default:

@@ -16,6 +16,9 @@ using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.T
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Transporte.GetGuiasTransporteDocumento;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.AsientosMultiples.GetDocumentosAsientoMultiple;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.AsientosMultiples.GenerarAsientoMultiple;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetOrdenPendienteDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.ActualizarDetraccionDocumentoCompra;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.GetDocumentoCompraImpresion;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
@@ -36,6 +39,12 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
                     result);
             })
             .WithName("CreateDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.CREATE");
+
+            // Orden de compra (activo fijo) / orden de servicio (planta OF) con sus líneas pendientes de facturar.
+            group.MapGet("/ordenes-pendientes", async (string procedencia, string plantaCode, string code, DateOnly? fecha, ISender sender) =>
+                Results.Ok(await sender.Send(new GetOrdenPendienteDocumentoCompraQuery(procedencia, plantaCode, code, fecha))))
+            .WithName("GetOrdenPendienteDocumentoCompra")
             .RequireAuthorization("DOCUMENTOSCOMPRA.CREATE");
 
             // Asientos M (legacy: w_com_reg_asientos_multiples). Rutas fijas, antes de las de clave.
@@ -79,6 +88,27 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             })
             .WithName("UpdateDocumentoCompra")
             .RequireAuthorization("DOCUMENTOSCOMPRA.UPDATE");
+
+            group.MapGet("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/impresion", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>
+                Results.Ok(await sender.Send(new GetDocumentoCompraImpresionQuery(comprobantePagoCode, proveedorCode, numeroDocumento))))
+            .WithName("GetDocumentoCompraImpresion")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.PRINT");
+
+            // Legacy: botón Detracción (permiso 'O'); se puede usar aun con el asiento generado.
+            group.MapPut("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}/detraccion", async (
+                string comprobantePagoCode, string proveedorCode, string numeroDocumento,
+                ActualizarDetraccionDocumentoCompraCommand command, ISender sender) =>
+            {
+                if (!KeyMatches(comprobantePagoCode, proveedorCode, numeroDocumento,
+                        command.ComprobantePagoCode, command.ProveedorCode, command.NumeroDocumento))
+                {
+                    return Results.BadRequest("La clave de la ruta no coincide con la del cuerpo.");
+                }
+                return Results.Ok(await sender.Send(command));
+            })
+            .WithName("ActualizarDetraccionDocumentoCompra")
+            .RequireAuthorization("DOCUMENTOSCOMPRA.ASIENTO");
 
             group.MapDelete("/{comprobantePagoCode}/{proveedorCode}/{numeroDocumento}", async (
                 string comprobantePagoCode, string proveedorCode, string numeroDocumento, ISender sender) =>

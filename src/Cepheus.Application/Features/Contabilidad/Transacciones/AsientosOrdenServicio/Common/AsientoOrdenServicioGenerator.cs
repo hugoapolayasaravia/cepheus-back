@@ -90,6 +90,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosOrdenS
             var esTransferencia = os.ComprobantePagoCode == ComprobanteTransferencia
                                   && numeroDoc.StartsWith(PrefijoTransferencia, StringComparison.Ordinal);
 
+            if (!esTransferencia
+                && !AsientoNotaIngresoRules.ComprobantesProvisionOrdenServicio.Contains((os.ComprobantePagoCode ?? string.Empty).Trim()))
+            {
+                throw new InvalidOperationException(
+                    $"El tipo de documento {os.ComprobantePagoCode} no es válido para la provisión (solo 01, 03, 07, 02, 12, 50, 21).");
+            }
+
             var proceso = esTransferencia
                 ? ProcesoAsiento.TransferenciaOrdenServicio
                 : ProcesoAsiento.ProvisionOrdenServicio;
@@ -107,7 +114,10 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosOrdenS
 
             await PeriodoContableRules.EnsureOpenAsync(uow, anio, mes, ct);
 
-            var glosa = $"{os.PlantaCode} Orden de Servicio {os.Code}";
+            // Legacy: la transferencia de OS escribe "Nota de Ingreso" (texto copiado de la NI); se respeta tal cual.
+            var glosa = esTransferencia
+                ? $"{os.PlantaCode} Nota de Ingreso {os.Code}"
+                : $"{os.PlantaCode} Orden de Servicio {os.Code}";
             var esSoles = string.Equals(os.MonedaCode, MonedaSoles, StringComparison.OrdinalIgnoreCase);
 
             DocumentoCompra? documento = null;

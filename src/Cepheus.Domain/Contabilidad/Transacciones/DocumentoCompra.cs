@@ -127,6 +127,17 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
         public string? OrdenCompraAdministracionCode { get; set; }
         public OrdenCompraAdministracion? OrdenCompraAdministracion { get; set; }
 
+        /// <summary>
+        /// Planta de la orden que origina el documento (legacy: RDocCompras.Codigo_pla). Va junto con OrdenCode.
+        /// </summary>
+        public string? PlantaCode { get; set; }
+
+        /// <summary>
+        /// Orden de compra (Procedencia = OrdenCompra) u orden de servicio (Procedencia = OrdenServicio) que origina el
+        /// documento (legacy: RDocCompras.Codigo_Com con Procedencia_com). Sin FK: el destino depende de la procedencia.
+        /// </summary>
+        public string? OrdenCode { get; set; }
+
         public DateTime FechaVencimiento { get; set; }
 
         public decimal PagadoSol { get; set; }

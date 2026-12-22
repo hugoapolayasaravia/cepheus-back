@@ -15,6 +15,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.UpdateProv
         SunatCondition? SunatCondition,
         SunatTaxpayerStatus? SunatStatus,
         string? Observations,
-        byte[] RowVersion
+        byte[] RowVersion,
+        string? DetractionAccount = null
     ) : IRequest<ProveedorResponse>;
 }

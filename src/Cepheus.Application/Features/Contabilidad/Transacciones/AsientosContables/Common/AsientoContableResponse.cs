@@ -21,6 +21,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContab
         public TipoContabilidad TipoContabilidad { get; set; }
         public string? PlantaEjecutoraCode { get; set; }
         public string? ComprobantePagoCode { get; set; }
+        /// <summary>Abreviatura del comprobante (FAC, NCR...), como la columna Tdo del legacy.</summary>
+        public string? ComprobantePagoShortName { get; set; }
     }
 
     public class AsientoContableResponse

@@ -49,6 +49,10 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.CreateProv
 
             RuleFor(x => x.Observations)
                 .MaximumLength(500).WithMessage("Las observaciones no pueden exceder los 500 caracteres.");
+
+            RuleFor(x => x.DetractionAccount)
+                .Matches(@"^\d{11}$").WithMessage("La cuenta corriente de detracción debe tener 11 dígitos.")
+                .When(x => !string.IsNullOrWhiteSpace(x.DetractionAccount));
         }
 
         private async Task<bool> DocumentTypeExists(string documentTypeCode, CancellationToken cancellationToken)

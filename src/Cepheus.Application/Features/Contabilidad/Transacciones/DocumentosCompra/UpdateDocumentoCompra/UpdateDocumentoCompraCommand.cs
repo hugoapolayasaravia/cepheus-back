@@ -32,6 +32,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
         string? DocumentoOrigenNumero,
         string? OrdenCompraAdministracionCode,
         byte[] RowVersion,
-        DateTime? FechaDocumento = null
+        DateTime? FechaDocumento = null,
+        decimal? IgvManualSol = null,
+        decimal? RentaManualSol = null,
+        decimal? FonaviManualSol = null
     ) : IRequest<DocumentoCompraResponse>, IDocumentoCompraCabecera;
 }

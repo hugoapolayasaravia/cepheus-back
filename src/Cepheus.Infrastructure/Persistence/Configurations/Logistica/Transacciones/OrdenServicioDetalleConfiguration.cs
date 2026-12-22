@@ -26,6 +26,7 @@ public sealed class OrdenServicioDetalleConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.Glosa); // nvarchar(max), como Glosa_Art legacy (varchar(max))
 
         builder.Property(x => x.Cantidad).HasColumnType("decimal(12,2)").IsRequired();
+        builder.Property(x => x.CantidadEntregada).HasColumnType("decimal(12,2)").IsRequired().HasDefaultValue(0m);
         builder.Property(x => x.Precio).HasColumnType("decimal(18,6)").IsRequired();
         builder.Property(x => x.Descuento).HasColumnType("decimal(12,2)").IsRequired();
         builder.Property(x => x.Total).HasColumnType("decimal(12,2)").IsRequired();

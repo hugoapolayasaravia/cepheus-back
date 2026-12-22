@@ -64,6 +64,21 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 .WithMessage("No existe tipo de cambio registrado para la moneda y la fecha indicadas.")
                 .When(x => !string.Equals(x.MonedaCode?.Trim(), DocumentoCompraRules.MonedaSoles, StringComparison.OrdinalIgnoreCase));
 
+            // Legacy: la emisión y la recepción no pueden ser futuras; la recepción no puede ser anterior a la emisión.
+            RuleFor(x => x.FechaEmision)
+                .Must(f => f.Date <= DateTime.Today)
+                .WithMessage("La fecha de emisión no puede ser mayor a la fecha actual.");
+            RuleFor(x => x.FechaRecepcion)
+                .Must(f => f.Date <= DateTime.Today)
+                .WithMessage("La fecha de recepción no puede ser mayor a la fecha actual.");
+            RuleFor(x => x.FechaRecepcion)
+                .Must((x, f) => f.Date >= x.FechaEmision.Date)
+                .WithMessage("La fecha de recepción no puede ser anterior a la fecha de emisión.");
+
+            RuleFor(x => x.IgvManualSol).GreaterThanOrEqualTo(0).When(x => x.IgvManualSol.HasValue);
+            RuleFor(x => x.RentaManualSol).GreaterThanOrEqualTo(0).When(x => x.RentaManualSol.HasValue);
+            RuleFor(x => x.FonaviManualSol).GreaterThanOrEqualTo(0).When(x => x.FonaviManualSol.HasValue);
+
             RuleFor(x => x.NoGravableSol).GreaterThanOrEqualTo(0);
             RuleFor(x => x.ServicioSol).GreaterThanOrEqualTo(0);
             RuleFor(x => x.IgvExteriorSol).GreaterThanOrEqualTo(0);
@@ -95,6 +110,32 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                         .AnyAsync(t => t.Code == c!.Trim().ToUpper(), ct))
                 .WithMessage("El tipo de operación indicado no existe.")
                 .When(x => !string.IsNullOrWhiteSpace(x.TipoOperacionCode));
+
+            // Detracción: tipo de bien y tipo de operación van juntos y el proveedor debe tener cuenta corriente de detracciones.
+            RuleFor(x => x)
+                .Must(x => string.IsNullOrWhiteSpace(x.TipoBienCode) == string.IsNullOrWhiteSpace(x.TipoOperacionCode))
+                .WithMessage("El tipo de bien y el tipo de operación de la detracción deben indicarse juntos.")
+                .OverridePropertyName("TipoBienCode");
+
+            RuleFor(x => x)
+                .MustAsync(async (x, ct) =>
+                {
+                    var prv = x.ProveedorCode.Trim().ToUpper();
+                    var cta = await uow.Logistica.Maestros.Proveedores.Query()
+                        .Where(p => p.Code == prv).Select(p => p.DetractionAccount).FirstOrDefaultAsync(ct);
+                    return !string.IsNullOrWhiteSpace(cta) && cta.Trim().Length == 11;
+                })
+                .WithMessage("El proveedor no tiene cuenta corriente de detracción (11 dígitos).")
+                .OverridePropertyName("TipoBienCode")
+                .When(x => !string.IsNullOrWhiteSpace(x.TipoBienCode) && !string.IsNullOrWhiteSpace(x.TipoOperacionCode)
+                           && !string.IsNullOrWhiteSpace(x.ProveedorCode));
+
+            // Notas de crédito (07) / débito (08): requieren el documento al que corrigen.
+            RuleFor(x => x)
+                .Must(x => !string.IsNullOrWhiteSpace(x.DocumentoOrigenNumero))
+                .WithMessage("Las notas de crédito y débito requieren el documento origen.")
+                .OverridePropertyName("DocumentoOrigen")
+                .When(x => DocumentoCompraRules.EsNotaCreditoDebito(x.ComprobantePagoCode));
 
             RuleFor(x => x.OperacionDetraccion).MaximumLength(10);
             RuleFor(x => x.ConstanciaDetraccion).MaximumLength(10);

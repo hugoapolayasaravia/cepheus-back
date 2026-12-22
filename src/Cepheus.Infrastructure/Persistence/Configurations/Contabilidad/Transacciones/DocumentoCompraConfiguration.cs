@@ -88,6 +88,10 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Transac
                 .HasForeignKey(x => x.OrdenCompraAdministracionCode)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Property(x => x.PlantaCode).HasColumnType("char(2)");
+            builder.Property(x => x.OrdenCode).HasColumnType("char(6)");
+            builder.HasIndex(x => new { x.PlantaCode, x.OrdenCode });
+
             builder.Property(x => x.FechaCancelacion).HasColumnType("date");
             builder.Property(x => x.AsientoProvisionCode).HasColumnType("char(13)");
 

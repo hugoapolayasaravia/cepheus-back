@@ -32,6 +32,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.CreateProv
                 SunatCondition = request.SunatCondition,
                 SunatStatus = request.SunatStatus,
                 Observations = string.IsNullOrWhiteSpace(request.Observations) ? null : request.Observations.Trim(),
+                DetractionAccount = string.IsNullOrWhiteSpace(request.DetractionAccount) ? null : request.DetractionAccount.Trim(),
                 IsActive = true
             };
 
@@ -53,6 +54,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.CreateProv
             SunatCondition = proveedor.SunatCondition,
             SunatStatus = proveedor.SunatStatus,
             Observations = proveedor.Observations,
+            DetractionAccount = proveedor.DetractionAccount,
             IsActive = proveedor.IsActive,
             DeactivatedAt = proveedor.DeactivatedAt,
             CreatedAt = proveedor.CreatedAt,

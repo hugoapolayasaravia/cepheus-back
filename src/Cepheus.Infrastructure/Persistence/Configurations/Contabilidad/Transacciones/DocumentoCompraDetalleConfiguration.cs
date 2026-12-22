@@ -32,7 +32,8 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Transac
                 .HasPrincipalKey(a => new { a.TipoAnexoCode, a.Code })
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(x => x.Detalle).IsRequired().HasMaxLength(50);
+            builder.Property(x => x.Detalle).IsRequired().HasMaxLength(100);
+            builder.Property(x => x.OrdenItemCode).HasMaxLength(10);
 
             builder.Property(x => x.Cantidad).IsRequired().HasColumnType("decimal(24,4)").HasDefaultValue(0);
 

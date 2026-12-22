@@ -41,7 +41,14 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 .OverridePropertyName("Anexo")
                 .When(l => !string.IsNullOrWhiteSpace(l.AnexoTipoCode) && !string.IsNullOrWhiteSpace(l.AnexoCode));
 
-            RuleFor(x => x.Detalle).NotEmpty().MaximumLength(50);
+            RuleFor(x => x.Detalle).NotEmpty().MaximumLength(100);
+
+            RuleFor(x => x)
+                .CustomAsync(async (l, ctx, ct) =>
+                {
+                    var msg = await DocumentoCompraAnexoRules.ValidarAsync(uow, l.CuentaContableCode, l.AnexoTipoCode, l.AnexoCode, ct);
+                    if (msg is not null) ctx.AddFailure("Anexo", msg);
+                });
 
             RuleFor(x => x.Cantidad).GreaterThan(0).WithMessage("La cantidad debe ser mayor a 0.");
             RuleFor(x => x.PrecioSol).GreaterThanOrEqualTo(0).WithMessage("El precio no puede ser negativo.");

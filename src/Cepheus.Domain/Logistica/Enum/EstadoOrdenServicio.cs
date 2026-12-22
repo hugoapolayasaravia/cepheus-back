@@ -27,6 +27,7 @@ public enum EstadoOrdenServicio
     Pendiente = 1,
     Aprobado = 9,
     Procesado = 13,
+    EntregaParcial = 12,
     Cerrado = 11,
     Anulado = 4
 }

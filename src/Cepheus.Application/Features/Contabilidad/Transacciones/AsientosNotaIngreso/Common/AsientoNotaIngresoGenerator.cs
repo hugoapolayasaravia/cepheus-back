@@ -77,6 +77,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIn
             }
 
             var esTransferencia = ni.Origen == OrigenNotaIngreso.Transferencia;
+            if (!esTransferencia
+                && !AsientoNotaIngresoRules.ComprobantesProvisionNotaIngreso.Contains((ni.ComprobantePagoCode ?? string.Empty).Trim()))
+            {
+                throw new InvalidOperationException(
+                    $"El tipo de documento {ni.ComprobantePagoCode} no es válido para la provisión (solo 01, 03, 07, 02, 12, 50).");
+            }
+
             var proceso = esTransferencia
                 ? ProcesoAsiento.TransferenciaNotaIngreso
                 : ProcesoAsiento.ProvisionCompraNotaIngreso;

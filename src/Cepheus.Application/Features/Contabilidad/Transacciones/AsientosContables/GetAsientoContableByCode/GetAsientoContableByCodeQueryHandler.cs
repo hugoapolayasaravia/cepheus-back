@@ -23,7 +23,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContab
             var asiento = await _uow.Contabilidad.Transacciones.AsientosContables.Query()
                 .AsNoTracking()
                 .Include(a => a.TipoAsiento)
-                .Include(a => a.Detalles)
+                .Include(a => a.Detalles).ThenInclude(d => d.ComprobantePago)
                 .FirstOrDefaultAsync(
                     a => a.Anio == anio && a.Mes == mes && a.TipoAsientoCode == tipo && a.Numero == numero,
                     cancellationToken);

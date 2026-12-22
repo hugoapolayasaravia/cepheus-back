@@ -1,6 +1,7 @@
 using System.Data;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.DocumentoCompraDetalles.Common;
 using Cepheus.Domain.Contabilidad.Enum;
 using MediatR;
@@ -57,6 +58,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                 await AsientoAnulacionService.AnularAsync(_uow, asiento, cancellationToken);
                 doc.AsientoProvisionCode = null;
             }
+
+            // Documento ligado a una orden: devuelve lo entregado y reabre la orden (legacy: anulación del documento).
+            await DocumentoCompraOrdenService.RevertirAsync(_uow, doc, cancellationToken);
 
             foreach (var detalle in doc.Detalles.ToList())
             {

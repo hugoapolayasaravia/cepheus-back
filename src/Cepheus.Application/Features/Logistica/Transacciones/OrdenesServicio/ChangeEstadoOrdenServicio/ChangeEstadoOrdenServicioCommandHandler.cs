@@ -35,6 +35,8 @@ public sealed class ChangeEstadoOrdenServicioCommandHandler
         [EstadoOrdenServicio.Pendiente] = new[] { EstadoOrdenServicio.Aprobado, EstadoOrdenServicio.Anulado },
         [EstadoOrdenServicio.Aprobado] = new[] { EstadoOrdenServicio.Pendiente, EstadoOrdenServicio.Anulado },
         [EstadoOrdenServicio.Procesado] = new[] { EstadoOrdenServicio.Cerrado, EstadoOrdenServicio.Anulado },
+        // Entrega parcial la fija el documento de compra al facturar parte de la orden (legacy 12).
+        [EstadoOrdenServicio.EntregaParcial] = new[] { EstadoOrdenServicio.Cerrado },
         [EstadoOrdenServicio.Cerrado] = Array.Empty<EstadoOrdenServicio>(),
         [EstadoOrdenServicio.Anulado] = Array.Empty<EstadoOrdenServicio>()
     };

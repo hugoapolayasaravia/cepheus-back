@@ -40,6 +40,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             DocumentoOrigenComprobantePagoCode = d.DocumentoOrigenComprobantePagoCode,
             DocumentoOrigenNumero = d.DocumentoOrigenNumero,
             OrdenCompraAdministracionCode = d.OrdenCompraAdministracionCode,
+            PlantaCode = d.PlantaCode,
+            OrdenCode = d.OrdenCode,
             PagadoSol = d.PagadoSol,
             FechaCancelacion = d.FechaCancelacion,
             // PendienteSol es columna calculada en BD: en un documento recién creado/modificado aún no se refrescó.
@@ -61,7 +63,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                     ParcialSol = x.ParcialSol,
                     NumeroGuiaVenta = x.NumeroGuiaVenta,
                     ProductoTipoCode = x.ProductoTipoCode,
-                    ProductoCode = x.ProductoCode
+                    ProductoCode = x.ProductoCode,
+                    OrdenItemCode = x.OrdenItemCode
                 }).ToList(),
             CreatedAt = d.CreatedAt,
             CreatedBy = d.CreatedBy,

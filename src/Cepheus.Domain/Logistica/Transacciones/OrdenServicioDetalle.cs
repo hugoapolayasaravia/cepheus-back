@@ -48,6 +48,9 @@ public class OrdenServicioDetalle : IAuditableEntity
     public string? Glosa { get; set; }
 
     public decimal Cantidad { get; set; }
+
+    /// <summary>Cantidad ya recibida en documentos de compra (legacy: MOrdenServicioDetI.Cantidad_Ent).</summary>
+    public decimal CantidadEntregada { get; set; }
     public decimal Precio { get; set; }
     /// <summary>Porcentaje 0-100.</summary>
     public decimal Descuento { get; set; }

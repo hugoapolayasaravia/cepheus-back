@@ -29,5 +29,10 @@
         string? DocumentoOrigenComprobantePagoCode { get; }
         string? DocumentoOrigenNumero { get; }
         string? OrdenCompraAdministracionCode { get; }
+
+        /// <summary>IGV / renta / fonavi digitados en el pie (solo si el tipo de documento los admite). Null = calcular.</summary>
+        decimal? IgvManualSol { get; }
+        decimal? RentaManualSol { get; }
+        decimal? FonaviManualSol { get; }
     }
 }

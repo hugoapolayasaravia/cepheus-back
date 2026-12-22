@@ -28,7 +28,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContab
                     AbonoDol = ToDol(d.AbonoSol, a.TipoCambio),
                     TipoContabilidad = d.TipoContabilidad,
                     PlantaEjecutoraCode = d.PlantaEjecutoraCode,
-                    ComprobantePagoCode = d.ComprobantePagoCode
+                    ComprobantePagoCode = d.ComprobantePagoCode,
+                    ComprobantePagoShortName = d.ComprobantePago?.ShortName
                 }).ToList();
 
             return new AsientoContableResponse

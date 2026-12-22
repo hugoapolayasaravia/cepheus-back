@@ -11,7 +11,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.ExportProv
 {
     public class ExportProveedoresQueryHandler : IRequestHandler<ExportProveedoresQuery, ExportFileResponse>
     {
-        private sealed record Fila(string Code, string DocumentTypeCode, string DocumentNumber, string LegalName, string? TradeName, ProviderType ProviderType, ProviderOrigin Origin, SunatCondition? SunatCondition, SunatTaxpayerStatus? SunatStatus, string? Observations, bool IsActive, DateTime CreatedAt, string? CreatedBy, DateTime? UpdatedAt, string? UpdatedBy);
+        private sealed record Fila(string Code, string DocumentTypeCode, string DocumentNumber, string LegalName, string? TradeName, ProviderType ProviderType, ProviderOrigin Origin, SunatCondition? SunatCondition, SunatTaxpayerStatus? SunatStatus, string? Observations, string? DetractionAccount, bool IsActive, DateTime CreatedAt, string? CreatedBy, DateTime? UpdatedAt, string? UpdatedBy);
 
         private static readonly IReadOnlyList<ExportColumn<Fila>> Catalogo = new List<ExportColumn<Fila>>
         {
@@ -25,6 +25,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.ExportProv
             new("sunatCondition", "Condición SUNAT", f => f.SunatCondition.HasValue ? f.SunatCondition.Value.ToString() : null),
             new("sunatStatus", "Estado SUNAT", f => f.SunatStatus.HasValue ? f.SunatStatus.Value.ToString() : null),
             new("observations", "Observaciones", f => f.Observations),
+            new("detractionAccount", "Cta. Cte. detracción", f => f.DetractionAccount),
             new("isActive", "Estado", f => ExportBuilder.Estado(f.IsActive)),
             new("createdAt", "Creado", f => HoraLocal.Convertir(f.CreatedAt)),
             new("createdBy", "Creado por", f => f.CreatedBy),
@@ -70,7 +71,7 @@ namespace Cepheus.Application.Features.Logistica.Maestros.Proveedores.ExportProv
                 : query.ApplySort(request.SortBy, request.SortDesc ?? false);
 
             var filas = await sorted
-                .Select(x => new Fila(x.Code, x.DocumentTypeCode, x.DocumentNumber, x.LegalName, x.TradeName, x.ProviderType, x.Origin, x.SunatCondition, x.SunatStatus, x.Observations, x.IsActive, x.CreatedAt, x.CreatedBy, x.UpdatedAt, x.UpdatedBy))
+                .Select(x => new Fila(x.Code, x.DocumentTypeCode, x.DocumentNumber, x.LegalName, x.TradeName, x.ProviderType, x.Origin, x.SunatCondition, x.SunatStatus, x.Observations, x.DetractionAccount, x.IsActive, x.CreatedAt, x.CreatedBy, x.UpdatedAt, x.UpdatedBy))
                 .Take(ExportBuilder.MaxFilas(formato) + 1)
                 .ToListAsync(cancellationToken);
 

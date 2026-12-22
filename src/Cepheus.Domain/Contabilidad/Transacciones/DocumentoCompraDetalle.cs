@@ -35,6 +35,12 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
 
         public int ItemNumber { get; set; }
 
+        /// <summary>
+        /// Línea de la orden que originó esta línea: código de artículo (orden de compra) o número de ítem (orden de
+        /// servicio). Permite devolver la cantidad entregada al eliminar el documento (legacy: DDocCompras.Codigo_prd).
+        /// </summary>
+        public string? OrdenItemCode { get; set; }
+
         public string PlantaCode { get; set; } = default!;
         public Planta Planta { get; set; } = default!;
 

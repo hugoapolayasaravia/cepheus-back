@@ -36,7 +36,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             }
 
             DocumentoCompraEdicionRules.EnsureEditable(doc, "agregar líneas");
-            await DocumentoCompraEdicionRules.EnsureNotInDetraccionAsync(_uow, doc, "agregar líneas", cancellationToken);
+            DocumentoCompraEdicionRules.EnsureSinOrden(doc, "agregar líneas");
+            await DocumentoCompraActivosGuard.ValidarLineaAsync(
+                _uow, request.PlantaCode, request.CuentaContableCode, request.UnidadMedidaCode, null, cancellationToken);
 
             var nextItem = doc.Detalles.Count == 0 ? 1 : doc.Detalles.Max(d => d.ItemNumber) + 1;
 
