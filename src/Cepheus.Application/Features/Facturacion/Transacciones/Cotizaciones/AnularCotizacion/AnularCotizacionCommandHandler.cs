@@ -39,6 +39,11 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.An
             if (cotizacion.Status == EstadoCotizacion.Anulado)
                 throw new InvalidOperationException("La cotización ya se encuentra anulada.");
 
+            if (cotizacion.Status == EstadoCotizacion.Aprobado)
+                throw new InvalidOperationException("La cotización se encuentra Aprobada: no se puede anular.");
+            if (cotizacion.Status == EstadoCotizacion.NoAceptado)
+                throw new InvalidOperationException("La cotización ya se encuentra como No Aceptada: no se puede anular.");
+
             cotizacion.Status = EstadoCotizacion.Anulado;
             cotizacion.CancelReason = request.Reason.Trim();
             cotizacion.CanceledBy = _currentUser.FullName;

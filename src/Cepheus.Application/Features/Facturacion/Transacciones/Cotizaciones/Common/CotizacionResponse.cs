@@ -14,6 +14,14 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Co
         public string Code { get; set; } = default!;
 
         public string VendedorCode { get; set; } = default!;
+        /// <summary>Nombre del ejecutivo de ventas (solo en listado y GetByCode).</summary>
+        public string? VendedorName { get; set; }
+        /// <summary>Título, teléfono y correo del ejecutivo (para el pie de la impresión).</summary>
+        public string? VendedorTitle { get; set; }
+        public string? VendedorPhone { get; set; }
+        public string? VendedorEmail { get; set; }
+        public string? FormaPagoVentaName { get; set; }
+        public string? FleteName { get; set; }
         public DateTime Date { get; set; }
         public string CurrencyCode { get; set; } = default!;
         public string FormaPagoVentaCode { get; set; } = default!;
@@ -71,7 +79,33 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Co
         public DateTime? CanceledAt { get; set; }
 
         public bool IsPrinted { get; set; }
+        public string? ApprovalIndicator { get; set; }
+        public string? ApprovalNote { get; set; }
         public string? Observations { get; set; }
+        public string? ParalyzedBy { get; set; }
+        public DateTime? ParalyzedAt { get; set; }
+        public string? ParalyzedNote { get; set; }
+        public string? AbsolvedBy { get; set; }
+        public DateTime? AbsolvedAt { get; set; }
+        public string? AbsolvedNote { get; set; }
+        public string? ResumedBy { get; set; }
+        public DateTime? ResumedAt { get; set; }
+        public string? ResumedNote { get; set; }
+        public string? RefAddress { get; set; }
+        public string? RefContact { get; set; }
+        public string? RefPhone { get; set; }
+        public string? RefTecnicoCode { get; set; }
+        public string? RefNote { get; set; }
+        public DateTime? RefVisitDate { get; set; }
+        public DateTime? RefProcessDate { get; set; }
+        public string? SlabSystemCode { get; set; }
+        public string? ProjectDesigner { get; set; }
+        public string? CaptureSourceCode { get; set; }
+        public string? ClientTypeCode { get; set; }
+        public string? ClientClassCode { get; set; }
+        public string? PurchaseAcceptedCode { get; set; }
+        public string? PurchaseRejectedCode { get; set; }
+        public string? PrintTemplateCode { get; set; }
 
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

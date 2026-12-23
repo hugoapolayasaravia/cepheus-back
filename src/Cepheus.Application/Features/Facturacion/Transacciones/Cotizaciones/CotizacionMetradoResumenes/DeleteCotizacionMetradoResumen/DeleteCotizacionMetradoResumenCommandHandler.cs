@@ -43,6 +43,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetra
 
             _uow.Facturacion.Transacciones.CotizacionesMetradoResumen.Remove(resumen);
             await _uow.SaveChangesAsync(cancellationToken);
+
+            await Cepheus.Application.Features.Facturacion.Transacciones.CotizacionDetalles.Common.CotizacionTotalesRecalculator
+                .RecalculateAsync(_uow, negocio, request.Year, request.Month, code, cancellationToken);
         }
     }
 }

@@ -33,6 +33,10 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Up
             if (current.Status != EstadoCotizacion.Pendiente || !current.IsEditable)
                 throw new InvalidOperationException("Solo se puede editar una cotización Pendiente y modificable.");
 
+            // IGV vigente a la fecha de la cotización (como fn_Igv del legacy); no se toma del cliente.
+            var igvRate = await Cepheus.Application.Features.Comunes.PeriodosIgv.Common.PeriodoIgvRules
+                .GetPorcentajeAsync(_uow, request.Date, cancellationToken);
+
             var updated = new Cotizacion
             {
                 // Clave e inmutables
@@ -47,6 +51,24 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Up
                 Status = current.Status,
                 IsEditable = current.IsEditable,
                 IsPrinted = current.IsPrinted,
+                ApprovalIndicator = current.ApprovalIndicator,
+                ApprovalNote = current.ApprovalNote,
+                ParalyzedBy = current.ParalyzedBy,
+                ParalyzedAt = current.ParalyzedAt,
+                ParalyzedNote = current.ParalyzedNote,
+                AbsolvedBy = current.AbsolvedBy,
+                AbsolvedAt = current.AbsolvedAt,
+                AbsolvedNote = current.AbsolvedNote,
+                ResumedBy = current.ResumedBy,
+                ResumedAt = current.ResumedAt,
+                ResumedNote = current.ResumedNote,
+                RefAddress = current.RefAddress,
+                RefContact = current.RefContact,
+                RefPhone = current.RefPhone,
+                RefTecnicoCode = current.RefTecnicoCode,
+                RefNote = current.RefNote,
+                RefVisitDate = current.RefVisitDate,
+                RefProcessDate = current.RefProcessDate,
                 OriginNegocioCode = current.OriginNegocioCode,
                 OriginYear = current.OriginYear,
                 OriginMonth = current.OriginMonth,
@@ -88,8 +110,16 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Up
                 EndDate = request.EndDate,
                 DispatchDate = request.DispatchDate,
                 FleteCode = request.FleteCode.Trim().ToUpperInvariant(),
-                IgvRate = request.IgvRate,
+                IgvRate = igvRate,
                 Observations = request.Observations?.Trim(),
+                SlabSystemCode = string.IsNullOrWhiteSpace(request.SlabSystemCode) ? null : request.SlabSystemCode.Trim(),
+                ProjectDesigner = string.IsNullOrWhiteSpace(request.ProjectDesigner) ? null : request.ProjectDesigner.Trim(),
+                CaptureSourceCode = string.IsNullOrWhiteSpace(request.CaptureSourceCode) ? null : request.CaptureSourceCode.Trim(),
+                ClientTypeCode = string.IsNullOrWhiteSpace(request.ClientTypeCode) ? null : request.ClientTypeCode.Trim(),
+                ClientClassCode = string.IsNullOrWhiteSpace(request.ClientClassCode) ? null : request.ClientClassCode.Trim(),
+                PurchaseAcceptedCode = string.IsNullOrWhiteSpace(request.PurchaseAcceptedCode) ? null : request.PurchaseAcceptedCode.Trim(),
+                PurchaseRejectedCode = string.IsNullOrWhiteSpace(request.PurchaseRejectedCode) ? null : request.PurchaseRejectedCode.Trim(),
+                PrintTemplateCode = string.IsNullOrWhiteSpace(request.PrintTemplateCode) ? null : request.PrintTemplateCode.Trim(),
 
                 GrossAmount = current.GrossAmount,
                 IgvAmount = current.IgvAmount,

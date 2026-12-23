@@ -50,7 +50,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
                 .When(x => x.NegocioCode.Trim().ToUpper() == "PT");
 
             RuleFor(x => x.WorkDurationMonths).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.Discount).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.Discount).InclusiveBetween(0, 100).WithMessage("El descuento es un porcentaje entre 0 y 100.");
             RuleFor(x => x.GlobalVolume).GreaterThanOrEqualTo(0);
             RuleFor(x => x.IgvRate).GreaterThanOrEqualTo(0);
 
@@ -95,6 +95,21 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
             RuleFor(x => x)
                 .Must(x => !x.EndDate.HasValue || !x.StartDate.HasValue || x.EndDate >= x.StartDate)
                 .WithMessage("La fecha de término de obra no puede ser anterior a la fecha de inicio.");
+
+            RuleFor(x => x.SlabSystemCode).NotEmpty().WithMessage("El sistema de losa es obligatorio en Pretensado.")
+                .When(x => string.Equals(x.NegocioCode, "PT", StringComparison.OrdinalIgnoreCase));
+            RuleFor(x => x.ProjectDesigner).NotEmpty().WithMessage("El proyectista es obligatorio en Pretensado.")
+                .When(x => string.Equals(x.NegocioCode, "PT", StringComparison.OrdinalIgnoreCase));
+            RuleFor(x => x.PrintTemplateCode).NotEmpty().Must(v => v is "1" or "2" or "3" or "4")
+                .WithMessage("La plantilla de impresión debe ser 1, 2, 3 o 4.")
+                .When(x => string.Equals(x.NegocioCode, "PT", StringComparison.OrdinalIgnoreCase));
+            RuleFor(x => x.SlabSystemCode).MaximumLength(2);
+            RuleFor(x => x.ProjectDesigner).MaximumLength(90);
+            RuleFor(x => x.CaptureSourceCode).MaximumLength(2);
+            RuleFor(x => x.ClientTypeCode).MaximumLength(2);
+            RuleFor(x => x.ClientClassCode).MaximumLength(2);
+            RuleFor(x => x.PurchaseAcceptedCode).MaximumLength(2);
+            RuleFor(x => x.PurchaseRejectedCode).MaximumLength(2);
 
             RuleFor(x => x.FleteCode)
                 .Cascade(CascadeMode.Stop)

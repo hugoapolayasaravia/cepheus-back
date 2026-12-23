@@ -18,6 +18,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas
             var negocio = request.NegocioCode.Trim().ToUpperInvariant();
             var code = request.Code.Trim().ToUpperInvariant();
 
+            await Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.Common.CotizacionNotaRules
+                .EnsureEditableAsync(_uow, negocio, request.Year, request.Month, code, cancellationToken);
+
             var nota = await _uow.Facturacion.Transacciones.CotizacionesNotas.Query()
                 .FirstOrDefaultAsync(n => n.NegocioCode == negocio && n.Year == request.Year
                                        && n.Month == request.Month && n.Code == code && n.Sequence == request.Sequence,

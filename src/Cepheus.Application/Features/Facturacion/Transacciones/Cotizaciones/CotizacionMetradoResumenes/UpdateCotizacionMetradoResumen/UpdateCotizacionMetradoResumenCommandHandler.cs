@@ -81,6 +81,10 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetra
                     "El nivel de metrado fue modificado por otro proceso. Recargue los datos e intente nuevamente.");
             }
 
+            // Cambió altura de losa, transporte o precio mínimo: se recalcula con la zona vigente (como ib_Genera del legacy).
+            await Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoDetalles.Common.CotizacionMetradoMotor
+                .RecalcularNivelAsync(_uow, negocio, request.Year, request.Month, code, request.LevelNumber, true, true, cancellationToken);
+
             return Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoResumenes.CreateCotizacionMetradoResumen.CreateCotizacionMetradoResumenCommandHandler.Map(resumen);
         }
     }

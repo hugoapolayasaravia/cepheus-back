@@ -6370,10 +6370,29 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<string>("Code")
                         .HasColumnType("char(8)");
 
+                    b.Property<DateTime?>("AbsolvedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AbsolvedBy")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("AbsolvedNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<bool>("AppliesIgv")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
+
+                    b.Property<string>("ApprovalIndicator")
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<string>("ApprovalNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("ApprovedAt")
                         .HasColumnType("datetime2");
@@ -6393,6 +6412,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("CaptureSourceCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
                     b.Property<string>("ClientAddress")
                         .HasMaxLength(180)
                         .HasColumnType("nvarchar(180)");
@@ -6404,10 +6427,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(6)")
                         .HasDefaultValue("150101");
 
+                    b.Property<string>("ClientClassCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
                     b.Property<string>("ClientName")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ClientTypeCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<string>("ClienteCode")
                         .HasMaxLength(5)
@@ -6521,15 +6552,79 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("char(4)");
 
+                    b.Property<DateTime?>("ParalyzedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ParalyzedBy")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ParalyzedNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PrintTemplateCode")
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
+
                     b.Property<DateTime>("ProcessDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ProjectDesigner")
+                        .HasMaxLength(90)
+                        .HasColumnType("nvarchar(90)");
 
                     b.Property<int>("ProjectStatus")
                         .HasColumnType("int");
 
+                    b.Property<string>("PurchaseAcceptedCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("PurchaseRejectedCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("RefAddress")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("RefContact")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RefNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RefPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("RefProcessDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefTecnicoCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("RefVisitDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Reference")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ResumedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ResumedBy")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ResumedNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -6540,6 +6635,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<string>("Ruc")
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("SlabSystemCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
@@ -6617,6 +6716,68 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasIndex("OriginNegocioCode", "OriginYear", "OriginMonth", "OriginCode");
 
                     b.ToTable("Cotizaciones", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.CotizacionAccion", b =>
+                {
+                    b.Property<string>("NegocioCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("Year")
+                        .HasColumnType("char(4)");
+
+                    b.Property<string>("Month")
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("char(8)");
+
+                    b.Property<int>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Sequence"));
+
+                    b.Property<DateTime>("ActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(33);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("UserLogin")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("NegocioCode", "Year", "Month", "Code", "Sequence");
+
+                    b.ToTable("CotizacionesAcciones", "facturacion");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.CotizacionDetalle", b =>
@@ -22320,6 +22481,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("WorkAddressUbigeo");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.CotizacionAccion", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Transacciones.Cotizacion", "Cotizacion")
+                        .WithMany("Acciones")
+                        .HasForeignKey("NegocioCode", "Year", "Month", "Code")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cotizacion");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.CotizacionDetalle", b =>
                 {
                     b.HasOne("Cepheus.Domain.Facturacion.Catalogos.UnidadMedidaVenta", "Unit")
@@ -26208,6 +26380,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.Cotizacion", b =>
                 {
+                    b.Navigation("Acciones");
+
                     b.Navigation("Detalles");
 
                     b.Navigation("MetradoResumenes");

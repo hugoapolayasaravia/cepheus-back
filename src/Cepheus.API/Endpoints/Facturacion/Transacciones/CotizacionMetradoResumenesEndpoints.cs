@@ -1,3 +1,4 @@
+using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoDetalles.RepriceCotizacionMetrado;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoResumenes.CreateCotizacionMetradoResumen;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoResumenes.DeleteCotizacionMetradoResumen;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoResumenes.GetCotizacionMetradoResumenesByCotizacion;
@@ -13,6 +14,16 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
             var group = app.MapGroup("/api/facturacion/transacciones/cotizaciones/{negocio}/{anio}/{mes}/{codigo}/metrado")
                 .WithTags("Cotizaciones - Metrado Resumen (Facturación)")
                 .RequireAuthorization();
+
+            // «Actualizar precios» (nivel -1 = todos los niveles): reprecia con la zona vigente y recalcula totales.
+            group.MapPost("/precios/{nivel:int}", async (
+                string negocio, string anio, string mes, string codigo, int nivel, ISender sender) =>
+            {
+                var n = await sender.Send(new RepriceCotizacionMetradoCommand(negocio, anio, mes, codigo, nivel));
+                return Results.Ok(new { niveles = n });
+            })
+            .WithName("RepriceCotizacionVentaMetrado")
+            .RequireAuthorization("COTIZACIONESVENTA.UPDATE");
 
             group.MapPost("/", async (
                 string negocio, string anio, string mes, string codigo,
@@ -62,7 +73,7 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
                 return Results.NoContent();
             })
             .WithName("DeleteCotizacionVentaMetradoResumen")
-            .RequireAuthorization("COTIZACCOTIZACIONESVENTAIONES.UPDATE");
+            .RequireAuthorization("COTIZACIONESVENTA.UPDATE");
         }
     }
 }

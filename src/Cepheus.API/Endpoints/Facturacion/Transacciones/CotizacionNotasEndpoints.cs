@@ -1,6 +1,9 @@
+using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.CopyCotizacionNotasPlantilla;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.CreateCotizacionNota;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.DeleteCotizacionNota;
 using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.GetCotizacionNotasByCotizacion;
+using Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.UpdateCotizacionNota;
+using Cepheus.Domain.Facturacion.Enum;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Facturacion.Transacciones
@@ -39,6 +42,27 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
             .WithName("GetCotizacionVentaNotasByCotizacion")
             .RequireAuthorization("COTIZACIONESVENTA.VIEW");
 
+            // Carga las notas desde las plantillas activas del negocio (reemplaza las actuales).
+            group.MapPost("/plantilla", async (
+                string negocio, string anio, string mes, string codigo, ISender sender) =>
+            {
+                var result = await sender.Send(new CopyCotizacionNotasPlantillaCommand(negocio, anio, mes, codigo));
+                return Results.Ok(result);
+            })
+            .WithName("CopyCotizacionVentaNotasPlantilla")
+            .RequireAuthorization("COTIZACIONESVENTA.UPDATE");
+
+            group.MapPut("/{sequence:int}", async (
+                string negocio, string anio, string mes, string codigo, int sequence,
+                UpdateCotizacionNotaBody body, ISender sender) =>
+            {
+                var result = await sender.Send(new UpdateCotizacionNotaCommand(
+                    negocio, anio, mes, codigo, sequence, body.Description, body.Option, body.RowVersion));
+                return Results.Ok(result);
+            })
+            .WithName("UpdateCotizacionVentaNota")
+            .RequireAuthorization("COTIZACIONESVENTA.UPDATE");
+
             group.MapDelete("/{sequence:int}", async (
                 string negocio, string anio, string mes, string codigo, int sequence, ISender sender) =>
             {
@@ -48,5 +72,7 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
             .WithName("DeleteCotizacionVentaNota")
             .RequireAuthorization("COTIZACIONESVENTA.UPDATE");
         }
+
+        public record UpdateCotizacionNotaBody(string Description, OpcionNotaCotizacion Option, byte[] RowVersion);
     }
 }

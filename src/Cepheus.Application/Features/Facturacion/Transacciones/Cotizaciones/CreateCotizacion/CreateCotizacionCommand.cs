@@ -41,6 +41,14 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
         DateTime? DispatchDate,
         string FleteCode,
         decimal IgvRate,
-        string? Observations
+        string? Observations,
+        string? SlabSystemCode,
+        string? ProjectDesigner,
+        string? CaptureSourceCode,
+        string? ClientTypeCode,
+        string? ClientClassCode,
+        string? PurchaseAcceptedCode,
+        string? PurchaseRejectedCode,
+        string? PrintTemplateCode
     ) : IRequest<CotizacionResponse>;
 }

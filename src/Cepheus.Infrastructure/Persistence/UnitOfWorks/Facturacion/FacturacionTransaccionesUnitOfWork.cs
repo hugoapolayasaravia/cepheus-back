@@ -25,6 +25,9 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks
         private IRepository<CotizacionNota>? _cotizacionesNotas;
         public IRepository<CotizacionNota> CotizacionesNotas => _cotizacionesNotas ??= new Repository<CotizacionNota>(_context);
 
+        private IRepository<CotizacionAccion>? _cotizacionesAcciones;
+        public IRepository<CotizacionAccion> CotizacionesAcciones => _cotizacionesAcciones ??= new Repository<CotizacionAccion>(_context);
+
         private IRepository<CotizacionMetradoResumen>? _cotizacionesMetradoResumen;
         public IRepository<CotizacionMetradoResumen> CotizacionesMetradoResumen => _cotizacionesMetradoResumen ??= new Repository<CotizacionMetradoResumen>(_context);
 

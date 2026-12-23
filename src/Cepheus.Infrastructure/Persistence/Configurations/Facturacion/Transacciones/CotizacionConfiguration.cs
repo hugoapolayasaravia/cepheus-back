@@ -70,6 +70,27 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Facturacion.Transacc
 
             builder.Property(x => x.IsPrinted).IsRequired().HasDefaultValue(false);
             builder.Property(x => x.Observations).HasMaxLength(500);
+            builder.Property(x => x.SlabSystemCode).HasMaxLength(2);
+            builder.Property(x => x.ProjectDesigner).HasMaxLength(90);
+            builder.Property(x => x.CaptureSourceCode).HasMaxLength(2);
+            builder.Property(x => x.ClientTypeCode).HasMaxLength(2);
+            builder.Property(x => x.ClientClassCode).HasMaxLength(2);
+            builder.Property(x => x.PurchaseAcceptedCode).HasMaxLength(2);
+            builder.Property(x => x.PurchaseRejectedCode).HasMaxLength(2);
+            builder.Property(x => x.PrintTemplateCode).HasMaxLength(1);
+            builder.Property(x => x.ParalyzedBy).HasMaxLength(20);
+            builder.Property(x => x.ParalyzedNote).HasMaxLength(500);
+            builder.Property(x => x.AbsolvedBy).HasMaxLength(20);
+            builder.Property(x => x.AbsolvedNote).HasMaxLength(500);
+            builder.Property(x => x.ResumedBy).HasMaxLength(20);
+            builder.Property(x => x.ResumedNote).HasMaxLength(500);
+            builder.Property(x => x.RefAddress).HasMaxLength(150);
+            builder.Property(x => x.RefContact).HasMaxLength(100);
+            builder.Property(x => x.RefPhone).HasMaxLength(30);
+            builder.Property(x => x.RefTecnicoCode).HasMaxLength(10);
+            builder.Property(x => x.RefNote).HasMaxLength(500);
+            builder.Property(x => x.ApprovalIndicator).HasMaxLength(1);
+            builder.Property(x => x.ApprovalNote).HasMaxLength(500);
 
             builder.Property(x => x.CreatedBy).HasMaxLength(250);
             builder.Property(x => x.UpdatedBy).HasMaxLength(250);

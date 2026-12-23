@@ -10,6 +10,7 @@ public partial class ApplicationDbContext
     public DbSet<Cotizacion> Cotizaciones => Set<Cotizacion>();
     public DbSet<CotizacionDetalle> CotizacionesDetalle => Set<CotizacionDetalle>();
     public DbSet<CotizacionNota> CotizacionesNotas => Set<CotizacionNota>();
+    public DbSet<CotizacionAccion> CotizacionesAcciones => Set<CotizacionAccion>();
     public DbSet<CotizacionMetradoResumen> CotizacionesMetradoResumen => Set<CotizacionMetradoResumen>();
     public DbSet<CotizacionMetradoDetalle> CotizacionesMetradoDetalle => Set<CotizacionMetradoDetalle>();
 

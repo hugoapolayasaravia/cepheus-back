@@ -10,6 +10,7 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<Cotizacion> Cotizaciones { get; }
         IRepository<CotizacionDetalle> CotizacionesDetalle { get; }
         IRepository<CotizacionNota> CotizacionesNotas { get; }
+        IRepository<CotizacionAccion> CotizacionesAcciones { get; }
         IRepository<CotizacionMetradoResumen> CotizacionesMetradoResumen { get; }
         IRepository<CotizacionMetradoDetalle> CotizacionesMetradoDetalle { get; }
 

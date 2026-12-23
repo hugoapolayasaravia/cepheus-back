@@ -21,32 +21,10 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetra
     /// </summary>
     internal static class CotizacionMetradoResumenRecalculator
     {
-        public static async Task RecalculateAsync(
+        /// <summary>Tras cambiar líneas del nivel: reprecia con la lista de la zona y recalcula totales del nivel y de la cabecera.</summary>
+        public static Task RecalculateAsync(
             IUnitOfWork uow, string negocioCode, string year, string month, string code, int levelNumber,
             CancellationToken cancellationToken)
-        {
-            var resumen = await uow.Facturacion.Transacciones.CotizacionesMetradoResumen.Query()
-                .FirstAsync(r => r.NegocioCode == negocioCode && r.Year == year && r.Month == month
-                              && r.Code == code && r.LevelNumber == levelNumber, cancellationToken);
-
-            var lines = await uow.Facturacion.Transacciones.CotizacionesMetradoDetalle.Query()
-                .AsNoTracking()
-                .Where(d => d.NegocioCode == negocioCode && d.Year == year && d.Month == month
-                         && d.Code == code && d.LevelNumber == levelNumber)
-                .Select(d => new { d.TotalMaterial, d.QuantityB, d.Area })
-                .ToListAsync(cancellationToken);
-
-            var sumMaterial = lines.Sum(l => l.TotalMaterial);
-            var sumVaults = lines.Sum(l => l.QuantityB);
-            var sumArea = lines.Sum(l => l.Area);
-
-            resumen.LinealMeters = sumMaterial * resumen.Quantity;
-            resumen.TotalVaults = sumVaults * resumen.Quantity;
-            resumen.TotalMeters = sumArea * resumen.Quantity;
-            resumen.TotalVaultsAlt = resumen.TotalVaults;
-            resumen.TotalMetersAlt = resumen.TotalMeters;
-
-            await uow.SaveChangesAsync(cancellationToken);
-        }
+            => CotizacionMetradoMotor.RecalcularNivelAsync(uow, negocioCode, year, month, code, levelNumber, true, false, cancellationToken);
     }
 }

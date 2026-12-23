@@ -183,11 +183,58 @@ namespace Cepheus.Domain.Facturacion.Transacciones
 
         public bool IsPrinted { get; set; }
 
+        /// <summary>Visado del área de ventas (IND_ESTADO_VTA): A = Aprobado, O = Observado, R = Rechazado; null = sin visar.</summary>
+        public string? ApprovalIndicator { get; set; }
+
+        /// <summary>Observación del visado (Observa_V).</summary>
+        public string? ApprovalNote { get; set; }
+
         public string? Observations { get; set; }
+
+        /// <summary>Sistema de losa (Sistema_Los, 2). Obligatorio en Pretensado.</summary>
+        public string? SlabSystemCode { get; set; }
+        /// <summary>Proyectista (Nombre_Proy, 90). Obligatorio en Pretensado.</summary>
+        public string? ProjectDesigner { get; set; }
+        /// <summary>Fuente de captación (FuenteCap_Cot, 2).</summary>
+        public string? CaptureSourceCode { get; set; }
+        /// <summary>Tipo de cliente (Estado_Cli_03, código de TEstados).</summary>
+        public string? ClientTypeCode { get; set; }
+        /// <summary>Clasificación del cliente (Estado_Cli_04, código de TEstados).</summary>
+        public string? ClientClassCode { get; set; }
+        /// <summary>Proyección de compra de la cotización Aceptada (Estado_PryC_01).</summary>
+        public string? PurchaseAcceptedCode { get; set; }
+        /// <summary>Proyección de compra de la cotización No aceptada (Estado_PryC_03).</summary>
+        public string? PurchaseRejectedCode { get; set; }
+        /// <summary>Plantilla de impresión (CODIGO_PTL, 1): 1 Dpto. Técnico/Metrado · 2 con transporte · 3 y 4 poliestireno con transporte.</summary>
+        public string? PrintTemplateCode { get; set; }
+
+        // Observa de Pretensado, 3 etapas (Login/Fecha/Observa_ConT2, ConT2p, ConT3 del legacy).
+        /// <summary>1. Paraliza la cotización (observación enviada a ingeniería).</summary>
+        public string? ParalyzedBy { get; set; }
+        public DateTime? ParalyzedAt { get; set; }
+        public string? ParalyzedNote { get; set; }
+        /// <summary>2. Observación absuelta.</summary>
+        public string? AbsolvedBy { get; set; }
+        public DateTime? AbsolvedAt { get; set; }
+        public string? AbsolvedNote { get; set; }
+        /// <summary>3. Reanuda la cotización.</summary>
+        public string? ResumedBy { get; set; }
+        public DateTime? ResumedAt { get; set; }
+        public string? ResumedNote { get; set; }
+
+        // Datos referenciales de la obra (botón «Ref.» de Pretensado).
+        public string? RefAddress { get; set; }
+        public string? RefContact { get; set; }
+        public string? RefPhone { get; set; }
+        public string? RefTecnicoCode { get; set; }
+        public string? RefNote { get; set; }
+        public DateTime? RefVisitDate { get; set; }
+        public DateTime? RefProcessDate { get; set; }
 
         // Hijos del aggregate
         public ICollection<CotizacionDetalle> Detalles { get; set; } = new List<CotizacionDetalle>();
         public ICollection<CotizacionNota> Notas { get; set; } = new List<CotizacionNota>();
+        public ICollection<CotizacionAccion> Acciones { get; set; } = new List<CotizacionAccion>();
         public ICollection<CotizacionMetradoResumen> MetradoResumenes { get; set; } = new List<CotizacionMetradoResumen>();
 
         // Auditoría (IAuditableEntity)

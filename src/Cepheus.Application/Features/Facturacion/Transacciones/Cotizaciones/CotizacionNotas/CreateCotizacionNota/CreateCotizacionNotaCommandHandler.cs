@@ -16,6 +16,11 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas
 
         public async Task<CotizacionNotaResponse> Handle(CreateCotizacionNotaCommand request, CancellationToken cancellationToken)
         {
+            var negocioE = request.NegocioCode.Trim().ToUpperInvariant();
+            var codeE = request.Code.Trim().ToUpperInvariant();
+            await Cepheus.Application.Features.Facturacion.Transacciones.CotizacionNotas.Common.CotizacionNotaRules
+                .EnsureEditableAsync(_uow, negocioE, request.Year, request.Month, codeE, cancellationToken);
+
             var nota = new CotizacionNota
             {
                 NegocioCode = request.NegocioCode.Trim().ToUpperInvariant(),

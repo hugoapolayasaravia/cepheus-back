@@ -21,13 +21,23 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Ge
 
             var cotizacion = await _uow.Facturacion.Transacciones.Cotizaciones.Query()
                 .AsNoTracking()
+                .Include(c => c.Vendedor)
+                .Include(c => c.FormaPagoVenta)
+                .Include(c => c.Flete)
                 .FirstOrDefaultAsync(c => c.NegocioCode == negocio && c.Year == request.Year
                                        && c.Month == request.Month && c.Code == code, cancellationToken);
 
             if (cotizacion is null)
                 throw new KeyNotFoundException($"Cotización {negocio}/{request.Year}/{request.Month}/{code} no encontrada.");
 
-            return CotizacionMapper.Map(cotizacion);
+            var response = CotizacionMapper.Map(cotizacion);
+            response.VendedorName = cotizacion.Vendedor?.Name;
+            response.VendedorTitle = cotizacion.Vendedor?.Title;
+            response.VendedorPhone = cotizacion.Vendedor?.Phone;
+            response.VendedorEmail = cotizacion.Vendedor?.Email;
+            response.FormaPagoVentaName = cotizacion.FormaPagoVenta?.Name;
+            response.FleteName = cotizacion.Flete?.Name;
+            return response;
         }
     }
 }

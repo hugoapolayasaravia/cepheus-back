@@ -21,14 +21,19 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetra
     {
         public static void Apply(CotizacionMetradoDetalle d, SistemaCalculoMetrado? sistema)
         {
-            // OuterLength (LongitudExt_Cot) según Anchorage (Anclaje_Cot)
-            d.OuterLength = d.Anchorage switch
-            {
-                TipoAnclaje.Si => d.InnerLength + d.Support,
-                TipoAnclaje.No => d.InnerLength,
-                TipoAnclaje.Medio => d.InnerLength + (d.Support / 2m),
-                _ => d.InnerLength
-            };
+            // OuterLength (LongitudExt_Cot).
+            //  · Plantilla 1 (V2): siempre Lint + Apoyo (el legacy ignora el anclaje).
+            //  · Plantilla 2 (V1): Si = Lint + Apoyo; No = Lint; Medio («un lado») = (Lint + Apoyo) / 2,
+            //    que es la regla del procedimiento ct_ActualizaPrecioscotizacionmetrado (la que prevalece al recalcular precios).
+            d.OuterLength = sistema == SistemaCalculoMetrado.V2
+                ? d.InnerLength + d.Support
+                : d.Anchorage switch
+                {
+                    TipoAnclaje.Si => d.InnerLength + d.Support,
+                    TipoAnclaje.No => d.InnerLength,
+                    TipoAnclaje.Medio => (d.InnerLength + d.Support) / 2m,
+                    _ => d.InnerLength
+                };
 
             // TotalMaterial (TotalMtl_Cot)
             d.TotalMaterial = d.OuterLength * d.Quantity * d.Times;

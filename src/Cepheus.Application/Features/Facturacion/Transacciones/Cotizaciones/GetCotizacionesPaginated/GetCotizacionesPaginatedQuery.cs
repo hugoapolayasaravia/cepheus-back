@@ -14,5 +14,14 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Ge
         public string? Search { get; set; }
         public DateTime? DateFrom { get; set; }
         public DateTime? DateTo { get; set; }
+
+        /// <summary>
+        /// Restringe el listado a las cotizaciones del ejecutivo vinculado a este usuario (Vendedor.UserId).
+        /// Solo lo fija el endpoint (setter privado: no se enlaza desde la URL) cuando el usuario no tiene
+        /// el permiso COTIZACIONESVENTA.VIEW_ALL (en el legacy eran 3 usuarios fijos).
+        /// </summary>
+        public int? OnlyUserId { get; private set; }
+
+        public void RestrictToUser(int userId) => OnlyUserId = userId;
     }
 }

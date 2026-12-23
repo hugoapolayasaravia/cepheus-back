@@ -23,6 +23,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Ge
         {
             var query = _uow.Facturacion.Transacciones.Cotizaciones.Query().AsNoTracking();
 
+            if (request.OnlyUserId.HasValue)
+                query = query.Where(c => c.Vendedor.UserId == request.OnlyUserId.Value);
+
             if (!string.IsNullOrWhiteSpace(request.NegocioCode))
                 query = query.Where(c => c.NegocioCode == request.NegocioCode.Trim().ToUpper());
 
@@ -69,6 +72,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Ge
                 Month = c.Month,
                 Code = c.Code,
                 VendedorCode = c.VendedorCode,
+                VendedorName = c.Vendedor.Name,
+                FormaPagoVentaName = c.FormaPagoVenta.Name,
+                FleteName = c.Flete.Name,
                 Date = c.Date,
                 CurrencyCode = c.CurrencyCode,
                 FormaPagoVentaCode = c.FormaPagoVentaCode,
@@ -114,7 +120,17 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Ge
                 CanceledBy = c.CanceledBy,
                 CanceledAt = c.CanceledAt,
                 IsPrinted = c.IsPrinted,
+                ApprovalIndicator = c.ApprovalIndicator,
+                ApprovalNote = c.ApprovalNote,
                 Observations = c.Observations,
+                SlabSystemCode = c.SlabSystemCode,
+                ProjectDesigner = c.ProjectDesigner,
+                CaptureSourceCode = c.CaptureSourceCode,
+                ClientTypeCode = c.ClientTypeCode,
+                ClientClassCode = c.ClientClassCode,
+                PurchaseAcceptedCode = c.PurchaseAcceptedCode,
+                PurchaseRejectedCode = c.PurchaseRejectedCode,
+                PrintTemplateCode = c.PrintTemplateCode,
                 CreatedAt = c.CreatedAt,
                 UpdatedAt = c.UpdatedAt,
                 RowVersion = c.RowVersion

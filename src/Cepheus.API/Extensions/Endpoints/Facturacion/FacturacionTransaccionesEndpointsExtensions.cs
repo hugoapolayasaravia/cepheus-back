@@ -10,6 +10,7 @@ public static class FacturacionTransaccionesEndpointsExtensions
         app.MapCotizacionesEndpoints();
         app.MapCotizacionDetallesEndpoints();
         app.MapCotizacionNotasEndpoints();
+        app.MapCotizacionAccionesEndpoints();
         app.MapCotizacionMetradoResumenesEndpoints();
         app.MapCotizacionMetradoDetallesEndpoints();
         app.MapHojasCorteEndpoints();

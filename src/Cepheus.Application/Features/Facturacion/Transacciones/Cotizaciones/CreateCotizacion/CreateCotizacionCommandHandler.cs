@@ -25,6 +25,10 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
             var year = request.Date.Year.ToString();
             var month = request.Date.Month.ToString().PadLeft(2, '0');
 
+            // IGV vigente a la fecha de la cotización (fn_Igv del legacy); no se toma del cliente.
+            var igvRate = await Cepheus.Application.Features.Comunes.PeriodosIgv.Common.PeriodoIgvRules
+                .GetPorcentajeAsync(_uow, request.Date, cancellationToken);
+
             for (var attempt = 1; attempt <= MaxConcurrencyRetries; attempt++)
             {
                 var nextCode = await NextCodeAsync(negocioCode, year, cancellationToken);
@@ -74,7 +78,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
                     DispatchDate = request.DispatchDate,
 
                     FleteCode = request.FleteCode.Trim().ToUpperInvariant(),
-                    IgvRate = request.IgvRate,
+                    IgvRate = igvRate,
                     ProcessDate = DateTime.UtcNow,
 
                     GrossAmount = 0,
@@ -83,7 +87,15 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
 
                     Status = EstadoCotizacion.Pendiente,
                     IsPrinted = false,
-                    Observations = request.Observations?.Trim()
+                    Observations = request.Observations?.Trim(),
+                    SlabSystemCode = string.IsNullOrWhiteSpace(request.SlabSystemCode) ? null : request.SlabSystemCode.Trim(),
+                    ProjectDesigner = string.IsNullOrWhiteSpace(request.ProjectDesigner) ? null : request.ProjectDesigner.Trim(),
+                    CaptureSourceCode = string.IsNullOrWhiteSpace(request.CaptureSourceCode) ? null : request.CaptureSourceCode.Trim(),
+                    ClientTypeCode = string.IsNullOrWhiteSpace(request.ClientTypeCode) ? null : request.ClientTypeCode.Trim(),
+                    ClientClassCode = string.IsNullOrWhiteSpace(request.ClientClassCode) ? null : request.ClientClassCode.Trim(),
+                    PurchaseAcceptedCode = string.IsNullOrWhiteSpace(request.PurchaseAcceptedCode) ? null : request.PurchaseAcceptedCode.Trim(),
+                    PurchaseRejectedCode = string.IsNullOrWhiteSpace(request.PurchaseRejectedCode) ? null : request.PurchaseRejectedCode.Trim(),
+                    PrintTemplateCode = string.IsNullOrWhiteSpace(request.PrintTemplateCode) ? null : request.PrintTemplateCode.Trim()
                 };
 
                 await _uow.Facturacion.Transacciones.Cotizaciones.AddAsync(cotizacion, cancellationToken);
@@ -104,10 +116,18 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.Cotizaciones.Cr
                 $"No se pudo generar el correlativo de Cotización para el negocio {negocioCode} - {year} por alta concurrencia. Intente nuevamente.");
         }
 
+        /// <summary>
+        /// Correlativo como el legacy (fn_NuevaCotizacion): Pretensado (PT) numera por negocio y año;
+        /// los demás negocios toman el máximo del año de TODA la tabla (sin filtrar negocio).
+        /// </summary>
         private async Task<string> NextCodeAsync(string negocioCode, string year, CancellationToken cancellationToken)
         {
-            var lastCode = await _uow.Facturacion.Transacciones.Cotizaciones.Query()
-                .Where(c => c.NegocioCode == negocioCode && c.Year == year)
+            var query = _uow.Facturacion.Transacciones.Cotizaciones.Query().Where(c => c.Year == year);
+
+            if (negocioCode == "PT")
+                query = query.Where(c => c.NegocioCode == "PT");
+
+            var lastCode = await query
                 .OrderByDescending(c => c.Code)
                 .Select(c => c.Code)
                 .FirstOrDefaultAsync(cancellationToken);

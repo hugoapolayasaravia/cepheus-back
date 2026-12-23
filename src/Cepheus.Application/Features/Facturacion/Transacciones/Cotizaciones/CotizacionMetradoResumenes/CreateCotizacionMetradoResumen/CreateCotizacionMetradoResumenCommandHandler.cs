@@ -55,6 +55,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetra
             await _uow.Facturacion.Transacciones.CotizacionesMetradoResumen.AddAsync(resumen, cancellationToken);
             await _uow.SaveChangesAsync(cancellationToken);
 
+            await Cepheus.Application.Features.Facturacion.Transacciones.CotizacionMetradoDetalles.Common.CotizacionMetradoMotor
+                .RecalcularNivelAsync(_uow, resumen.NegocioCode, resumen.Year, resumen.Month, resumen.Code, resumen.LevelNumber, false, false, cancellationToken);
+
             return Map(resumen);
         }
 
