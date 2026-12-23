@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Cepheus.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Inicial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -206,6 +206,38 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChequesMixtosDocumentos",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    ChequeCode = table.Column<string>(type: "char(10)", nullable: false),
+                    ChequeType = table.Column<string>(type: "char(1)", nullable: false),
+                    ChequeNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    BancoCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "char(15)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    DocumentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DocumentDueDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CurrencyCode = table.Column<string>(type: "char(3)", nullable: false),
+                    DocumentTotalSoles = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
+                    DocumentPendingSoles = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
+                    PaidSoles = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
+                    RealPaidSoles = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    DocumentExchangeRate = table.Column<decimal>(type: "decimal(7,4)", precision: 7, scale: 4, nullable: false),
+                    DifferenceSoles = table.Column<decimal>(type: "decimal(12,2)", precision: 12, scale: 2, nullable: false),
+                    ProvisionEntryNumber = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: true),
+                    IsDetraction = table.Column<bool>(type: "bit", nullable: false),
+                    RetentionAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    RetentionBase = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChequesMixtosDocumentos", x => new { x.ChequeCode, x.ChequeType, x.ChequeNumber, x.BancoCode, x.TypeCode, x.DocumentNumber });
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CierreBloqueos",
                 schema: "logistica",
                 columns: table => new
@@ -266,6 +298,39 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CobranzasDudosas",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "varchar(2)", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    BancoCode = table.Column<string>(type: "varchar(3)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: true),
+                    ProcessDate = table.Column<DateTime>(type: "date", nullable: false),
+                    SystemDate = table.Column<DateTime>(type: "date", nullable: false),
+                    TipoContabilidad = table.Column<int>(type: "int", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    TotalSoles = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalDollars = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProvisionEntry = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: true),
+                    CanjeEntry = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    WrittenOffAt = table.Column<DateTime>(type: "date", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CobranzasDudosas", x => new { x.TypeCode, x.PlantaCode, x.Number, x.ClienteCode, x.BancoCode });
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Compradores",
                 schema: "logistica",
                 columns: table => new
@@ -316,6 +381,50 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Conceptos",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(5)", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", nullable: false),
+                    ShortName = table.Column<string>(type: "varchar(30)", nullable: true),
+                    AffectsCts = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    AffectsVacation = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    AffectsGratification = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsProfitShare = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Conceptos", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ControlesFijos",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
+                    CalculationType = table.Column<string>(type: "char(1)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ControlesFijos", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ControlesVentas",
                 schema: "comun",
                 columns: table => new
@@ -352,6 +461,82 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ControlesVentas", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Detracciones",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Period = table.Column<string>(type: "char(2)", nullable: false),
+                    LotNumber = table.Column<string>(type: "char(4)", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "date", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "date", nullable: false),
+                    DepositDate = table.Column<DateTime>(type: "date", nullable: true),
+                    PaymentReceiptNumber = table.Column<string>(type: "char(25)", nullable: true),
+                    CancellationDate = table.Column<DateTime>(type: "date", nullable: true),
+                    TotalSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    AsientoCode = table.Column<string>(type: "char(13)", nullable: true),
+                    ChequeCode = table.Column<string>(type: "char(10)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Detracciones", x => new { x.Year, x.Period, x.LotNumber });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DetraccionesVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    LotNumber = table.Column<string>(type: "char(4)", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "date", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ProcessDate = table.Column<DateTime>(type: "date", nullable: false),
+                    Series1 = table.Column<string>(type: "char(3)", nullable: true),
+                    Series2 = table.Column<string>(type: "char(3)", nullable: true),
+                    Percentage = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
+                    DocumentCount = table.Column<int>(type: "int", nullable: false),
+                    TotalSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "date", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DetraccionesVenta", x => new { x.Year, x.LotNumber });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ElementosConcreto",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    UsesBalance = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ElementosConcreto", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -450,6 +635,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Fallas",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(5)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Fallas", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Familias",
                 schema: "logistica",
                 columns: table => new
@@ -466,6 +670,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Familias", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Feriados",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Feriados", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -511,6 +736,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "FormasPagoCancelacion",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(1)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FormasPagoCancelacion", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FormasPagoVenta",
                 schema: "facturacion",
                 columns: table => new
@@ -548,25 +792,6 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_GradosInstruccion", x => x.Code);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Horarios",
-                schema: "rrhh",
-                columns: table => new
-                {
-                    Code = table.Column<string>(type: "char(3)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Horarios", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -712,6 +937,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "MotivosChequeRebote",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MotivosChequeRebote", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MotivosDevolucion",
                 schema: "comun",
                 columns: table => new
@@ -750,6 +994,26 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MotivosDevolucionArticulo", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MotivosDia",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Abbreviation = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MotivosDia", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -847,6 +1111,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_NivelesTrabajador", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "NoAfectosRetencion",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Ruc = table.Column<string>(type: "char(11)", nullable: false),
+                    Type = table.Column<string>(type: "char(1)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(70)", maxLength: 70, nullable: false),
+                    Resolution = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NoAfectosRetencion", x => new { x.Ruc, x.Type });
                 });
 
             migrationBuilder.CreateTable(
@@ -964,6 +1249,30 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PeriodosContables",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(6)", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Month = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ClosedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    ReopenedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ReopenedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PeriodosContables", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "PeriodosIgv",
                 schema: "comun",
                 columns: table => new
@@ -1042,6 +1351,67 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "pln_config",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Valor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    TipoDato = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Grupo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Editable = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_config", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_formula_concepto",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    FormulaDefault = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_formula_concepto", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_log",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: true),
+                    CorridaId = table.Column<int>(type: "int", nullable: true),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: true),
+                    Origen = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Tipo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Mensaje = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Fecha = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_log", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Prioridades",
                 schema: "mantenimiento",
                 columns: table => new
@@ -1096,6 +1466,30 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_RegimenesPensionarios", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RentaQuintaTramos",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Sequence = table.Column<int>(type: "int", nullable: false),
+                    FromUit = table.Column<decimal>(type: "decimal(9,2)", nullable: false),
+                    ToUit = table.Column<decimal>(type: "decimal(9,2)", nullable: true),
+                    Rate = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RentaQuintaTramos", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -1177,6 +1571,29 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SemanasPlanilla",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "date", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "date", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SemanasPlanilla", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Sexos",
                 schema: "rrhh",
                 columns: table => new
@@ -1212,6 +1629,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SituacionesEps", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubAreas",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "varchar(150)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubAreas", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -1278,7 +1714,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     Code = table.Column<string>(type: "char(3)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -1330,27 +1767,6 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_TiposBien", x => x.Code);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TiposCambio",
-                schema: "comun",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    SellRate = table.Column<decimal>(type: "numeric(9,4)", nullable: false),
-                    BuyRate = table.Column<decimal>(type: "numeric(9,4)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TiposCambio", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -1408,6 +1824,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_TiposCompra", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TiposConcepto",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(4)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TiposConcepto", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -1565,6 +2000,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TiposPago",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    SortOrder = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    ShowInApproval = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TiposPago", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "TiposPedido",
                 schema: "logistica",
                 columns: table => new
@@ -1600,6 +2056,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_TiposPension", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TiposPlanilla",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(1)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    HoursPerPeriod = table.Column<decimal>(type: "decimal(6,2)", nullable: false, defaultValue: 0m),
+                    DaysPerPeriod = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TiposPlanilla", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
@@ -1795,6 +2272,26 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TopesHorasOrdinarias",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Hours = table.Column<decimal>(type: "decimal(6,2)", nullable: false, defaultValue: 0m),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TopesHorasOrdinarias", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Tramites",
                 schema: "logistica",
                 columns: table => new
@@ -1841,6 +2338,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 {
                     Code = table.Column<string>(type: "char(2)", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IndDecimal = table.Column<string>(type: "char(1)", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -1900,6 +2398,32 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "VariablesPlanilla",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", nullable: false),
+                    Kind = table.Column<string>(type: "char(1)", nullable: false),
+                    Value = table.Column<decimal>(type: "decimal(18,4)", nullable: true),
+                    ConceptType = table.Column<string>(type: "char(1)", nullable: true),
+                    Definition = table.Column<string>(type: "varchar(1000)", nullable: true),
+                    AvailableInPayroll = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    AvailableInCts = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    AvailableInGratification = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VariablesPlanilla", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "VerbosActividad",
                 schema: "mantenimiento",
                 columns: table => new
@@ -1916,6 +2440,40 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_VerbosActividad", x => x.Code);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AfpTasas",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AfpCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ValidFrom = table.Column<DateTime>(type: "date", nullable: false),
+                    ValidTo = table.Column<DateTime>(type: "date", nullable: true),
+                    MandatoryContribution = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
+                    DisabilityInsurance = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
+                    VariableCommission = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
+                    FixedCommission = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    BalanceCommission = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AfpTasas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AfpTasas_Afps_AfpCode",
+                        column: x => x.AfpCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Afps",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -1946,6 +2504,72 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ConceptosAfectaciones",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ConceptoCode = table.Column<string>(type: "char(5)", nullable: false),
+                    Side = table.Column<string>(type: "char(1)", nullable: false),
+                    AfectoConceptoCode = table.Column<string>(type: "char(5)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConceptosAfectaciones", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConceptosAfectaciones_Conceptos_AfectoConceptoCode",
+                        column: x => x.AfectoConceptoCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Conceptos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ConceptosAfectaciones_Conceptos_ConceptoCode",
+                        column: x => x.ConceptoCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Conceptos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ControlesFijosValores",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ControlFijoCode = table.Column<string>(type: "char(3)", nullable: false),
+                    Value = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    ValidFrom = table.Column<DateTime>(type: "date", nullable: false),
+                    ValidTo = table.Column<DateTime>(type: "date", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ControlesFijosValores", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ControlesFijosValores_ControlesFijos_ControlFijoCode",
+                        column: x => x.ControlFijoCode,
+                        principalSchema: "rrhh",
+                        principalTable: "ControlesFijos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SubFamilias",
                 schema: "logistica",
                 columns: table => new
@@ -1968,6 +2592,31 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.FamiliaCode,
                         principalSchema: "logistica",
                         principalTable: "Familias",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MaquinasPlanta",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    MaquinaCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "decimal(12,2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaquinasPlanta", x => new { x.PlantaCode, x.MaquinaCode });
+                    table.ForeignKey(
+                        name: "FK_MaquinasPlanta_Maquinas_MaquinaCode",
+                        column: x => x.MaquinaCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Maquinas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2002,6 +2651,73 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalTable: "Modulos",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TiposCambio",
+                schema: "comun",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    SellRate = table.Column<decimal>(type: "numeric(9,4)", nullable: false),
+                    BuyRate = table.Column<decimal>(type: "numeric(9,4)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TiposCambio", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TiposCambio_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MotivosSolicitudNotaCredito",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(2)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    ParentCode = table.Column<string>(type: "char(2)", nullable: true),
+                    MotivoDevolucionCode = table.Column<string>(type: "char(2)", nullable: true),
+                    AffectsStock = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MotivosSolicitudNotaCredito", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_MotivosSolicitudNotaCredito_MotivosDevolucionArticulo_MotivoDevolucionCode",
+                        column: x => x.MotivoDevolucionCode,
+                        principalSchema: "logistica",
+                        principalTable: "MotivosDevolucionArticulo",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MotivosSolicitudNotaCredito_MotivosSolicitudNotaCredito_ParentCode",
+                        column: x => x.ParentCode,
+                        principalSchema: "facturacion",
+                        principalTable: "MotivosSolicitudNotaCredito",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -2057,6 +2773,37 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_AjustesInventario", x => new { x.PlantaCode, x.Code });
                     table.ForeignKey(
                         name: "FK_AjustesInventario_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ArticuloUbicaciones",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(4)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
+                    Zone = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    Rack = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Shelf = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Locker = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ArticuloUbicaciones", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_ArticuloUbicaciones_Plantas_PlantaCode",
                         column: x => x.PlantaCode,
                         principalSchema: "comun",
                         principalTable: "Plantas",
@@ -2194,6 +2941,77 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "pln_filtro",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Metodo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Abc = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Familia = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    SubFamilia = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Proveedor = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    FamiliaExcluir = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    SubFamiliaExcluir = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ArticuloDesde = table.Column<string>(type: "char(7)", nullable: true),
+                    ArticuloHasta = table.Column<string>(type: "char(7)", nullable: true),
+                    ConConsumo = table.Column<bool>(type: "bit", nullable: false),
+                    ConStock = table.Column<bool>(type: "bit", nullable: false),
+                    ConCompra = table.Column<bool>(type: "bit", nullable: false),
+                    TodosActivos = table.Column<bool>(type: "bit", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_filtro", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_pln_filtro_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_formula_opcion",
+                schema: "logistica",
+                columns: table => new
+                {
+                    ConceptoCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    Code = table.Column<string>(type: "char(1)", nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Formula = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    RequiereParametros = table.Column<bool>(type: "bit", nullable: false),
+                    DescripcionParametros = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_formula_opcion", x => new { x.ConceptoCode, x.Code });
+                    table.ForeignKey(
+                        name: "FK_pln_formula_opcion_pln_formula_concepto_ConceptoCode",
+                        column: x => x.ConceptoCode,
+                        principalSchema: "logistica",
+                        principalTable: "pln_formula_concepto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AnalisisVentas",
                 schema: "facturacion",
                 columns: table => new
@@ -2217,6 +3035,35 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.SegmentoVentasCode,
                         principalSchema: "facturacion",
                         principalTable: "SegmentosVentas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubAreasHorasAl40",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SubAreaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    StartTime = table.Column<string>(type: "varchar(5)", nullable: false),
+                    EndTime = table.Column<string>(type: "varchar(5)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubAreasHorasAl40", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SubAreasHorasAl40_SubAreas_SubAreaCode",
+                        column: x => x.SubAreaCode,
+                        principalSchema: "rrhh",
+                        principalTable: "SubAreas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2247,6 +3094,40 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.TipoAnexoCode,
                         principalSchema: "contabilidad",
                         principalTable: "TiposAnexo",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AsientosContables",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Anio = table.Column<string>(type: "char(4)", nullable: false),
+                    Mes = table.Column<string>(type: "char(2)", nullable: false),
+                    TipoAsientoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Numero = table.Column<string>(type: "char(5)", nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    FechaProceso = table.Column<DateTime>(type: "date", nullable: false),
+                    TipoCambio = table.Column<decimal>(type: "decimal(10,4)", nullable: false, defaultValue: 0m),
+                    TotalCargosSol = table.Column<decimal>(type: "decimal(15,2)", nullable: false, defaultValue: 0m),
+                    TotalAbonosSol = table.Column<decimal>(type: "decimal(15,2)", nullable: false, defaultValue: 0m),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    Origen = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AsientosContables", x => new { x.Anio, x.Mes, x.TipoAsientoCode, x.Numero });
+                    table.ForeignKey(
+                        name: "FK_AsientosContables_TiposAsiento_TipoAsientoCode",
+                        column: x => x.TipoAsientoCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "TiposAsiento",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2349,6 +3230,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     SunatCondition = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     SunatStatus = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
                     Observations = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    DetractionAccount = table.Column<string>(type: "nvarchar(11)", maxLength: 11, nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     DeactivatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DeactivatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -2366,6 +3248,176 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.DocumentTypeCode,
                         principalSchema: "comun",
                         principalTable: "TiposDocumento",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RentaQuintaParametros",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    TipoPlanillaCode = table.Column<string>(type: "char(1)", nullable: false),
+                    UitAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PeriodsPerYear = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RentaQuintaParametros", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RentaQuintaParametros_TiposPlanilla_TipoPlanillaCode",
+                        column: x => x.TipoPlanillaCode,
+                        principalSchema: "rrhh",
+                        principalTable: "TiposPlanilla",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConceptosTiposTrabajador",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TipoTrabajadorCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ConceptoCode = table.Column<string>(type: "char(5)", nullable: false),
+                    AccountCode = table.Column<string>(type: "varchar(20)", nullable: true),
+                    AnnexCode = table.Column<string>(type: "varchar(10)", nullable: true),
+                    IsFixedIncome = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    SortOrder = table.Column<int>(type: "int", nullable: false),
+                    SecondarySortOrder = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConceptosTiposTrabajador", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConceptosTiposTrabajador_Conceptos_ConceptoCode",
+                        column: x => x.ConceptoCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Conceptos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ConceptosTiposTrabajador_TiposTrabajador_TipoTrabajadorCode",
+                        column: x => x.TipoTrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "TiposTrabajador",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FormulasPlanilla",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    FormulaType = table.Column<string>(type: "char(3)", nullable: false),
+                    TipoTrabajadorCode = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", nullable: false),
+                    Expression = table.Column<string>(type: "varchar(4000)", nullable: false),
+                    PeriodsValue = table.Column<int>(type: "int", nullable: false),
+                    AccountCode = table.Column<string>(type: "varchar(20)", nullable: true),
+                    AnnexCode = table.Column<string>(type: "varchar(10)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FormulasPlanilla", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_FormulasPlanilla_TiposTrabajador_TipoTrabajadorCode",
+                        column: x => x.TipoTrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "TiposTrabajador",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubAreasRefrigerios",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SubAreaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    TipoTrabajadorCode = table.Column<string>(type: "char(3)", nullable: false),
+                    HasLunch = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    LunchMinutes = table.Column<int>(type: "int", nullable: false),
+                    HasDinner = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DinnerMinutes = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubAreasRefrigerios", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SubAreasRefrigerios_SubAreas_SubAreaCode",
+                        column: x => x.SubAreaCode,
+                        principalSchema: "rrhh",
+                        principalTable: "SubAreas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SubAreasRefrigerios_TiposTrabajador_TipoTrabajadorCode",
+                        column: x => x.TipoTrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "TiposTrabajador",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Horarios",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    ScheduleType = table.Column<string>(type: "char(3)", nullable: false, defaultValue: "001"),
+                    HasMeals = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    TopeHorasOrdinariasCode = table.Column<string>(type: "char(2)", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Horarios", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_Horarios_TopesHorasOrdinarias_TopeHorasOrdinariasCode",
+                        column: x => x.TopeHorasOrdinariasCode,
+                        principalSchema: "rrhh",
+                        principalTable: "TopesHorasOrdinarias",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2727,6 +3779,86 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "pln_corrida",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PeriodCode = table.Column<string>(type: "char(6)", nullable: false),
+                    NumeroProceso = table.Column<string>(type: "char(4)", nullable: false),
+                    FechaCierre = table.Column<DateTime>(type: "date", nullable: false),
+                    FactorColchon = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    MesesHistoria = table.Column<int>(type: "int", nullable: false),
+                    NumComprasLeadTime = table.Column<int>(type: "int", nullable: false),
+                    Politica = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: false),
+                    Estado = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false),
+                    FechaInicio = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FechaFin = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ArticulosProcesados = table.Column<int>(type: "int", nullable: true),
+                    ArticulosConSugerencia = table.Column<int>(type: "int", nullable: true),
+                    LineasSugeridas = table.Column<int>(type: "int", nullable: true),
+                    ImporteTotalSugerido = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: true),
+                    Observacion = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    FiltroId = table.Column<int>(type: "int", nullable: true),
+                    FiltroNombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    FiltroMetodo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_corrida", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_pln_corrida_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_pln_corrida_pln_filtro_FiltroId",
+                        column: x => x.FiltroId,
+                        principalSchema: "logistica",
+                        principalTable: "pln_filtro",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_formula_parametro",
+                schema: "logistica",
+                columns: table => new
+                {
+                    ConceptoCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    OpcionCode = table.Column<string>(type: "char(1)", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    ValorDefault = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    TipoDato = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Obligatorio = table.Column<bool>(type: "bit", nullable: false),
+                    Origen = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_formula_parametro", x => new { x.ConceptoCode, x.OpcionCode, x.Code });
+                    table.ForeignKey(
+                        name: "FK_pln_formula_parametro_pln_formula_opcion_ConceptoCode_OpcionCode",
+                        columns: x => new { x.ConceptoCode, x.OpcionCode },
+                        principalSchema: "logistica",
+                        principalTable: "pln_formula_opcion",
+                        principalColumns: new[] { "ConceptoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Articulos",
                 schema: "logistica",
                 columns: table => new
@@ -2813,6 +3945,81 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AsientoContableDetalles",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Anio = table.Column<string>(type: "char(4)", nullable: false),
+                    Mes = table.Column<string>(type: "char(2)", nullable: false),
+                    TipoAsientoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Numero = table.Column<string>(type: "char(5)", nullable: false),
+                    ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    EsDestino = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
+                    AnexoTipoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    AnexoCode = table.Column<string>(type: "char(5)", nullable: true),
+                    NumeroDocumento = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
+                    CargoSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    AbonoSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    TipoContabilidad = table.Column<int>(type: "int", nullable: false),
+                    PlantaEjecutoraCode = table.Column<string>(type: "char(2)", nullable: true),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AsientoContableDetalles", x => new { x.Anio, x.Mes, x.TipoAsientoCode, x.Numero, x.ItemNumber });
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_Anexos_AnexoTipoCode_AnexoCode",
+                        columns: x => new { x.AnexoTipoCode, x.AnexoCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "Anexos",
+                        principalColumns: new[] { "TipoAnexoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_AsientosContables_Anio_Mes_TipoAsientoCode_Numero",
+                        columns: x => new { x.Anio, x.Mes, x.TipoAsientoCode, x.Numero },
+                        principalSchema: "contabilidad",
+                        principalTable: "AsientosContables",
+                        principalColumns: new[] { "Anio", "Mes", "TipoAsientoCode", "Numero" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_ComprobantesPago_ComprobantePagoCode",
+                        column: x => x.ComprobantePagoCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_CuentasContables_CuentaContableCode",
+                        column: x => x.CuentaContableCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AsientoContableDetalles_Plantas_PlantaEjecutoraCode",
+                        column: x => x.PlantaEjecutoraCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CuentasBancarias",
                 schema: "contabilidad",
                 columns: table => new
@@ -2854,6 +4061,51 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.CurrencyCode,
                         principalSchema: "comun",
                         principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PlantillasAsiento",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(3)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Process = table.Column<int>(type: "int", nullable: false),
+                    TipoAsientoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PurchaseAccountCode = table.Column<string>(type: "char(8)", nullable: true),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: true),
+                    DescriptionText = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlantillasAsiento", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_PlantillasAsiento_ComprobantesPago_ComprobantePagoCode",
+                        column: x => x.ComprobantePagoCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlantillasAsiento_CuentasContables_PurchaseAccountCode",
+                        column: x => x.PurchaseAccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlantillasAsiento_TiposAsiento_TipoAsientoCode",
+                        column: x => x.TipoAsientoCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "TiposAsiento",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3031,6 +4283,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     AccountingAttachmentTypeCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: true),
                     PlantaCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
                     ParentCode = table.Column<string>(type: "char(6)", maxLength: 6, nullable: true),
+                    IsUnit = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -3076,6 +4329,45 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalTable: "TiposAnexo",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TiposPagoCuentaContable",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    TipoPagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    AccountCode = table.Column<string>(type: "char(8)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TiposPagoCuentaContable", x => new { x.TipoPagoCode, x.MonedaCode });
+                    table.ForeignKey(
+                        name: "FK_TiposPagoCuentaContable_CuentasContables_AccountCode",
+                        column: x => x.AccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_TiposPagoCuentaContable_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_TiposPagoCuentaContable_TiposPago_TipoPagoCode",
+                        column: x => x.TipoPagoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TiposPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -3208,6 +4500,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     AprobadoPor = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     FechaAprobacion = table.Column<DateTime>(type: "datetime2", nullable: true),
                     MotivoRetraso = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    MotivoAnulacion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    CorreoEnviadoAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CorreoEnviadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CorreoEnviadoA = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     NetoCompra = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
                     IgvCompra = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
                     TotalCompra = table.Column<decimal>(type: "decimal(12,2)", nullable: false, defaultValue: 0m),
@@ -3535,6 +4831,46 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ProveedorCuentasContables",
+                schema: "logistica",
+                columns: table => new
+                {
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
+                    AccountingAccountCode = table.Column<string>(type: "char(8)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProveedorCuentasContables", x => new { x.ProveedorCode, x.MonedaCode });
+                    table.ForeignKey(
+                        name: "FK_ProveedorCuentasContables_CuentasContables_AccountingAccountCode",
+                        column: x => x.AccountingAccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProveedorCuentasContables_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProveedorCuentasContables_Proveedores_ProveedorCode",
+                        column: x => x.ProveedorCode,
+                        principalSchema: "logistica",
+                        principalTable: "Proveedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ProveedorDirecciones",
                 schema: "logistica",
                 columns: table => new
@@ -3570,6 +4906,108 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalTable: "Ubigeos",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HorariosDias",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    HorarioCode = table.Column<string>(type: "char(3)", nullable: false),
+                    WeekDay = table.Column<int>(type: "int", nullable: false),
+                    IsRestDay = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    EntryTime = table.Column<string>(type: "varchar(5)", nullable: true),
+                    ExitTime = table.Column<string>(type: "varchar(5)", nullable: true),
+                    LunchStart = table.Column<string>(type: "varchar(5)", nullable: true),
+                    LunchEnd = table.Column<string>(type: "varchar(5)", nullable: true),
+                    DinnerStart = table.Column<string>(type: "varchar(5)", nullable: true),
+                    DinnerEnd = table.Column<string>(type: "varchar(5)", nullable: true),
+                    ToleranceMinutes = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HorariosDias", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_HorariosDias_Horarios_HorarioCode",
+                        column: x => x.HorarioCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Horarios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HorariosSubAreas",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SubAreaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    HorarioCode = table.Column<string>(type: "char(3)", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HorariosSubAreas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_HorariosSubAreas_Horarios_HorarioCode",
+                        column: x => x.HorarioCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Horarios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HorariosSubAreas_SubAreas_SubAreaCode",
+                        column: x => x.SubAreaCode,
+                        principalSchema: "rrhh",
+                        principalTable: "SubAreas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ClientesResponsablesLetra",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    Sequence = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    PaternalSurname = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
+                    MaternalSurname = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
+                    FirstNames = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DocumentTypeCode = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: true),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ClientesResponsablesLetra", x => new { x.ClienteCode, x.Sequence });
+                    table.ForeignKey(
+                        name: "FK_ClientesResponsablesLetra_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -3671,6 +5109,84 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.UbigeoCode,
                         principalSchema: "comun",
                         principalTable: "Ubigeos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CajasChica",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(6)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    TrabajadorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Observations = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    MontoSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    TotalSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    ProvisionAsientoCode = table.Column<string>(type: "char(13)", nullable: true),
+                    ReversionAsientoCode = table.Column<string>(type: "char(13)", nullable: true),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CajasChica", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_CajasChica_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChica_Trabajadores_TrabajadorCode",
+                        column: x => x.TrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Trabajadores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HorariosSemanaTrabajador",
+                schema: "rrhh",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    WeekCode = table.Column<string>(type: "char(2)", nullable: false),
+                    TrabajadorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    HorarioCode = table.Column<string>(type: "char(3)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HorariosSemanaTrabajador", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_HorariosSemanaTrabajador_Horarios_HorarioCode",
+                        column: x => x.HorarioCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Horarios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HorariosSemanaTrabajador_Trabajadores_TrabajadorCode",
+                        column: x => x.TrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Trabajadores",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -4151,6 +5667,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     SubOcupacionCode = table.Column<string>(type: "char(3)", nullable: true),
                     OficinaCode = table.Column<string>(type: "char(3)", nullable: true),
                     PlantaCode = table.Column<string>(type: "char(2)", nullable: true),
+                    SubAreaCode = table.Column<string>(type: "char(3)", nullable: true),
                     CargoCode = table.Column<string>(type: "char(3)", nullable: true),
                     NivelCode = table.Column<string>(type: "char(3)", nullable: true),
                     RegimenLaboralCode = table.Column<string>(type: "char(3)", nullable: true),
@@ -4235,6 +5752,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.RegimenLaboralCode,
                         principalSchema: "rrhh",
                         principalTable: "RegimenesLaborales",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_trabajador_laboral_SubAreas_SubAreaCode",
+                        column: x => x.SubAreaCode,
+                        principalSchema: "rrhh",
+                        principalTable: "SubAreas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -4333,6 +5857,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     SueldoBasico = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
                     MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: true),
                     ModoPagoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    HijosAsignacionFamiliar = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -4672,11 +6197,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    Login = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     TrabajadorCode = table.Column<string>(type: "char(5)", nullable: true),
+                    SupervisorId = table.Column<int>(type: "int", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -4693,6 +6220,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalSchema: "rrhh",
                         principalTable: "Trabajadores",
                         principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Users_Users_SupervisorId",
+                        column: x => x.SupervisorId,
+                        principalSchema: "admin",
+                        principalTable: "Users",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -4807,6 +6341,39 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ActividadesMantenimiento",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    ActividadCode = table.Column<string>(type: "char(6)", nullable: false),
+                    ActividadCubiertaCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Prioridad = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ActividadesMantenimiento", x => new { x.ActividadCode, x.ActividadCubiertaCode });
+                    table.ForeignKey(
+                        name: "FK_ActividadesMantenimiento_Actividades_ActividadCode",
+                        column: x => x.ActividadCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Actividades",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ActividadesMantenimiento_Actividades_ActividadCubiertaCode",
+                        column: x => x.ActividadCubiertaCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Actividades",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Permissions",
                 schema: "admin",
                 columns: table => new
@@ -4871,6 +6438,46 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.ArticuloCode,
                         principalSchema: "logistica",
                         principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ArticuloPlantaUbicaciones",
+                schema: "logistica",
+                columns: table => new
+                {
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
+                    ArticuloUbicacionCode = table.Column<string>(type: "char(4)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ArticuloPlantaUbicaciones", x => new { x.ArticuloCode, x.PlantaCode });
+                    table.ForeignKey(
+                        name: "FK_ArticuloPlantaUbicaciones_ArticuloUbicaciones_ArticuloUbicacionCode",
+                        column: x => x.ArticuloUbicacionCode,
+                        principalSchema: "logistica",
+                        principalTable: "ArticuloUbicaciones",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloPlantaUbicaciones_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloPlantaUbicaciones_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -5106,6 +6713,224 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "pln_articulo_param",
+                schema: "logistica",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    DescripcionArticulo = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    UnidadCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    SubFamiliaCode = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: true),
+                    Metodo = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    TipoArticuloCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    Abc = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    FabricanteCode = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    LeadTimePactado = table.Column<decimal>(type: "decimal(12,4)", precision: 12, scale: 4, nullable: true),
+                    LeadTimeReal = table.Column<decimal>(type: "decimal(12,4)", precision: 12, scale: 4, nullable: true),
+                    ConsumoProm3 = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    ConsumoProm12 = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    ConsumoPromUsado = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    DesviacionConsumo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    StockSeguridad = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    PuntoPedido = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    StockMinimo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    StockMaximo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    LoteCompra = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    MultiploCompra = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: true),
+                    PrecioPromedio = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    ProveedorCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
+                    PlanificadorCode = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    Origen = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_articulo_param", x => new { x.PlantaCode, x.ArticuloCode });
+                    table.ForeignKey(
+                        name: "FK_pln_articulo_param_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_pln_articulo_param_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_calculo",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CorridaId = table.Column<int>(type: "int", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    Metodo = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    Abc = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    ConsumoPromedioUsado = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    ConsumoDiario = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    LeadTimeUsado = table.Column<decimal>(type: "decimal(12,4)", precision: 12, scale: 4, nullable: false),
+                    StockSeguridad = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    PuntoPedido = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockMinimo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockMaximo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockActual = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockTransito = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockPrevisto = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    CantidadSugerida = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    PrecioPromedio = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    ValorSugerido = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    Motivo = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Disparo = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_calculo", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_pln_calculo_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_pln_calculo_pln_corrida_CorridaId",
+                        column: x => x.CorridaId,
+                        principalSchema: "logistica",
+                        principalTable: "pln_corrida",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_consumo_hist",
+                schema: "logistica",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    PeriodCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Consumo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_consumo_hist", x => new { x.PlantaCode, x.ArticuloCode, x.PeriodCode });
+                    table.ForeignKey(
+                        name: "FK_pln_consumo_hist_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_lead_time_hist",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    OrdenCompraCode = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    FechaCompra = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FechaPrimeraRecepcion = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    FechaUltimaRecepcion = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CantidadComprada = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    CantidadRecibida = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: true),
+                    DiasLeadTime = table.Column<int>(type: "int", nullable: true),
+                    EntregaParcial = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_lead_time_hist", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_pln_lead_time_hist_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "pln_sugerencia",
+                schema: "logistica",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CorridaId = table.Column<int>(type: "int", nullable: false),
+                    NumeroOrden = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    SubFamiliaCode = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: true),
+                    ProveedorCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
+                    PlanificadorCode = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    Metodo = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: true),
+                    Abc = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    StockActual = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockTransito = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockPrevisto = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    PuntoPedido = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockMinimo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    StockMaximo = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    CantidadSugerida = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    PrecioPromedio = table.Column<decimal>(type: "decimal(14,4)", precision: 14, scale: 4, nullable: false),
+                    ValorSugerido = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    FechaGeneracion = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FechaEntregaEstimada = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Estado = table.Column<string>(type: "nvarchar(12)", maxLength: 12, nullable: false),
+                    Motivo = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    PedidoCode = table.Column<string>(type: "nvarchar(6)", maxLength: 6, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_pln_sugerencia", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_pln_sugerencia_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_pln_sugerencia_pln_corrida_CorridaId",
+                        column: x => x.CorridaId,
+                        principalSchema: "logistica",
+                        principalTable: "pln_corrida",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SaldosMensualesArticulo",
                 schema: "logistica",
                 columns: table => new
@@ -5212,6 +7037,116 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChequesVarios",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(10)", nullable: false),
+                    NumeroCheque = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    NumeroControl = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "*"),
+                    BancoCode = table.Column<string>(type: "char(3)", nullable: false),
+                    CuentaBancariaNumero = table.Column<string>(type: "char(20)", nullable: false),
+                    CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
+                    FechaEmision = table.Column<DateTime>(type: "date", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PagarA = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Glosa = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    TotalSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    AsientoCancelacionCode = table.Column<string>(type: "char(13)", nullable: true),
+                    AsientoAnulacionCode = table.Column<string>(type: "char(13)", nullable: true),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    FechaAnulacion = table.Column<DateTime>(type: "date", nullable: true),
+                    ComprobanteCajaBancosImpreso = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChequesVarios", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_ChequesVarios_Bancos_BancoCode",
+                        column: x => x.BancoCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVarios_CuentasBancarias_BancoCode_CuentaBancariaNumero",
+                        columns: x => new { x.BancoCode, x.CuentaBancariaNumero },
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasBancarias",
+                        principalColumns: new[] { "BankCode", "AccountNumber" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVarios_CuentasContables_CuentaContableCode",
+                        column: x => x.CuentaContableCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVarios_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PlantillaAsientoLineas",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    TemplateCode = table.Column<string>(type: "char(3)", nullable: false),
+                    Order = table.Column<int>(type: "int", nullable: false),
+                    Concept = table.Column<int>(type: "int", nullable: false),
+                    Nature = table.Column<int>(type: "int", nullable: false),
+                    AccountSource = table.Column<int>(type: "int", nullable: false),
+                    AccountCode = table.Column<string>(type: "char(8)", nullable: true),
+                    AnnexSource = table.Column<int>(type: "int", nullable: false),
+                    DescriptionSource = table.Column<int>(type: "int", nullable: false),
+                    InvertsOnCreditNote = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsDestination = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    AccountingType = table.Column<int>(type: "int", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "char(3)", nullable: true),
+                    ValeTypeCode = table.Column<string>(type: "char(3)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlantillaAsientoLineas", x => new { x.TemplateCode, x.Order });
+                    table.ForeignKey(
+                        name: "FK_PlantillaAsientoLineas_CuentasContables_AccountCode",
+                        column: x => x.AccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlantillaAsientoLineas_PlantillasAsiento_TemplateCode",
+                        column: x => x.TemplateCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "PlantillasAsiento",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PlantillaAsientoLineas_TiposVale_ValeTypeCode",
+                        column: x => x.ValeTypeCode,
+                        principalSchema: "logistica",
+                        principalTable: "TiposVale",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AlturasLosa",
                 schema: "facturacion",
                 columns: table => new
@@ -5245,6 +7180,49 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_AlturasLosa_Productos_ProductoTipoCode_ProductoCode",
+                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FletesTarifa",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    FleteCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoTipoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    TransportistaCode = table.Column<string>(type: "char(4)", nullable: false, defaultValue: "0000"),
+                    Amount = table.Column<decimal>(type: "decimal(18,5)", nullable: false, defaultValue: 0m),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FletesTarifa", x => new { x.FleteCode, x.PlantaCode, x.ProductoTipoCode, x.ProductoCode, x.TransportistaCode });
+                    table.ForeignKey(
+                        name: "FK_FletesTarifa_Fletes_FleteCode",
+                        column: x => x.FleteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Fletes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_FletesTarifa_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_FletesTarifa_Productos_ProductoTipoCode_ProductoCode",
                         columns: x => new { x.ProductoTipoCode, x.ProductoCode },
                         principalSchema: "facturacion",
                         principalTable: "Productos",
@@ -5291,8 +7269,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     FleteCode = table.Column<string>(type: "char(2)", nullable: false),
                     ProductoTipoCode = table.Column<string>(type: "char(2)", nullable: false),
                     ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
-                    CurrencyTypeCode = table.Column<string>(type: "char(1)", nullable: false),
-                    CurrencyCode = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "S"),
+                    CurrencyCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
                     TransportAmount = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
                     FreightAmount = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
@@ -5304,12 +7281,19 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_PreciosProducto", x => new { x.FleteCode, x.ProductoTipoCode, x.ProductoCode, x.CurrencyTypeCode, x.CurrencyCode });
+                    table.PrimaryKey("PK_PreciosProducto", x => new { x.FleteCode, x.ProductoTipoCode, x.ProductoCode, x.CurrencyCode });
                     table.ForeignKey(
                         name: "FK_PreciosProducto_Fletes_FleteCode",
                         column: x => x.FleteCode,
                         principalSchema: "facturacion",
                         principalTable: "Fletes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PreciosProducto_Monedas_CurrencyCode",
+                        column: x => x.CurrencyCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -5358,6 +7342,62 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ArticuloAnexos",
+                schema: "logistica",
+                columns: table => new
+                {
+                    SubCentroCostoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    AccountingAccountCode = table.Column<string>(type: "char(8)", nullable: false),
+                    AccountingAttachmentTypeCode = table.Column<string>(type: "char(3)", nullable: true),
+                    AccountingAttachmentCode = table.Column<string>(type: "char(5)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ArticuloAnexos", x => new { x.SubCentroCostoCode, x.ArticuloCode });
+                    table.ForeignKey(
+                        name: "FK_ArticuloAnexos_Anexos_AccountingAttachmentTypeCode_AccountingAttachmentCode",
+                        columns: x => new { x.AccountingAttachmentTypeCode, x.AccountingAttachmentCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "Anexos",
+                        principalColumns: new[] { "TipoAnexoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloAnexos_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloAnexos_CuentasContables_AccountingAccountCode",
+                        column: x => x.AccountingAccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloAnexos_SubCentrosCosto_SubCentroCostoCode",
+                        column: x => x.SubCentroCostoCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubCentrosCosto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ArticuloAnexos_TiposAnexo_AccountingAttachmentTypeCode",
+                        column: x => x.AccountingAttachmentTypeCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "TiposAnexo",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Equipos",
                 schema: "mantenimiento",
                 columns: table => new
@@ -5378,6 +7418,105 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_Equipos", x => x.Code);
                     table.ForeignKey(
                         name: "FK_Equipos_SubCentrosCosto_SubCentroCostoCode",
+                        column: x => x.SubCentroCostoCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubCentrosCosto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubFamiliaAnexos",
+                schema: "logistica",
+                columns: table => new
+                {
+                    SubCentroCostoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    SubFamiliaCode = table.Column<string>(type: "char(4)", nullable: false),
+                    AccountingAccountCode = table.Column<string>(type: "char(8)", nullable: false),
+                    AccountingAttachmentTypeCode = table.Column<string>(type: "char(3)", nullable: true),
+                    AccountingAttachmentCode = table.Column<string>(type: "char(5)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubFamiliaAnexos", x => new { x.SubCentroCostoCode, x.SubFamiliaCode });
+                    table.ForeignKey(
+                        name: "FK_SubFamiliaAnexos_Anexos_AccountingAttachmentTypeCode_AccountingAttachmentCode",
+                        columns: x => new { x.AccountingAttachmentTypeCode, x.AccountingAttachmentCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "Anexos",
+                        principalColumns: new[] { "TipoAnexoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SubFamiliaAnexos_CuentasContables_AccountingAccountCode",
+                        column: x => x.AccountingAccountCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SubFamiliaAnexos_SubCentrosCosto_SubCentroCostoCode",
+                        column: x => x.SubCentroCostoCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubCentrosCosto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SubFamiliaAnexos_SubFamilias_SubFamiliaCode",
+                        column: x => x.SubFamiliaCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubFamilias",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SubFamiliaAnexos_TiposAnexo_AccountingAttachmentTypeCode",
+                        column: x => x.AccountingAttachmentTypeCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "TiposAnexo",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UnidadesParada",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    SubCentroCostoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Fecha = table.Column<DateTime>(type: "date", nullable: false),
+                    Horas = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    PlantaAfectadaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    FallaCode = table.Column<string>(type: "char(5)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UnidadesParada", x => new { x.SubCentroCostoCode, x.Fecha });
+                    table.ForeignKey(
+                        name: "FK_UnidadesParada_Fallas_FallaCode",
+                        column: x => x.FallaCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Fallas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UnidadesParada_Plantas_PlantaAfectadaCode",
+                        column: x => x.PlantaAfectadaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UnidadesParada_SubCentrosCosto_SubCentroCostoCode",
                         column: x => x.SubCentroCostoCode,
                         principalSchema: "logistica",
                         principalTable: "SubCentrosCosto",
@@ -5513,6 +7652,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
                     FechaEmision = table.Column<DateTime>(type: "date", nullable: false),
                     FechaRecepcion = table.Column<DateTime>(type: "date", nullable: false),
+                    FechaDocumento = table.Column<DateTime>(type: "date", nullable: true),
                     FormaPagoCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
                     MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
                     TipoCambioFecha = table.Column<DateOnly>(type: "date", nullable: true),
@@ -5539,6 +7679,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     DocumentoOrigenComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: true),
                     DocumentoOrigenNumero = table.Column<string>(type: "char(15)", nullable: true),
                     OrdenCompraAdministracionCode = table.Column<string>(type: "char(6)", nullable: true),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: true),
+                    OrdenCode = table.Column<string>(type: "char(6)", nullable: true),
                     FechaVencimiento = table.Column<DateTime>(type: "date", nullable: false),
                     PagadoSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
                     FechaCancelacion = table.Column<DateTime>(type: "date", nullable: true),
@@ -5659,6 +7801,176 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "DetraccionItems",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Period = table.Column<string>(type: "char(2)", nullable: false),
+                    LotNumber = table.Column<string>(type: "char(4)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    TipoOperacionCode = table.Column<string>(type: "char(2)", nullable: false),
+                    TipoBienCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ProveedorRuc = table.Column<string>(type: "char(11)", nullable: false),
+                    AccountNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    ProveedorCuentaId = table.Column<int>(type: "int", nullable: true),
+                    DepositSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DetraccionItems", x => new { x.Year, x.Period, x.LotNumber, x.ProveedorCode, x.ItemNumber });
+                    table.ForeignKey(
+                        name: "FK_DetraccionItems_Detracciones_Year_Period_LotNumber",
+                        columns: x => new { x.Year, x.Period, x.LotNumber },
+                        principalSchema: "contabilidad",
+                        principalTable: "Detracciones",
+                        principalColumns: new[] { "Year", "Period", "LotNumber" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DetraccionItems_ProveedorCuentas_ProveedorCuentaId",
+                        column: x => x.ProveedorCuentaId,
+                        principalSchema: "logistica",
+                        principalTable: "ProveedorCuentas",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetraccionItems_Proveedores_ProveedorCode",
+                        column: x => x.ProveedorCode,
+                        principalSchema: "logistica",
+                        principalTable: "Proveedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetraccionItems_TiposBien_TipoBienCode",
+                        column: x => x.TipoBienCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TiposBien",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetraccionItems_TiposOperacion_TipoOperacionCode",
+                        column: x => x.TipoOperacionCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TiposOperacion",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PagosProveedor",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(10)", nullable: false),
+                    NumeroCheque = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    NumeroControl = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "*"),
+                    BancoCode = table.Column<string>(type: "char(3)", nullable: false),
+                    CuentaBancariaNumero = table.Column<string>(type: "char(20)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    NumeroComprobanteRetencion = table.Column<string>(type: "char(10)", nullable: true),
+                    FechaComprobanteRetencion = table.Column<DateTime>(type: "date", nullable: true),
+                    FechaEmision = table.Column<DateTime>(type: "date", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
+                    PagoSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    RetencionSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    TotalSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    PagoRealSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    PagoSolVenta = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    MontoReferencial = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    AsientoCancelacionCode = table.Column<string>(type: "char(13)", nullable: true),
+                    AsientoAnulacionCode = table.Column<string>(type: "char(13)", nullable: true),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    FechaAnulacion = table.Column<DateTime>(type: "date", nullable: true),
+                    ComprobanteCajaBancosImpreso = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ComprobanteRetencionImpreso = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Afecto = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    Detraccion = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Canje = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    DepositoElectronico = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Glosa = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    PagarA = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: true),
+                    Tipo = table.Column<int>(type: "int", nullable: false),
+                    FormaPagoCancelacionCode = table.Column<string>(type: "char(1)", nullable: true),
+                    ProveedorCuentaId = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PagosProveedor", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_Bancos_BancoCode",
+                        column: x => x.BancoCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_CuentasBancarias_BancoCode_CuentaBancariaNumero",
+                        columns: x => new { x.BancoCode, x.CuentaBancariaNumero },
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasBancarias",
+                        principalColumns: new[] { "BankCode", "AccountNumber" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_CuentasContables_CuentaContableCode",
+                        column: x => x.CuentaContableCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_FormasPagoCancelacion_FormaPagoCancelacionCode",
+                        column: x => x.FormaPagoCancelacionCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "FormasPagoCancelacion",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_ProveedorCuentas_ProveedorCuentaId",
+                        column: x => x.ProveedorCuentaId,
+                        principalSchema: "logistica",
+                        principalTable: "ProveedorCuentas",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagosProveedor_Proveedores_ProveedorCode",
+                        column: x => x.ProveedorCode,
+                        principalSchema: "logistica",
+                        principalTable: "Proveedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ResponsablesObra",
                 schema: "facturacion",
                 columns: table => new
@@ -5684,6 +7996,94 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalSchema: "facturacion",
                         principalTable: "Obras",
                         principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CajasChicaDetalle",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    CajaCode = table.Column<string>(type: "char(6)", nullable: false),
+                    ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    Origen = table.Column<int>(type: "int", nullable: false),
+                    ReferenceCode = table.Column<string>(type: "char(6)", nullable: true),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    NumeroDocumento = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    FechaEmision = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    TipoCambio = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PrecioUnidad = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    Parcial = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Igv = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    NoGravable = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Renta = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Fonavi = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Servicio = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    IgvExterior = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
+                    AnexoTipoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    AnexoCode = table.Column<string>(type: "char(5)", nullable: true),
+                    Concepto = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    DocumentoReferenciaComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: true),
+                    DocumentoReferenciaNumero = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    DocumentoReferenciaFecha = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CajasChicaDetalle", x => new { x.CajaCode, x.ItemNumber });
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_Anexos_AnexoTipoCode_AnexoCode",
+                        columns: x => new { x.AnexoTipoCode, x.AnexoCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "Anexos",
+                        principalColumns: new[] { "TipoAnexoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_CajasChica_CajaCode",
+                        column: x => x.CajaCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CajasChica",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_ComprobantesPago_ComprobantePagoCode",
+                        column: x => x.ComprobantePagoCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_CuentasContables_CuentaContableCode",
+                        column: x => x.CuentaContableCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CajasChicaDetalle_Proveedores_ProveedorCode",
+                        column: x => x.ProveedorCode,
+                        principalSchema: "logistica",
+                        principalTable: "Proveedores",
+                        principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -5723,6 +8123,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     ValeSalidaCode = table.Column<string>(type: "char(6)", nullable: false),
                     Observaciones1 = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Observaciones2 = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    FacturarA = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    MotivoCode = table.Column<string>(type: "char(2)", nullable: true),
+                    ComprobantePagoReferenciaCode = table.Column<string>(type: "char(2)", fixedLength: true, nullable: true),
+                    NumeroReferencia = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: true),
+                    MotivoDevolucionCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: true),
+                    MotivoAnulacion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    CorreoEnviadoAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CorreoEnviadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CorreoEnviadoA = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -5747,6 +8156,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
+                        name: "FK_OrdenesServicio_ComprobantesPago_ComprobantePagoReferenciaCode",
+                        column: x => x.ComprobantePagoReferenciaCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
                         name: "FK_OrdenesServicio_FormasPago_FormaPagoCode",
                         column: x => x.FormaPagoCode,
                         principalSchema: "logistica",
@@ -5765,6 +8181,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         column: x => x.MonedaCode,
                         principalSchema: "comun",
                         principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesServicio_MotivosDevolucionArticulo_MotivoDevolucionCode",
+                        column: x => x.MotivoDevolucionCode,
+                        principalSchema: "logistica",
+                        principalTable: "MotivosDevolucionArticulo",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -5918,6 +8341,157 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SolicitudesNotaCredito",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    NegocioCode = table.Column<string>(type: "char(2)", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    DocumentTypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    MotivoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    SubTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    IgvAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Observation = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    IsEditable = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    IsProcedent = table.Column<bool>(type: "bit", nullable: true),
+                    RequesterUserId = table.Column<int>(type: "int", nullable: true),
+                    RequesterAccepts = table.Column<bool>(type: "bit", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SolicitudesNotaCredito", x => new { x.Year, x.Month, x.Code });
+                    table.UniqueConstraint("AK_SolicitudesNotaCredito_Code_Year_Month", x => new { x.Code, x.Year, x.Month });
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_ComprobantesPago_DocumentTypeCode",
+                        column: x => x.DocumentTypeCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_MotivosSolicitudNotaCredito_MotivoCode",
+                        column: x => x.MotivoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "MotivosSolicitudNotaCredito",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_Negocios_NegocioCode",
+                        column: x => x.NegocioCode,
+                        principalSchema: "comun",
+                        principalTable: "Negocios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCredito_Users_RequesterUserId",
+                        column: x => x.RequesterUserId,
+                        principalSchema: "admin",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UsuariosPlanta",
+                schema: "logistica",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    IsPrincipal = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UsuariosPlanta", x => new { x.UserId, x.PlantaCode });
+                    table.ForeignKey(
+                        name: "FK_UsuariosPlanta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UsuariosPlanta_Users_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "admin",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UsuariosSolicitudNotaCredito",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    NegocioCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Stage = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    IsPrincipal = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    CanEnter = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    CanManage = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    CanApprove = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UsuariosSolicitudNotaCredito", x => new { x.NegocioCode, x.Stage, x.UserId });
+                    table.ForeignKey(
+                        name: "FK_UsuariosSolicitudNotaCredito_Negocios_NegocioCode",
+                        column: x => x.NegocioCode,
+                        principalSchema: "comun",
+                        principalTable: "Negocios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UsuariosSolicitudNotaCredito_Users_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "admin",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -6105,6 +8679,45 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChequesVariosLineas",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ChequeCode = table.Column<string>(type: "char(10)", nullable: false),
+                    Item = table.Column<int>(type: "int", nullable: false),
+                    CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
+                    AnexoTipoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    AnexoCode = table.Column<string>(type: "char(5)", nullable: true),
+                    Descripcion = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Fecha = table.Column<DateTime>(type: "date", nullable: false),
+                    MontoSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: false, defaultValue: "00"),
+                    NumeroDocumento = table.Column<string>(type: "char(15)", nullable: true),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: true),
+                    CajaChicaCode = table.Column<string>(type: "char(5)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChequesVariosLineas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ChequesVariosLineas_ChequesVarios_ChequeCode",
+                        column: x => x.ChequeCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "ChequesVarios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ChequesVariosLineas_CuentasContables_CuentaContableCode",
+                        column: x => x.CuentaContableCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "CuentasContables",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "OrdenesTrabajo",
                 schema: "mantenimiento",
                 columns: table => new
@@ -6219,6 +8832,130 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PlanesMantenimientoPreventivo",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Code = table.Column<string>(type: "char(6)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    EquipoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    EspecialidadCode = table.Column<string>(type: "char(1)", nullable: false),
+                    ResponsableCode = table.Column<string>(type: "char(5)", nullable: false),
+                    SubCentroCostoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    SubCentroEjecutorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    ActividadCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Frecuencia = table.Column<decimal>(type: "decimal(12,2)", nullable: false, defaultValue: 0m),
+                    UnidadFrecuencia = table.Column<int>(type: "int", nullable: false),
+                    Factor = table.Column<decimal>(type: "decimal(12,2)", nullable: false, defaultValue: 0m),
+                    FechaInicio = table.Column<DateTime>(type: "date", nullable: true),
+                    FechaTermino = table.Column<DateTime>(type: "date", nullable: true),
+                    FrecuenciaGama = table.Column<decimal>(type: "decimal(18,0)", nullable: false, defaultValue: 0m),
+                    TiempoRestante = table.Column<decimal>(type: "decimal(18,0)", nullable: false, defaultValue: 0m),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlanesMantenimientoPreventivo", x => new { x.PlantaCode, x.Code });
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_Actividades_ActividadCode",
+                        column: x => x.ActividadCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Actividades",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_Equipos_EquipoCode",
+                        column: x => x.EquipoCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Equipos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_Especialidades_EspecialidadCode",
+                        column: x => x.EspecialidadCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Especialidades",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_SubCentrosCosto_SubCentroCostoCode",
+                        column: x => x.SubCentroCostoCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubCentrosCosto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_SubCentrosEjecutores_SubCentroEjecutorCode",
+                        column: x => x.SubCentroEjecutorCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "SubCentrosEjecutores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivo_Trabajadores_ResponsableCode",
+                        column: x => x.ResponsableCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Trabajadores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UnidadesHorometro",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    SubCentroCostoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Fecha = table.Column<DateTime>(type: "date", nullable: false),
+                    Horometro = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    PlantaAfectadaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    EquipoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UnidadesHorometro", x => new { x.SubCentroCostoCode, x.Fecha });
+                    table.ForeignKey(
+                        name: "FK_UnidadesHorometro_Equipos_EquipoCode",
+                        column: x => x.EquipoCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Equipos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UnidadesHorometro_Plantas_PlantaAfectadaCode",
+                        column: x => x.PlantaAfectadaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_UnidadesHorometro_SubCentrosCosto_SubCentroCostoCode",
+                        column: x => x.SubCentroCostoCode,
+                        principalSchema: "logistica",
+                        principalTable: "SubCentrosCosto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DocumentoCompraDetalles",
                 schema: "contabilidad",
                 columns: table => new
@@ -6227,13 +8964,14 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     NumeroDocumento = table.Column<string>(type: "char(15)", nullable: false),
                     ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
                     ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    OrdenItemCode = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
                     CuentaContableCode = table.Column<string>(type: "char(8)", nullable: false),
                     AnexoTipoCode = table.Column<string>(type: "char(3)", nullable: true),
                     AnexoCode = table.Column<string>(type: "char(5)", nullable: true),
-                    Detalle = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Detalle = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Cantidad = table.Column<decimal>(type: "decimal(24,4)", nullable: false, defaultValue: 0m),
-                    UnidadMedidaCode = table.Column<string>(type: "char(2)", maxLength: 5, nullable: false),
+                    UnidadMedidaCode = table.Column<string>(type: "char(2)", nullable: false),
                     PrecioSol = table.Column<decimal>(type: "decimal(24,5)", nullable: false, defaultValue: 0m),
                     ParcialSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
                     NumeroGuiaVenta = table.Column<string>(type: "char(10)", nullable: true),
@@ -6284,12 +9022,377 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalColumns: new[] { "TipoProductoCode", "Code" },
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_DocumentoCompraDetalles_UnidadesMedidaVenta_UnidadMedidaCode",
+                        name: "FK_DocumentoCompraDetalles_UnidadesMedida_UnidadMedidaCode",
                         column: x => x.UnidadMedidaCode,
-                        principalSchema: "facturacion",
-                        principalTable: "UnidadesMedidaVenta",
+                        principalSchema: "logistica",
+                        principalTable: "UnidadesMedida",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DetraccionDocumentos",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Period = table.Column<string>(type: "char(2)", nullable: false),
+                    LotNumber = table.Column<string>(type: "char(4)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    NumeroDocumento = table.Column<string>(type: "char(15)", nullable: false),
+                    DetraccionSol = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    IncludeInExport = table.Column<bool>(type: "bit", nullable: false, defaultValue: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DetraccionDocumentos", x => new { x.Year, x.Period, x.LotNumber, x.ProveedorCode, x.ItemNumber, x.ComprobantePagoCode, x.NumeroDocumento });
+                    table.ForeignKey(
+                        name: "FK_DetraccionDocumentos_DetraccionItems_Year_Period_LotNumber_ProveedorCode_ItemNumber",
+                        columns: x => new { x.Year, x.Period, x.LotNumber, x.ProveedorCode, x.ItemNumber },
+                        principalSchema: "contabilidad",
+                        principalTable: "DetraccionItems",
+                        principalColumns: new[] { "Year", "Period", "LotNumber", "ProveedorCode", "ItemNumber" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DetraccionDocumentos_DocumentosCompra_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                        columns: x => new { x.ComprobantePagoCode, x.NumeroDocumento, x.ProveedorCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "DocumentosCompra",
+                        principalColumns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PagoProveedorDetalles",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PagoCode = table.Column<string>(type: "char(10)", nullable: false),
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    NumeroDocumento = table.Column<string>(type: "char(15)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    TotalSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    PendienteSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    PagoSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    AsientoProvisionCode = table.Column<string>(type: "char(13)", nullable: true),
+                    Detraccion = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    BaseRetencionSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m),
+                    MontoRetenidoSol = table.Column<decimal>(type: "decimal(24,2)", nullable: false, defaultValue: 0m)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PagoProveedorDetalles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PagoProveedorDetalles_DocumentosCompra_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                        columns: x => new { x.ComprobantePagoCode, x.NumeroDocumento, x.ProveedorCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "DocumentosCompra",
+                        principalColumns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PagoProveedorDetalles_PagosProveedor_PagoCode",
+                        column: x => x.PagoCode,
+                        principalSchema: "contabilidad",
+                        principalTable: "PagosProveedor",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CancelacionesVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(10)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
+                    CobradorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    TipoPagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PaymentNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    AccountNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    BancoDocCode = table.Column<string>(type: "char(3)", nullable: true),
+                    BancoDepCode = table.Column<string>(type: "char(3)", nullable: true),
+                    IsDeferred = table.Column<bool>(type: "bit", nullable: false),
+                    DeferredDate = table.Column<DateTime>(type: "date", nullable: true),
+                    OperationNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    OperationDate = table.Column<DateTime>(type: "date", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UsedAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DifferenceAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    AvailableAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    ReceptionDate = table.Column<DateTime>(type: "date", nullable: true),
+                    InstallmentCount = table.Column<int>(type: "int", nullable: false),
+                    InstallmentType = table.Column<string>(type: "char(1)", nullable: true),
+                    FirstPaymentDate = table.Column<DateTime>(type: "date", nullable: true),
+                    InitialAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Interest = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CancellationEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CanceledBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    ApprovedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CancelacionesVenta", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Bancos_BancoDepCode",
+                        column: x => x.BancoDepCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Bancos_BancoDocCode",
+                        column: x => x.BancoDocCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Cobradores_CobradorCode",
+                        column: x => x.CobradorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Cobradores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVenta_TiposPago_TipoPagoCode",
+                        column: x => x.TipoPagoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TiposPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ChequesVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Number = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    BancoCode = table.Column<string>(type: "char(3)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CobradorCode = table.Column<string>(type: "char(4)", nullable: true),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PendingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DoubtfulStatus = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    ReboteEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CancellationEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    CancelacionCode = table.Column<string>(type: "char(10)", nullable: false),
+                    IsDeferred = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    OperationNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    OperationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    MotivoReboteCode = table.Column<string>(type: "char(2)", nullable: true),
+                    ReboteDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    SettledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChequesVenta", x => new { x.Number, x.ClienteCode, x.BancoCode });
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_Bancos_BancoCode",
+                        column: x => x.BancoCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_Cobradores_CobradorCode",
+                        column: x => x.CobradorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Cobradores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_MotivosChequeRebote_MotivoReboteCode",
+                        column: x => x.MotivoReboteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "MotivosChequeRebote",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ChequesVenta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SolicitudesNotaCreditoAprobaciones",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    Stage = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    ActedByUserId = table.Column<int>(type: "int", nullable: true),
+                    ActedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    ActedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Observation = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SolicitudesNotaCreditoAprobaciones", x => new { x.Year, x.Month, x.Code, x.Stage });
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCreditoAprobaciones_SolicitudesNotaCredito_Code_Year_Month",
+                        columns: x => new { x.Code, x.Year, x.Month },
+                        principalSchema: "facturacion",
+                        principalTable: "SolicitudesNotaCredito",
+                        principalColumns: new[] { "Code", "Year", "Month" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SolicitudesNotaCreditoArchivos",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    FileName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SolicitudesNotaCreditoArchivos", x => new { x.Year, x.Month, x.Code, x.FileName });
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCreditoArchivos_SolicitudesNotaCredito_Code_Year_Month",
+                        columns: x => new { x.Code, x.Year, x.Month },
+                        principalSchema: "facturacion",
+                        principalTable: "SolicitudesNotaCredito",
+                        principalColumns: new[] { "Code", "Year", "Month" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SolicitudesNotaCreditoDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    TipoProductoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    LineKey = table.Column<int>(type: "int", nullable: false),
+                    Line = table.Column<string>(type: "char(3)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    OrderCode = table.Column<string>(type: "char(8)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SolicitudesNotaCreditoDetalle", x => new { x.Year, x.Month, x.Code, x.TipoProductoCode, x.ProductoCode, x.LineKey });
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCreditoDetalle_Productos_TipoProductoCode_ProductoCode",
+                        columns: x => new { x.TipoProductoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCreditoDetalle_SolicitudesNotaCredito_Code_Year_Month",
+                        columns: x => new { x.Code, x.Year, x.Month },
+                        principalSchema: "facturacion",
+                        principalTable: "SolicitudesNotaCredito",
+                        principalColumns: new[] { "Code", "Year", "Month" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SolicitudesNotaCreditoGuias",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    GuideNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SolicitudesNotaCreditoGuias", x => new { x.Year, x.Month, x.Code, x.GuideNumber });
+                    table.ForeignKey(
+                        name: "FK_SolicitudesNotaCreditoGuias_SolicitudesNotaCredito_Code_Year_Month",
+                        columns: x => new { x.Code, x.Year, x.Month },
+                        principalSchema: "facturacion",
+                        principalTable: "SolicitudesNotaCredito",
+                        principalColumns: new[] { "Code", "Year", "Month" },
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -6347,7 +9450,33 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     CanceledBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsPrinted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ApprovalIndicator = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    ApprovalNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Observations = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    SlabSystemCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    ProjectDesigner = table.Column<string>(type: "nvarchar(90)", maxLength: 90, nullable: true),
+                    CaptureSourceCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    ClientTypeCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    ClientClassCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    PurchaseAcceptedCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    PurchaseRejectedCode = table.Column<string>(type: "nvarchar(2)", maxLength: 2, nullable: true),
+                    PrintTemplateCode = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    ParalyzedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    ParalyzedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ParalyzedNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    AbsolvedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    AbsolvedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    AbsolvedNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ResumedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    ResumedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ResumedNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    RefAddress = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    RefContact = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    RefPhone = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: true),
+                    RefTecnicoCode = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    RefNote = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    RefVisitDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RefProcessDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -6430,39 +9559,46 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "HojasCorte",
+                name: "NotasCreditoVenta",
                 schema: "facturacion",
                 columns: table => new
                 {
-                    Year = table.Column<string>(type: "char(4)", nullable: false),
-                    Code = table.Column<string>(type: "char(8)", nullable: false),
-                    TipoHojaCorteCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
-                    ClienteCode = table.Column<string>(type: "char(5)", maxLength: 5, nullable: true),
-                    ClientName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    ObraCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: true),
-                    WorkName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    WorkAddress = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    WorkAddressUbigeoCode = table.Column<string>(type: "char(6)", maxLength: 6, nullable: false),
-                    TecnicoCode = table.Column<string>(type: "char(5)", maxLength: 5, nullable: false),
-                    VendedorCode = table.Column<string>(type: "char(4)", maxLength: 4, nullable: false),
-                    Sector = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Floor = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    Date = table.Column<DateTime>(type: "date", nullable: false),
-                    ViguetaDispatchDate = table.Column<DateTime>(type: "date", nullable: true),
-                    BovedillaDispatchDate = table.Column<DateTime>(type: "date", nullable: true),
-                    ClientViguetaDispatchDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ClientBovedillaDispatchDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    StorageDate = table.Column<DateTime>(type: "date", nullable: true),
-                    OrdenTrabajoCode = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Observations = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    IsScheduled = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    ParentYear = table.Column<string>(type: "char(4)", nullable: true),
-                    ParentCode = table.Column<string>(type: "char(8)", nullable: true),
-                    Turn = table.Column<int>(type: "int", nullable: false),
-                    IsModifiable = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    Motivo = table.Column<int>(type: "int", nullable: true),
-                    ProductType = table.Column<int>(type: "int", nullable: true),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", nullable: true),
+                    DeliveryAddress = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    DeliveryUbigeoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    PrintedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    FormaPagoVentaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    OrderCode = table.Column<string>(type: "char(8)", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    ExecutingPlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    SubTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    IgvAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    PendingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    DoubtfulStatus = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CancellationEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    SettledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Type = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "N"),
+                    DocumentTypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    MotivoDevolucionCode = table.Column<string>(type: "char(2)", nullable: false),
+                    SolicitudCode = table.Column<string>(type: "char(8)", nullable: true),
+                    SolicitudYear = table.Column<string>(type: "char(4)", nullable: true),
+                    SolicitudMonth = table.Column<string>(type: "char(2)", nullable: true),
+                    CashDocument = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -6471,51 +9607,189 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_HojasCorte", x => new { x.Year, x.Code });
+                    table.PrimaryKey("PK_NotasCreditoVenta", x => new { x.PlantaCode, x.Number });
                     table.ForeignKey(
-                        name: "FK_HojasCorte_Clientes_ClienteCode",
+                        name: "FK_NotasCreditoVenta_Clientes_ClienteCode",
                         column: x => x.ClienteCode,
                         principalSchema: "facturacion",
                         principalTable: "Clientes",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HojasCorte_HojasCorte_ParentYear_ParentCode",
-                        columns: x => new { x.ParentYear, x.ParentCode },
-                        principalSchema: "facturacion",
-                        principalTable: "HojasCorte",
-                        principalColumns: new[] { "Year", "Code" },
+                        name: "FK_NotasCreditoVenta_ComprobantesPago_DocumentTypeCode",
+                        column: x => x.DocumentTypeCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HojasCorte_Obras_ClienteCode_ObraCode",
+                        name: "FK_NotasCreditoVenta_FormasPagoVenta_FormaPagoVentaCode",
+                        column: x => x.FormaPagoVentaCode,
+                        principalSchema: "facturacion",
+                        principalTable: "FormasPagoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVenta_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVenta_MotivosDevolucionArticulo_MotivoDevolucionCode",
+                        column: x => x.MotivoDevolucionCode,
+                        principalSchema: "logistica",
+                        principalTable: "MotivosDevolucionArticulo",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVenta_Obras_ClienteCode_ObraCode",
                         columns: x => new { x.ClienteCode, x.ObraCode },
                         principalSchema: "facturacion",
                         principalTable: "Obras",
                         principalColumns: new[] { "ClienteCode", "Code" },
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HojasCorte_Tecnicos_TecnicoCode",
-                        column: x => x.TecnicoCode,
-                        principalSchema: "facturacion",
-                        principalTable: "Tecnicos",
-                        principalColumn: "TrabajadorCode",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_HojasCorte_TiposHojaCorte_TipoHojaCorteCode",
-                        column: x => x.TipoHojaCorteCode,
-                        principalSchema: "facturacion",
-                        principalTable: "TiposHojaCorte",
+                        name: "FK_NotasCreditoVenta_Plantas_ExecutingPlantaCode",
+                        column: x => x.ExecutingPlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HojasCorte_Ubigeos_WorkAddressUbigeoCode",
-                        column: x => x.WorkAddressUbigeoCode,
+                        name: "FK_NotasCreditoVenta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVenta_SolicitudesNotaCredito_SolicitudCode_SolicitudYear_SolicitudMonth",
+                        columns: x => new { x.SolicitudCode, x.SolicitudYear, x.SolicitudMonth },
+                        principalSchema: "facturacion",
+                        principalTable: "SolicitudesNotaCredito",
+                        principalColumns: new[] { "Code", "Year", "Month" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVenta_Ubigeos_DeliveryUbigeoCode",
+                        column: x => x.DeliveryUbigeoCode,
                         principalSchema: "comun",
                         principalTable: "Ubigeos",
                         principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HojasCorte_Vendedores_VendedorCode",
+                        name: "FK_NotasCreditoVenta_Vendedores_VendedorCode",
+                        column: x => x.VendedorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Vendedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "NotasDebitoVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", nullable: true),
+                    DeliveryAddress = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    DeliveryUbigeoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    PrintedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    FormaPagoVentaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    OrderCode = table.Column<string>(type: "char(8)", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    ExecutingPlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    SubTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    IgvAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    PendingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    DoubtfulStatus = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CancellationEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    SettledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Type = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "N"),
+                    DocumentTypeCode = table.Column<string>(type: "char(2)", nullable: true),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NotasDebitoVenta", x => new { x.PlantaCode, x.Number });
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_ComprobantesPago_DocumentTypeCode",
+                        column: x => x.DocumentTypeCode,
+                        principalSchema: "comun",
+                        principalTable: "ComprobantesPago",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_FormasPagoVenta_FormaPagoVentaCode",
+                        column: x => x.FormaPagoVentaCode,
+                        principalSchema: "facturacion",
+                        principalTable: "FormasPagoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Obras_ClienteCode_ObraCode",
+                        columns: x => new { x.ClienteCode, x.ObraCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Obras",
+                        principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Plantas_ExecutingPlantaCode",
+                        column: x => x.ExecutingPlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Ubigeos_DeliveryUbigeoCode",
+                        column: x => x.DeliveryUbigeoCode,
+                        principalSchema: "comun",
+                        principalTable: "Ubigeos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVenta_Vendedores_VendedorCode",
                         column: x => x.VendedorCode,
                         principalSchema: "facturacion",
                         principalTable: "Vendedores",
@@ -6571,6 +9845,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
                     Glosa = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Cantidad = table.Column<decimal>(type: "decimal(12,2)", nullable: false),
+                    CantidadEntregada = table.Column<decimal>(type: "decimal(12,2)", nullable: false, defaultValue: 0m),
                     Precio = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
                     Descuento = table.Column<decimal>(type: "decimal(12,2)", nullable: false),
                     Total = table.Column<decimal>(type: "decimal(12,2)", nullable: false),
@@ -7019,6 +10294,234 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PlanesMantenimientoPreventivoManoObra",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PlanCode = table.Column<string>(type: "char(6)", nullable: false),
+                    TrabajadorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    Tiempo = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
+                    CostoTotal = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlanesMantenimientoPreventivoManoObra", x => new { x.PlantaCode, x.PlanCode, x.TrabajadorCode });
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivoManoObra_PlanesMantenimientoPreventivo_PlantaCode_PlanCode",
+                        columns: x => new { x.PlantaCode, x.PlanCode },
+                        principalSchema: "mantenimiento",
+                        principalTable: "PlanesMantenimientoPreventivo",
+                        principalColumns: new[] { "PlantaCode", "Code" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivoManoObra_Trabajadores_TrabajadorCode",
+                        column: x => x.TrabajadorCode,
+                        principalSchema: "rrhh",
+                        principalTable: "Trabajadores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PlanesMantenimientoPreventivoMateriales",
+                schema: "mantenimiento",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    PlanCode = table.Column<string>(type: "char(6)", nullable: false),
+                    ArticuloCode = table.Column<string>(type: "char(7)", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
+                    CostoUnitario = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
+                    CostoTotal = table.Column<decimal>(type: "decimal(12,5)", nullable: false, defaultValue: 0m),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PlanesMantenimientoPreventivoMateriales", x => new { x.PlantaCode, x.PlanCode, x.ArticuloCode });
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivoMateriales_Articulos_ArticuloCode",
+                        column: x => x.ArticuloCode,
+                        principalSchema: "logistica",
+                        principalTable: "Articulos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PlanesMantenimientoPreventivoMateriales_PlanesMantenimientoPreventivo_PlantaCode_PlanCode",
+                        columns: x => new { x.PlantaCode, x.PlanCode },
+                        principalSchema: "mantenimiento",
+                        principalTable: "PlanesMantenimientoPreventivo",
+                        principalColumns: new[] { "PlantaCode", "Code" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CancelacionesVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    CancelacionCode = table.Column<string>(type: "char(10)", nullable: false),
+                    Item = table.Column<string>(type: "char(3)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    CancelacionDate = table.Column<DateTime>(type: "date", nullable: false),
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "char(15)", nullable: false),
+                    DocumentBancoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    DocumentDate = table.Column<DateTime>(type: "date", nullable: false),
+                    DocumentCurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    DocumentExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    NetAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PaidSoles = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DifferenceSoles = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: true),
+                    IsDoubtful = table.Column<bool>(type: "bit", nullable: false),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    IsDetraction = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CancelacionesVentaDetalle", x => new { x.CancelacionCode, x.Item });
+                    table.ForeignKey(
+                        name: "FK_CancelacionesVentaDetalle_CancelacionesVenta_CancelacionCode",
+                        column: x => x.CancelacionCode,
+                        principalSchema: "facturacion",
+                        principalTable: "CancelacionesVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LetrasVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "char(9)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    BancoCode = table.Column<string>(type: "char(3)", nullable: true),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    DueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    CobradorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    MonedaCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PendingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DoubtfulStatus = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    Interest = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProvisionEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CancellationEntryNumber = table.Column<string>(type: "char(13)", nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "date", nullable: true),
+                    SettledAt = table.Column<DateTime>(type: "date", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CancelacionCode = table.Column<string>(type: "char(10)", nullable: false),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false),
+                    AcceptedByClient = table.Column<bool>(type: "bit", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LetrasVenta", x => new { x.PlantaCode, x.Number });
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_Bancos_BancoCode",
+                        column: x => x.BancoCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_CancelacionesVenta_CancelacionCode",
+                        column: x => x.CancelacionCode,
+                        principalSchema: "facturacion",
+                        principalTable: "CancelacionesVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_Cobradores_CobradorCode",
+                        column: x => x.CobradorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Cobradores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_Monedas_MonedaCode",
+                        column: x => x.MonedaCode,
+                        principalSchema: "comun",
+                        principalTable: "Monedas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_LetrasVenta_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CotizacionesAcciones",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    NegocioCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Month = table.Column<string>(type: "char(2)", nullable: false),
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Sequence = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ActionDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UserLogin = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false, defaultValue: 33),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CotizacionesAcciones", x => new { x.NegocioCode, x.Year, x.Month, x.Code, x.Sequence });
+                    table.ForeignKey(
+                        name: "FK_CotizacionesAcciones_Cotizaciones_NegocioCode_Year_Month_Code",
+                        columns: x => new { x.NegocioCode, x.Year, x.Month, x.Code },
+                        principalSchema: "facturacion",
+                        principalTable: "Cotizaciones",
+                        principalColumns: new[] { "NegocioCode", "Year", "Month", "Code" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CotizacionesDetalle",
                 schema: "facturacion",
                 columns: table => new
@@ -7158,24 +10661,50 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "HojaCorteDetalles",
+                name: "OrdenesTrabajoVenta",
                 schema: "facturacion",
                 columns: table => new
                 {
-                    Year = table.Column<string>(type: "char(4)", nullable: false),
-                    HojaCorteCode = table.Column<string>(type: "char(8)", nullable: false),
-                    ProductoTipoCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
-                    ProductoCode = table.Column<string>(type: "char(4)", maxLength: 8, nullable: false),
-                    ItemNumber = table.Column<int>(type: "int", nullable: false),
-                    UnitCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Panel = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
-                    Length = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    CablesSide1 = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    CablesSide2 = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Lot1 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Lot2 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Lot3 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    Type = table.Column<string>(type: "char(1)", nullable: false),
+                    Stage = table.Column<string>(type: "char(1)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: false),
+                    DispatchDate = table.Column<DateTime>(type: "date", nullable: false),
+                    DispatchTime = table.Column<string>(type: "varchar(5)", nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "char(1)", nullable: false),
+                    MotivoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Observations = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreditObservations = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false, defaultValue: ""),
+                    CutSheetObservations = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
+                    PurchaseOrderNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    OriginCode = table.Column<string>(type: "char(8)", nullable: true),
+                    CotizacionNegocioCode = table.Column<string>(type: "char(2)", nullable: true),
+                    CotizacionYear = table.Column<string>(type: "char(4)", nullable: true),
+                    CotizacionMonth = table.Column<string>(type: "char(2)", nullable: true),
+                    CotizacionCode = table.Column<string>(type: "char(8)", nullable: true),
+                    IsModifiable = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    SentToApprovalAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    ApprovedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ApprovalObservations = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ApprovalDelayReason = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    PassedToProduction = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ProductionPassDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ProductionPassReason = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    SpecialApprovalGranted = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    SpecialApprovalBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    SpecialApprovalAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    SpecialApprovalObservations = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    CanceledBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    InactivatedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    InactivatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    InactivationReason = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -7184,27 +10713,121 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_HojaCorteDetalles", x => new { x.Year, x.HojaCorteCode, x.ProductoTipoCode, x.ProductoCode, x.ItemNumber });
+                    table.PrimaryKey("PK_OrdenesTrabajoVenta", x => x.Code);
                     table.ForeignKey(
-                        name: "FK_HojaCorteDetalles_HojasCorte_Year_HojaCorteCode",
-                        columns: x => new { x.Year, x.HojaCorteCode },
+                        name: "FK_OrdenesTrabajoVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
                         principalSchema: "facturacion",
-                        principalTable: "HojasCorte",
-                        principalColumns: new[] { "Year", "Code" },
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVenta_Cotizaciones_CotizacionNegocioCode_CotizacionYear_CotizacionMonth_CotizacionCode",
+                        columns: x => new { x.CotizacionNegocioCode, x.CotizacionYear, x.CotizacionMonth, x.CotizacionCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Cotizaciones",
+                        principalColumns: new[] { "NegocioCode", "Year", "Month", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVenta_MotivosDevolucion_MotivoCode",
+                        column: x => x.MotivoCode,
+                        principalSchema: "comun",
+                        principalTable: "MotivosDevolucion",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVenta_Obras_ClienteCode_ObraCode",
+                        columns: x => new { x.ClienteCode, x.ObraCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Obras",
+                        principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVenta_OrdenesTrabajoVenta_OriginCode",
+                        column: x => x.OriginCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVenta_Vendedores_VendedorCode",
+                        column: x => x.VendedorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Vendedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "NotasCreditoVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Line = table.Column<string>(type: "char(3)", nullable: false),
+                    GuideNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    TipoProductoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DispatchedQuantity = table.Column<decimal>(type: "decimal(12,2)", nullable: false, defaultValue: 0m),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    LineKey = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    OrderCode = table.Column<string>(type: "char(8)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NotasCreditoVentaDetalle", x => new { x.PlantaCode, x.Number, x.Line });
+                    table.ForeignKey(
+                        name: "FK_NotasCreditoVentaDetalle_NotasCreditoVenta_PlantaCode_Number",
+                        columns: x => new { x.PlantaCode, x.Number },
+                        principalSchema: "facturacion",
+                        principalTable: "NotasCreditoVenta",
+                        principalColumns: new[] { "PlantaCode", "Number" },
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_HojaCorteDetalles_Productos_ProductoTipoCode_ProductoCode",
-                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        name: "FK_NotasCreditoVentaDetalle_Productos_TipoProductoCode_ProductoCode",
+                        columns: x => new { x.TipoProductoCode, x.ProductoCode },
                         principalSchema: "facturacion",
                         principalTable: "Productos",
                         principalColumns: new[] { "TipoProductoCode", "Code" },
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "NotasDebitoVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Line = table.Column<string>(type: "char(3)", nullable: false),
+                    TipoProductoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    LineKey = table.Column<int>(type: "int", nullable: false, defaultValue: 0)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_NotasDebitoVentaDetalle", x => new { x.PlantaCode, x.Number, x.Line });
                     table.ForeignKey(
-                        name: "FK_HojaCorteDetalles_UnidadesMedidaVenta_UnitCode",
-                        column: x => x.UnitCode,
+                        name: "FK_NotasDebitoVentaDetalle_NotasDebitoVenta_PlantaCode_Number",
+                        columns: x => new { x.PlantaCode, x.Number },
                         principalSchema: "facturacion",
-                        principalTable: "UnidadesMedidaVenta",
-                        principalColumn: "Code",
+                        principalTable: "NotasDebitoVenta",
+                        principalColumns: new[] { "PlantaCode", "Number" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_NotasDebitoVentaDetalle_Productos_TipoProductoCode_ProductoCode",
+                        columns: x => new { x.TipoProductoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -7420,6 +11043,42 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ValeMaquinas",
+                schema: "logistica",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ValeCode = table.Column<string>(type: "char(7)", nullable: false),
+                    MaquinaCode = table.Column<string>(type: "char(4)", nullable: false),
+                    FechaProceso = table.Column<DateTime>(type: "date", nullable: false),
+                    Cantidad = table.Column<decimal>(type: "decimal(12,2)", nullable: false),
+                    Hora = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    Estado = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ValeMaquinas", x => new { x.PlantaCode, x.ValeCode, x.MaquinaCode });
+                    table.ForeignKey(
+                        name: "FK_ValeMaquinas_Maquinas_MaquinaCode",
+                        column: x => x.MaquinaCode,
+                        principalSchema: "mantenimiento",
+                        principalTable: "Maquinas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ValeMaquinas_Vales_PlantaCode_ValeCode",
+                        columns: x => new { x.PlantaCode, x.ValeCode },
+                        principalSchema: "logistica",
+                        principalTable: "Vales",
+                        principalColumns: new[] { "PlantaCode", "Code" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CotizacionesMetradoDetalle",
                 schema: "facturacion",
                 columns: table => new
@@ -7490,6 +11149,582 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         principalSchema: "facturacion",
                         principalTable: "Productos",
                         principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ComprobantesVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "char(10)", nullable: false),
+                    PlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ExecutingPlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    UbigeoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    PaymentFormCode = table.Column<string>(type: "char(2)", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    Origin = table.Column<int>(type: "int", nullable: false),
+                    DocumentFlow = table.Column<int>(type: "int", nullable: true),
+                    IsFreeTransfer = table.Column<bool>(type: "bit", nullable: false),
+                    Glosa = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    IgvPercentage = table.Column<decimal>(type: "decimal(9,2)", nullable: false),
+                    SubtotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IgvAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalSoles = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PendingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DoubtfulStatus = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    DoubtfulExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false, defaultValue: 0m),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false),
+                    PrintedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ProvisionEntry = table.Column<string>(type: "char(13)", nullable: true),
+                    DetractionDocument = table.Column<string>(type: "char(10)", nullable: true),
+                    DetractionAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CashDocument = table.Column<string>(type: "char(10)", nullable: true),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    SettledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CanceledBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    ReplacedByNumber = table.Column<string>(type: "char(10)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ComprobantesVenta", x => new { x.TypeCode, x.Number });
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_FormasPagoVenta_PaymentFormCode",
+                        column: x => x.PaymentFormCode,
+                        principalSchema: "facturacion",
+                        principalTable: "FormasPagoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_Obras_ClienteCode_ObraCode",
+                        columns: x => new { x.ClienteCode, x.ObraCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Obras",
+                        principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_Plantas_PlantCode",
+                        column: x => x.PlantCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_Ubigeos_UbigeoCode",
+                        column: x => x.UbigeoCode,
+                        principalSchema: "comun",
+                        principalTable: "Ubigeos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVenta_Vendedores_VendedorCode",
+                        column: x => x.VendedorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Vendedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GuiasRemisionVenta",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Number = table.Column<string>(type: "char(10)", nullable: false),
+                    PlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    IssueDate = table.Column<DateTime>(type: "date", nullable: false),
+                    DispatchTime = table.Column<string>(type: "char(5)", nullable: true),
+                    Motive = table.Column<int>(type: "int", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    UbigeoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    TransportistaCode = table.Column<string>(type: "char(4)", nullable: false),
+                    ChoferCode = table.Column<string>(type: "char(4)", nullable: false),
+                    VehicleType = table.Column<int>(type: "int", nullable: true),
+                    VehicleCode = table.Column<string>(type: "char(4)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    DocumentFlow = table.Column<int>(type: "int", nullable: true),
+                    DocumentTypeCode = table.Column<string>(type: "char(2)", nullable: true),
+                    Document1Number = table.Column<string>(type: "char(10)", nullable: true),
+                    Document2Number = table.Column<string>(type: "char(10)", nullable: true),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    ProgramacionType = table.Column<int>(type: "int", nullable: true),
+                    ProgramacionCode = table.Column<string>(type: "char(8)", nullable: true),
+                    FleteCode = table.Column<string>(type: "char(2)", nullable: false),
+                    FleteAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ReplacesNumber = table.Column<string>(type: "char(10)", nullable: true),
+                    DevolutionMotiveCode = table.Column<string>(type: "char(2)", nullable: true),
+                    DevolutionActionCode = table.Column<string>(type: "char(2)", nullable: true),
+                    CurrencyCode = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    ExchangeRate = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    TicketNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    PumpCode = table.Column<string>(type: "nvarchar(4)", maxLength: 4, nullable: true),
+                    IsPrinted = table.Column<bool>(type: "bit", nullable: false),
+                    PrintedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsBalance = table.Column<bool>(type: "bit", nullable: false),
+                    CanceledAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CanceledBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CancelReason = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_GuiasRemisionVenta", x => x.Number);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_ChoferesVentas_TransportistaCode_ChoferCode",
+                        columns: x => new { x.TransportistaCode, x.ChoferCode },
+                        principalSchema: "facturacion",
+                        principalTable: "ChoferesVentas",
+                        principalColumns: new[] { "TransportistaCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Fletes_FleteCode",
+                        column: x => x.FleteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Fletes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_MotivosDevolucion_DevolutionMotiveCode",
+                        column: x => x.DevolutionMotiveCode,
+                        principalSchema: "comun",
+                        principalTable: "MotivosDevolucion",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Obras_ClienteCode_ObraCode",
+                        columns: x => new { x.ClienteCode, x.ObraCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Obras",
+                        principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Plantas_PlantCode",
+                        column: x => x.PlantCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_TransportistasVentas_TransportistaCode",
+                        column: x => x.TransportistaCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TransportistasVentas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Ubigeos_UbigeoCode",
+                        column: x => x.UbigeoCode,
+                        principalSchema: "comun",
+                        principalTable: "Ubigeos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Vehiculos_TransportistaCode_VehicleType_VehicleCode",
+                        columns: x => new { x.TransportistaCode, x.VehicleType, x.VehicleCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Vehiculos",
+                        principalColumns: new[] { "TransportistaCode", "VehicleType", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVenta_Vendedores_VendedorCode",
+                        column: x => x.VendedorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Vendedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HojasCorte",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    TipoHojaCorteCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", maxLength: 5, nullable: true),
+                    ClientName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    ObraCode = table.Column<string>(type: "char(3)", maxLength: 3, nullable: true),
+                    WorkName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    WorkAddress = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    WorkAddressUbigeoCode = table.Column<string>(type: "char(6)", maxLength: 6, nullable: false),
+                    TecnicoCode = table.Column<string>(type: "char(5)", maxLength: 5, nullable: false),
+                    VendedorCode = table.Column<string>(type: "char(4)", maxLength: 4, nullable: false),
+                    Sector = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Floor = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Date = table.Column<DateTime>(type: "date", nullable: false),
+                    ViguetaDispatchDate = table.Column<DateTime>(type: "date", nullable: true),
+                    BovedillaDispatchDate = table.Column<DateTime>(type: "date", nullable: true),
+                    ClientViguetaDispatchDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ClientBovedillaDispatchDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StorageDate = table.Column<DateTime>(type: "date", nullable: true),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    Observations = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsScheduled = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ParentYear = table.Column<string>(type: "char(4)", nullable: true),
+                    ParentCode = table.Column<string>(type: "char(8)", nullable: true),
+                    Turn = table.Column<int>(type: "int", nullable: false),
+                    IsModifiable = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    Motivo = table.Column<int>(type: "int", nullable: true),
+                    ProductType = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HojasCorte", x => new { x.Year, x.Code });
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_HojasCorte_ParentYear_ParentCode",
+                        columns: x => new { x.ParentYear, x.ParentCode },
+                        principalSchema: "facturacion",
+                        principalTable: "HojasCorte",
+                        principalColumns: new[] { "Year", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_Obras_ClienteCode_ObraCode",
+                        columns: x => new { x.ClienteCode, x.ObraCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Obras",
+                        principalColumns: new[] { "ClienteCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_Tecnicos_TecnicoCode",
+                        column: x => x.TecnicoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Tecnicos",
+                        principalColumn: "TrabajadorCode",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_TiposHojaCorte_TipoHojaCorteCode",
+                        column: x => x.TipoHojaCorteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TiposHojaCorte",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_Ubigeos_WorkAddressUbigeoCode",
+                        column: x => x.WorkAddressUbigeoCode,
+                        principalSchema: "comun",
+                        principalTable: "Ubigeos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojasCorte_Vendedores_VendedorCode",
+                        column: x => x.VendedorCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Vendedores",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OrdenesTrabajoVentaAprobaciones",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    CreditsObservations = table.Column<string>(type: "nvarchar(400)", maxLength: 400, nullable: true),
+                    Document1Number = table.Column<string>(type: "char(10)", nullable: true),
+                    DocumentType = table.Column<string>(type: "char(1)", nullable: false),
+                    ApprovedQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    ApprovedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PaymentType = table.Column<string>(type: "char(1)", nullable: false),
+                    CreditStatus = table.Column<string>(type: "char(1)", nullable: false),
+                    DocumentFlow = table.Column<string>(type: "char(1)", nullable: false),
+                    ValorizationCode = table.Column<string>(type: "char(1)", nullable: false, defaultValue: "N"),
+                    ValorizationWeekday = table.Column<int>(type: "int", nullable: true),
+                    ValorizationDays = table.Column<int>(type: "int", nullable: true),
+                    Document2Number = table.Column<string>(type: "char(10)", nullable: true),
+                    HasTwoDocuments = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Plant1Code = table.Column<string>(type: "char(2)", nullable: true),
+                    Plant2Code = table.Column<string>(type: "char(2)", nullable: true),
+                    GuideMotivoCode = table.Column<string>(type: "char(2)", nullable: true),
+                    PaymentMethodCode = table.Column<string>(type: "char(2)", nullable: true),
+                    BankCode = table.Column<string>(type: "char(3)", nullable: true),
+                    PaymentDocumentNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    FormaPagoVentaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrdenesTrabajoVentaAprobaciones", x => x.OrdenTrabajoCode);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobaciones_Bancos_BankCode",
+                        column: x => x.BankCode,
+                        principalSchema: "comun",
+                        principalTable: "Bancos",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobaciones_FormasPagoVenta_FormaPagoVentaCode",
+                        column: x => x.FormaPagoVentaCode,
+                        principalSchema: "facturacion",
+                        principalTable: "FormasPagoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobaciones_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobaciones_Plantas_Plant1Code",
+                        column: x => x.Plant1Code,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobaciones_Plantas_Plant2Code",
+                        column: x => x.Plant2Code,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OrdenesTrabajoVentaAprobacionesAnuladas",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Reason = table.Column<string>(type: "char(2)", nullable: false),
+                    Observations = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    DocumentType = table.Column<string>(type: "char(1)", nullable: false),
+                    Document1Number = table.Column<string>(type: "char(10)", nullable: true),
+                    Document2Number = table.Column<string>(type: "char(10)", nullable: true),
+                    Plant1Code = table.Column<string>(type: "char(2)", nullable: true),
+                    Plant2Code = table.Column<string>(type: "char(2)", nullable: true),
+                    ApprovedQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    ApprovedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrdenesTrabajoVentaAprobacionesAnuladas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaAprobacionesAnuladas_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OrdenesTrabajoVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Item = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ProductoTipoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    NegocioCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ApprovedQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    ProgrammedQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    DeliveredQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,8)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<string>(type: "char(1)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrdenesTrabajoVentaDetalle", x => new { x.OrdenTrabajoCode, x.Item });
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaDetalle_Negocios_NegocioCode",
+                        column: x => x.NegocioCode,
+                        principalSchema: "comun",
+                        principalTable: "Negocios",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaDetalle_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_OrdenesTrabajoVentaDetalle_Productos_ProductoTipoCode_ProductoCode",
+                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProgramacionesConcreto",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    ProgramDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ProgramTime = table.Column<string>(type: "char(5)", nullable: false),
+                    PlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ElementoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    TransportObservations = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    RequiresLabService = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProgramacionesConcreto", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesConcreto_ElementosConcreto_ElementoCode",
+                        column: x => x.ElementoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "ElementosConcreto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesConcreto_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesConcreto_Plantas_PlantCode",
+                        column: x => x.PlantCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProgramacionesOtros",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Code = table.Column<string>(type: "char(8)", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    ProgramDate = table.Column<DateTime>(type: "date", nullable: false),
+                    ProgramTime = table.Column<string>(type: "char(5)", nullable: false),
+                    PlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    TransportObservations = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProgramacionesOtros", x => x.Code);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesOtros_OrdenesTrabajoVenta_OrdenTrabajoCode",
+                        column: x => x.OrdenTrabajoCode,
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesOtros_Plantas_PlantCode",
+                        column: x => x.PlantCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -7567,6 +11802,42 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "OrdenServicioPedidoOrigenes",
+                schema: "logistica",
+                columns: table => new
+                {
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    OrdenServicioCode = table.Column<string>(type: "char(6)", nullable: false),
+                    OrdenServicioItemNumber = table.Column<int>(type: "int", nullable: false),
+                    PedidoCode = table.Column<string>(type: "char(6)", nullable: false),
+                    PedidoItemNumber = table.Column<int>(type: "int", nullable: false),
+                    CantidadTomada = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrdenServicioPedidoOrigenes", x => new { x.PlantaCode, x.OrdenServicioCode, x.OrdenServicioItemNumber, x.PedidoCode, x.PedidoItemNumber });
+                    table.ForeignKey(
+                        name: "FK_OrdenServicioPedidoOrigenes_OrdenServicioDetalles_PlantaCode_OrdenServicioCode_OrdenServicioItemNumber",
+                        columns: x => new { x.PlantaCode, x.OrdenServicioCode, x.OrdenServicioItemNumber },
+                        principalSchema: "logistica",
+                        principalTable: "OrdenServicioDetalles",
+                        principalColumns: new[] { "PlantaCode", "OrdenServicioCode", "ItemNumber" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_OrdenServicioPedidoOrigenes_PedidoDetalles_PlantaCode_PedidoCode_PedidoItemNumber",
+                        columns: x => new { x.PlantaCode, x.PedidoCode, x.PedidoItemNumber },
+                        principalSchema: "logistica",
+                        principalTable: "PedidoDetalles",
+                        principalColumns: new[] { "PlantaCode", "PedidoCode", "ItemNumber" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "NotaIngresoDetalles",
                 schema: "logistica",
                 columns: table => new
@@ -7614,6 +11885,322 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "DetraccionesVentaDocumentos",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    LotNumber = table.Column<string>(type: "char(4)", nullable: false),
+                    Line = table.Column<int>(type: "int", nullable: false),
+                    PlantCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ClienteCode = table.Column<string>(type: "char(5)", nullable: false),
+                    Ruc = table.Column<string>(type: "varchar(15)", nullable: false),
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "char(10)", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DetraccionesVentaDocumentos", x => new { x.Year, x.LotNumber, x.Line });
+                    table.ForeignKey(
+                        name: "FK_DetraccionesVentaDocumentos_Clientes_ClienteCode",
+                        column: x => x.ClienteCode,
+                        principalSchema: "facturacion",
+                        principalTable: "Clientes",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetraccionesVentaDocumentos_ComprobantesVenta_TypeCode_DocumentNumber",
+                        columns: x => new { x.TypeCode, x.DocumentNumber },
+                        principalSchema: "facturacion",
+                        principalTable: "ComprobantesVenta",
+                        principalColumns: new[] { "TypeCode", "Number" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetraccionesVentaDocumentos_DetraccionesVenta_Year_LotNumber",
+                        columns: x => new { x.Year, x.LotNumber },
+                        principalSchema: "facturacion",
+                        principalTable: "DetraccionesVenta",
+                        principalColumns: new[] { "Year", "LotNumber" },
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DocumentoCompraGuiasTransporte",
+                schema: "contabilidad",
+                columns: table => new
+                {
+                    ComprobantePagoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    NumeroDocumento = table.Column<string>(type: "char(15)", nullable: false),
+                    ProveedorCode = table.Column<string>(type: "char(5)", nullable: false),
+                    GuiaNumber = table.Column<string>(type: "char(10)", nullable: false),
+                    PlantaCode = table.Column<string>(type: "char(2)", nullable: false),
+                    FechaEmisionGuia = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FechaEmisionDocumento = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TransportistaCode = table.Column<string>(type: "char(4)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DocumentoCompraGuiasTransporte", x => new { x.ComprobantePagoCode, x.NumeroDocumento, x.ProveedorCode, x.GuiaNumber });
+                    table.ForeignKey(
+                        name: "FK_DocumentoCompraGuiasTransporte_DocumentosCompra_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                        columns: x => new { x.ComprobantePagoCode, x.NumeroDocumento, x.ProveedorCode },
+                        principalSchema: "contabilidad",
+                        principalTable: "DocumentosCompra",
+                        principalColumns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DocumentoCompraGuiasTransporte_GuiasRemisionVenta_GuiaNumber",
+                        column: x => x.GuiaNumber,
+                        principalSchema: "facturacion",
+                        principalTable: "GuiasRemisionVenta",
+                        principalColumn: "Number",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DocumentoCompraGuiasTransporte_Plantas_PlantaCode",
+                        column: x => x.PlantaCode,
+                        principalSchema: "comun",
+                        principalTable: "Plantas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DocumentoCompraGuiasTransporte_TransportistasVentas_TransportistaCode",
+                        column: x => x.TransportistaCode,
+                        principalSchema: "facturacion",
+                        principalTable: "TransportistasVentas",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HojaCorteDetalles",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    Year = table.Column<string>(type: "char(4)", nullable: false),
+                    HojaCorteCode = table.Column<string>(type: "char(8)", nullable: false),
+                    ProductoTipoCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", maxLength: 8, nullable: false),
+                    ItemNumber = table.Column<int>(type: "int", nullable: false),
+                    UnitCode = table.Column<string>(type: "char(2)", maxLength: 2, nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Panel = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
+                    Length = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    CablesSide1 = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    CablesSide2 = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    Lot1 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Lot2 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Lot3 = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HojaCorteDetalles", x => new { x.Year, x.HojaCorteCode, x.ProductoTipoCode, x.ProductoCode, x.ItemNumber });
+                    table.ForeignKey(
+                        name: "FK_HojaCorteDetalles_HojasCorte_Year_HojaCorteCode",
+                        columns: x => new { x.Year, x.HojaCorteCode },
+                        principalSchema: "facturacion",
+                        principalTable: "HojasCorte",
+                        principalColumns: new[] { "Year", "Code" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_HojaCorteDetalles_Productos_ProductoTipoCode_ProductoCode",
+                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HojaCorteDetalles_UnidadesMedidaVenta_UnitCode",
+                        column: x => x.UnitCode,
+                        principalSchema: "facturacion",
+                        principalTable: "UnidadesMedidaVenta",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "GuiasRemisionVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    GuiaNumber = table.Column<string>(type: "char(10)", nullable: false),
+                    Line = table.Column<int>(type: "int", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    OrdenTrabajoItem = table.Column<int>(type: "int", nullable: true),
+                    ProductoTipoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TopeQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,4)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_GuiasRemisionVentaDetalle", x => new { x.GuiaNumber, x.Line });
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVentaDetalle_GuiasRemisionVenta_GuiaNumber",
+                        column: x => x.GuiaNumber,
+                        principalSchema: "facturacion",
+                        principalTable: "GuiasRemisionVenta",
+                        principalColumn: "Number",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVentaDetalle_OrdenesTrabajoVentaDetalle_OrdenTrabajoCode_OrdenTrabajoItem",
+                        columns: x => new { x.OrdenTrabajoCode, x.OrdenTrabajoItem },
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVentaDetalle",
+                        principalColumns: new[] { "OrdenTrabajoCode", "Item" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_GuiasRemisionVentaDetalle_Productos_ProductoTipoCode_ProductoCode",
+                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProgramacionesConcretoDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    ProgramacionCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Item = table.Column<int>(type: "int", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DeliveredQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    PumpCode = table.Column<string>(type: "char(6)", nullable: true),
+                    Support = table.Column<byte>(type: "tinyint", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProgramacionesConcretoDetalle", x => new { x.ProgramacionCode, x.Item });
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesConcretoDetalle_OrdenesTrabajoVentaDetalle_OrdenTrabajoCode_Item",
+                        columns: x => new { x.OrdenTrabajoCode, x.Item },
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVentaDetalle",
+                        principalColumns: new[] { "OrdenTrabajoCode", "Item" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesConcretoDetalle_ProgramacionesConcreto_ProgramacionCode",
+                        column: x => x.ProgramacionCode,
+                        principalSchema: "facturacion",
+                        principalTable: "ProgramacionesConcreto",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProgramacionesOtrosDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    ProgramacionCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Item = table.Column<int>(type: "int", nullable: false),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DeliveredQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProgramacionesOtrosDetalle", x => new { x.ProgramacionCode, x.Item });
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesOtrosDetalle_OrdenesTrabajoVentaDetalle_OrdenTrabajoCode_Item",
+                        columns: x => new { x.OrdenTrabajoCode, x.Item },
+                        principalSchema: "facturacion",
+                        principalTable: "OrdenesTrabajoVentaDetalle",
+                        principalColumns: new[] { "OrdenTrabajoCode", "Item" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProgramacionesOtrosDetalle_ProgramacionesOtros_ProgramacionCode",
+                        column: x => x.ProgramacionCode,
+                        principalSchema: "facturacion",
+                        principalTable: "ProgramacionesOtros",
+                        principalColumn: "Code",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ComprobantesVentaDetalle",
+                schema: "facturacion",
+                columns: table => new
+                {
+                    TypeCode = table.Column<string>(type: "char(2)", nullable: false),
+                    Number = table.Column<string>(type: "char(10)", nullable: false),
+                    Line = table.Column<int>(type: "int", nullable: false),
+                    GuiaNumber = table.Column<string>(type: "char(10)", nullable: true),
+                    GuiaLine = table.Column<int>(type: "int", nullable: true),
+                    OrdenTrabajoCode = table.Column<string>(type: "char(8)", nullable: true),
+                    OrdenTrabajoItem = table.Column<int>(type: "int", nullable: true),
+                    ProductoTipoCode = table.Column<string>(type: "char(2)", nullable: false),
+                    ProductoCode = table.Column<string>(type: "char(4)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,8)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedBy = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ComprobantesVentaDetalle", x => new { x.TypeCode, x.Number, x.Line });
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVentaDetalle_ComprobantesVenta_TypeCode_Number",
+                        columns: x => new { x.TypeCode, x.Number },
+                        principalSchema: "facturacion",
+                        principalTable: "ComprobantesVenta",
+                        principalColumns: new[] { "TypeCode", "Number" },
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVentaDetalle_GuiasRemisionVentaDetalle_GuiaNumber_GuiaLine",
+                        columns: x => new { x.GuiaNumber, x.GuiaLine },
+                        principalSchema: "facturacion",
+                        principalTable: "GuiasRemisionVentaDetalle",
+                        principalColumns: new[] { "GuiaNumber", "Line" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ComprobantesVentaDetalle_Productos_ProductoTipoCode_ProductoCode",
+                        columns: x => new { x.ProductoTipoCode, x.ProductoCode },
+                        principalSchema: "facturacion",
+                        principalTable: "Productos",
+                        principalColumns: new[] { "TipoProductoCode", "Code" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Actividades_ObjetoActividadCode",
                 schema: "mantenimiento",
@@ -7625,6 +12212,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "mantenimiento",
                 table: "Actividades",
                 column: "VerboActividadCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ActividadesMantenimiento_ActividadCubiertaCode",
+                schema: "mantenimiento",
+                table: "ActividadesMantenimiento",
+                column: "ActividadCubiertaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AfpTasas_AfpCode",
+                schema: "rrhh",
+                table: "AfpTasas",
+                column: "AfpCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AjusteInventarioDetalles_ArticuloCode",
@@ -7695,6 +12294,36 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "TrabajadorCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ArticuloAnexos_AccountingAccountCode",
+                schema: "logistica",
+                table: "ArticuloAnexos",
+                column: "AccountingAccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ArticuloAnexos_AccountingAttachmentTypeCode_AccountingAttachmentCode",
+                schema: "logistica",
+                table: "ArticuloAnexos",
+                columns: new[] { "AccountingAttachmentTypeCode", "AccountingAttachmentCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ArticuloAnexos_ArticuloCode",
+                schema: "logistica",
+                table: "ArticuloAnexos",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ArticuloPlantaUbicaciones_ArticuloUbicacionCode",
+                schema: "logistica",
+                table: "ArticuloPlantaUbicaciones",
+                column: "ArticuloUbicacionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ArticuloPlantaUbicaciones_PlantaCode",
+                schema: "logistica",
+                table: "ArticuloPlantaUbicaciones",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ArticuloProveedor_ArticuloCode",
                 schema: "logistica",
                 table: "ArticuloProveedor",
@@ -7749,16 +12378,336 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "UnidadMedidaCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ArticuloUbicaciones_PlantaCode",
+                schema: "logistica",
+                table: "ArticuloUbicaciones",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_AnexoTipoCode_AnexoCode",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                columns: new[] { "AnexoTipoCode", "AnexoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_ComprobantePagoCode",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                column: "ComprobantePagoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_CuentaContableCode",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                column: "CuentaContableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_NumeroDocumento",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                column: "NumeroDocumento");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_PlantaCode",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientoContableDetalles_PlantaEjecutoraCode",
+                schema: "contabilidad",
+                table: "AsientoContableDetalles",
+                column: "PlantaEjecutoraCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientosContables_Anio_Mes",
+                schema: "contabilidad",
+                table: "AsientosContables",
+                columns: new[] { "Anio", "Mes" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientosContables_Estado",
+                schema: "contabilidad",
+                table: "AsientosContables",
+                column: "Estado");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientosContables_FechaProceso",
+                schema: "contabilidad",
+                table: "AsientosContables",
+                column: "FechaProceso");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientosContables_Origen",
+                schema: "contabilidad",
+                table: "AsientosContables",
+                column: "Origen");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AsientosContables_TipoAsientoCode",
+                schema: "contabilidad",
+                table: "AsientosContables",
+                column: "TipoAsientoCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_AtributosConcreto_AttributeType",
                 schema: "facturacion",
                 table: "AtributosConcreto",
                 column: "AttributeType");
 
             migrationBuilder.CreateIndex(
+                name: "IX_CajasChica_IssueDate",
+                schema: "contabilidad",
+                table: "CajasChica",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChica_PlantaCode",
+                schema: "contabilidad",
+                table: "CajasChica",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChica_Status",
+                schema: "contabilidad",
+                table: "CajasChica",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChica_TrabajadorCode",
+                schema: "contabilidad",
+                table: "CajasChica",
+                column: "TrabajadorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_AnexoTipoCode_AnexoCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                columns: new[] { "AnexoTipoCode", "AnexoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                columns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                unique: true,
+                filter: "[ComprobantePagoCode] <> '00'");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_CuentaContableCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                column: "CuentaContableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_MonedaCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_Origen_PlantaCode_ReferenceCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                columns: new[] { "Origen", "PlantaCode", "ReferenceCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_PlantaCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CajasChicaDetalle_ProveedorCode",
+                schema: "contabilidad",
+                table: "CajasChicaDetalle",
+                column: "ProveedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_BancoDepCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "BancoDepCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_BancoDocCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "BancoDocCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_ClienteCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_CobradorCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "CobradorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_Date",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "Date");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_MonedaCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_PlantaCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_Status",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVenta_TipoPagoCode",
+                schema: "facturacion",
+                table: "CancelacionesVenta",
+                column: "TipoPagoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVentaDetalle_ClienteCode",
+                schema: "facturacion",
+                table: "CancelacionesVentaDetalle",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVentaDetalle_PlantaCode_ClienteCode_CancelacionDate",
+                schema: "facturacion",
+                table: "CancelacionesVentaDetalle",
+                columns: new[] { "PlantaCode", "ClienteCode", "CancelacionDate" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CancelacionesVentaDetalle_TypeCode_DocumentNumber",
+                schema: "facturacion",
+                table: "CancelacionesVentaDetalle",
+                columns: new[] { "TypeCode", "DocumentNumber" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CentrosCosto_PlantaCode",
                 schema: "logistica",
                 table: "CentrosCosto",
                 column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesMixtosDocumentos_ClienteCode_TypeCode_DocumentNumber_ChequeType",
+                schema: "facturacion",
+                table: "ChequesMixtosDocumentos",
+                columns: new[] { "ClienteCode", "TypeCode", "DocumentNumber", "ChequeType" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_BancoCode_CuentaBancariaNumero",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                columns: new[] { "BancoCode", "CuentaBancariaNumero" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_BancoCode_NumeroCheque",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                columns: new[] { "BancoCode", "NumeroCheque" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_CuentaContableCode",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                column: "CuentaContableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_Estado",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                column: "Estado");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_FechaEmision",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                column: "FechaEmision");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVarios_PlantaCode",
+                schema: "contabilidad",
+                table: "ChequesVarios",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVariosLineas_ChequeCode_Item",
+                schema: "contabilidad",
+                table: "ChequesVariosLineas",
+                columns: new[] { "ChequeCode", "Item" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVariosLineas_CuentaContableCode",
+                schema: "contabilidad",
+                table: "ChequesVariosLineas",
+                column: "CuentaContableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_BancoCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "BancoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_CancelacionCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "CancelacionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_ClienteCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_CobradorCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "CobradorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_IssueDate",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_MonedaCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_MotivoReboteCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "MotivoReboteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_PlantaCode",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChequesVenta_Status",
+                schema: "facturacion",
+                table: "ChequesVenta",
+                column: "Status");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CierreIncidencias_ArticuloCode",
@@ -7857,6 +12806,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 filter: "[UserId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_CobranzasDudosas_CanjeEntry",
+                schema: "facturacion",
+                table: "CobranzasDudosas",
+                column: "CanjeEntry");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CobranzasDudosas_ClienteCode",
+                schema: "facturacion",
+                table: "CobranzasDudosas",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ComprobantesPago_Code",
                 schema: "comun",
                 table: "ComprobantesPago",
@@ -7868,6 +12829,92 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "comun",
                 table: "ComprobantesPago",
                 column: "SunatCode",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_ClienteCode_ObraCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                columns: new[] { "ClienteCode", "ObraCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_IssueDate",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_OrdenTrabajoCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "OrdenTrabajoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_PaymentFormCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "PaymentFormCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_PlantCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "PlantCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_Status",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_UbigeoCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "UbigeoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVenta_VendedorCode",
+                schema: "facturacion",
+                table: "ComprobantesVenta",
+                column: "VendedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVentaDetalle_GuiaNumber_GuiaLine",
+                schema: "facturacion",
+                table: "ComprobantesVentaDetalle",
+                columns: new[] { "GuiaNumber", "GuiaLine" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ComprobantesVentaDetalle_ProductoTipoCode_ProductoCode",
+                schema: "facturacion",
+                table: "ComprobantesVentaDetalle",
+                columns: new[] { "ProductoTipoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ConceptosAfectaciones_AfectoConceptoCode",
+                schema: "rrhh",
+                table: "ConceptosAfectaciones",
+                column: "AfectoConceptoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_ConceptosAfectaciones_ConceptoCode_Side_AfectoConceptoCode",
+                schema: "rrhh",
+                table: "ConceptosAfectaciones",
+                columns: new[] { "ConceptoCode", "Side", "AfectoConceptoCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ConceptosTiposTrabajador_ConceptoCode",
+                schema: "rrhh",
+                table: "ConceptosTiposTrabajador",
+                column: "ConceptoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_ConceptosTiposTrabajador_TipoTrabajadorCode_ConceptoCode",
+                schema: "rrhh",
+                table: "ConceptosTiposTrabajador",
+                columns: new[] { "TipoTrabajadorCode", "ConceptoCode" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -7883,6 +12930,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 table: "Conductores",
                 column: "DriverLicenseNumber",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ControlesFijosValores_ControlFijoCode",
+                schema: "rrhh",
+                table: "ControlesFijosValores",
+                column: "ControlFijoCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CotizacionDetalles_ArticuloCode",
@@ -8041,6 +13094,74 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "TipoCuentaCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DetraccionDocumentos_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                schema: "contabilidad",
+                table: "DetraccionDocumentos",
+                columns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Detracciones_CreatedAt",
+                schema: "contabilidad",
+                table: "Detracciones",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Detracciones_Status",
+                schema: "contabilidad",
+                table: "Detracciones",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionesVenta_ProcessDate",
+                schema: "facturacion",
+                table: "DetraccionesVenta",
+                column: "ProcessDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionesVenta_Status",
+                schema: "facturacion",
+                table: "DetraccionesVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionesVentaDocumentos_ClienteCode",
+                schema: "facturacion",
+                table: "DetraccionesVentaDocumentos",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionesVentaDocumentos_TypeCode_DocumentNumber",
+                schema: "facturacion",
+                table: "DetraccionesVentaDocumentos",
+                columns: new[] { "TypeCode", "DocumentNumber" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionItems_ProveedorCode",
+                schema: "contabilidad",
+                table: "DetraccionItems",
+                column: "ProveedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionItems_ProveedorCuentaId",
+                schema: "contabilidad",
+                table: "DetraccionItems",
+                column: "ProveedorCuentaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionItems_TipoBienCode",
+                schema: "contabilidad",
+                table: "DetraccionItems",
+                column: "TipoBienCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DetraccionItems_TipoOperacionCode",
+                schema: "contabilidad",
+                table: "DetraccionItems",
+                column: "TipoOperacionCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DocumentoCompraDetalles_AnexoTipoCode_AnexoCode",
                 schema: "contabilidad",
                 table: "DocumentoCompraDetalles",
@@ -8069,6 +13190,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "contabilidad",
                 table: "DocumentoCompraDetalles",
                 column: "UnidadMedidaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DocumentoCompraGuiasTransporte_GuiaNumber",
+                schema: "contabilidad",
+                table: "DocumentoCompraGuiasTransporte",
+                column: "GuiaNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DocumentoCompraGuiasTransporte_PlantaCode",
+                schema: "contabilidad",
+                table: "DocumentoCompraGuiasTransporte",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DocumentoCompraGuiasTransporte_TransportistaCode",
+                schema: "contabilidad",
+                table: "DocumentoCompraGuiasTransporte",
+                column: "TransportistaCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_DocumentosCompra_DocumentoOrigenComprobantePagoCode_DocumentoOrigenNumero_ProveedorCode",
@@ -8107,6 +13247,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "OrdenCompraAdministracionCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DocumentosCompra_PlantaCode_OrdenCode",
+                schema: "contabilidad",
+                table: "DocumentosCompra",
+                columns: new[] { "PlantaCode", "OrdenCode" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DocumentosCompra_ProveedorCode",
                 schema: "contabilidad",
                 table: "DocumentosCompra",
@@ -8125,6 +13271,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "TipoOperacionCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ElementosConcreto_Name",
+                schema: "facturacion",
+                table: "ElementosConcreto",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Equipos_SubCentroCostoCode",
                 schema: "mantenimiento",
                 table: "Equipos",
@@ -8138,6 +13291,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "UX_Feriados_Date",
+                schema: "rrhh",
+                table: "Feriados",
+                column: "Date",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Fletes_Name",
                 schema: "facturacion",
                 table: "Fletes",
@@ -8145,11 +13305,29 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_FletesTarifa_PlantaCode",
+                schema: "facturacion",
+                table: "FletesTarifa",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FletesTarifa_ProductoTipoCode_ProductoCode",
+                schema: "facturacion",
+                table: "FletesTarifa",
+                columns: new[] { "ProductoTipoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_FormasPagoVenta_Name",
                 schema: "facturacion",
                 table: "FormasPagoVenta",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FormulasPlanilla_TipoTrabajadorCode",
+                schema: "rrhh",
+                table: "FormulasPlanilla",
+                column: "TipoTrabajadorCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuiaDetalles_ArticuloCode",
@@ -8192,6 +13370,96 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica",
                 table: "Guias",
                 column: "VehiculoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_ClienteCode_ObraCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                columns: new[] { "ClienteCode", "ObraCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_DevolutionMotiveCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "DevolutionMotiveCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_DocumentTypeCode_Document1Number",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                columns: new[] { "DocumentTypeCode", "Document1Number" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_FleteCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "FleteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_IssueDate",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_OrdenTrabajoCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "OrdenTrabajoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_PlantCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "PlantCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_ProgramacionType_ProgramacionCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                columns: new[] { "ProgramacionType", "ProgramacionCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_Status",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_TransportistaCode_ChoferCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                columns: new[] { "TransportistaCode", "ChoferCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_TransportistaCode_VehicleType_VehicleCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                columns: new[] { "TransportistaCode", "VehicleType", "VehicleCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_UbigeoCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "UbigeoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVenta_VendedorCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVenta",
+                column: "VendedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVentaDetalle_OrdenTrabajoCode_OrdenTrabajoItem",
+                schema: "facturacion",
+                table: "GuiasRemisionVentaDetalle",
+                columns: new[] { "OrdenTrabajoCode", "OrdenTrabajoItem" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_GuiasRemisionVentaDetalle_ProductoTipoCode_ProductoCode",
+                schema: "facturacion",
+                table: "GuiasRemisionVentaDetalle",
+                columns: new[] { "ProductoTipoCode", "ProductoCode" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_HojaCorteDetalles_ProductoTipoCode_ProductoCode",
@@ -8266,6 +13534,51 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "WorkAddressUbigeoCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Horarios_TopeHorasOrdinariasCode",
+                schema: "rrhh",
+                table: "Horarios",
+                column: "TopeHorasOrdinariasCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_HorariosDias_HorarioCode_WeekDay",
+                schema: "rrhh",
+                table: "HorariosDias",
+                columns: new[] { "HorarioCode", "WeekDay" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HorariosSemanaTrabajador_HorarioCode",
+                schema: "rrhh",
+                table: "HorariosSemanaTrabajador",
+                column: "HorarioCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HorariosSemanaTrabajador_TrabajadorCode",
+                schema: "rrhh",
+                table: "HorariosSemanaTrabajador",
+                column: "TrabajadorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_HorariosSemanaTrabajador_Semana_Trabajador",
+                schema: "rrhh",
+                table: "HorariosSemanaTrabajador",
+                columns: new[] { "Year", "WeekCode", "TrabajadorCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HorariosSubAreas_HorarioCode",
+                schema: "rrhh",
+                table: "HorariosSubAreas",
+                column: "HorarioCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_HorariosSubAreas_SubAreaCode_HorarioCode",
+                schema: "rrhh",
+                table: "HorariosSubAreas",
+                columns: new[] { "SubAreaCode", "HorarioCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ImportacionDetalles_ArticuloCode",
                 schema: "logistica",
                 table: "ImportacionDetalles",
@@ -8326,10 +13639,58 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "ProveedorCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_BancoCode",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "BancoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_CancelacionCode",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "CancelacionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_ClienteCode",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_CobradorCode",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "CobradorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_DueDate",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "DueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_MonedaCode",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LetrasVenta_Status",
+                schema: "facturacion",
+                table: "LetrasVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ListasPrecios_TipoProductoCode_ProductoCode",
                 schema: "facturacion",
                 table: "ListasPrecios",
                 columns: new[] { "TipoProductoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaquinasPlanta_MaquinaCode",
+                schema: "mantenimiento",
+                table: "MaquinasPlanta",
+                column: "MaquinaCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Modulos_Code",
@@ -8361,6 +13722,13 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 filter: "[NumericCode] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_MotivosChequeRebote_Name",
+                schema: "facturacion",
+                table: "MotivosChequeRebote",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MotivosDevolucion_Code",
                 schema: "comun",
                 table: "MotivosDevolucion",
@@ -8373,6 +13741,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 table: "MotivosDevolucionArticulo",
                 column: "Code",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MotivosSolicitudNotaCredito_MotivoDevolucionCode",
+                schema: "facturacion",
+                table: "MotivosSolicitudNotaCredito",
+                column: "MotivoDevolucionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MotivosSolicitudNotaCredito_Name",
+                schema: "facturacion",
+                table: "MotivosSolicitudNotaCredito",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MotivosSolicitudNotaCredito_ParentCode",
+                schema: "facturacion",
+                table: "MotivosSolicitudNotaCredito",
+                column: "ParentCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MovimientosArticulo_ArticuloCode",
@@ -8495,6 +13882,150 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion",
                 table: "NotasCotizacionPlantilla",
                 column: "Option");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_ClienteCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_ClienteCode_ObraCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                columns: new[] { "ClienteCode", "ObraCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_DeliveryUbigeoCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "DeliveryUbigeoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_DocumentTypeCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "DocumentTypeCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_ExecutingPlantaCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "ExecutingPlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_FormaPagoVentaCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "FormaPagoVentaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_IssueDate",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_MonedaCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_MotivoDevolucionCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "MotivoDevolucionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_SolicitudCode_SolicitudYear_SolicitudMonth",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                columns: new[] { "SolicitudCode", "SolicitudYear", "SolicitudMonth" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_Status",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVenta_VendedorCode",
+                schema: "facturacion",
+                table: "NotasCreditoVenta",
+                column: "VendedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasCreditoVentaDetalle_TipoProductoCode_ProductoCode",
+                schema: "facturacion",
+                table: "NotasCreditoVentaDetalle",
+                columns: new[] { "TipoProductoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_ClienteCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_ClienteCode_ObraCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                columns: new[] { "ClienteCode", "ObraCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_DeliveryUbigeoCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "DeliveryUbigeoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_DocumentTypeCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "DocumentTypeCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_ExecutingPlantaCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "ExecutingPlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_FormaPagoVentaCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "FormaPagoVentaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_IssueDate",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_MonedaCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_Status",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVenta_VendedorCode",
+                schema: "facturacion",
+                table: "NotasDebitoVenta",
+                column: "VendedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NotasDebitoVentaDetalle_TipoProductoCode_ProductoCode",
+                schema: "facturacion",
+                table: "NotasDebitoVentaDetalle",
+                columns: new[] { "TipoProductoCode", "ProductoCode" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Obras_AnalisisVentaCode",
@@ -8725,6 +14256,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 columns: new[] { "ComprobantePagoCode", "ProveedorCode", "NumeroDocumento" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_OrdenesServicio_ComprobantePagoReferenciaCode",
+                schema: "logistica",
+                table: "OrdenesServicio",
+                column: "ComprobantePagoReferenciaCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OrdenesServicio_FormaPagoCode",
                 schema: "logistica",
                 table: "OrdenesServicio",
@@ -8741,6 +14278,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica",
                 table: "OrdenesServicio",
                 column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesServicio_MotivoDevolucionCode",
+                schema: "logistica",
+                table: "OrdenesServicio",
+                column: "MotivoDevolucionCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrdenesServicio_NotaCompraCode",
@@ -8852,6 +14395,115 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "TipoOrdenCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_ClienteCode_ObraCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                columns: new[] { "ClienteCode", "ObraCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_CotizacionNegocioCode_CotizacionYear_CotizacionMonth_CotizacionCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                columns: new[] { "CotizacionNegocioCode", "CotizacionYear", "CotizacionMonth", "CotizacionCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_CreatedAt",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_MotivoCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "MotivoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_OriginCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "OriginCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_Stage",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "Stage");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_Status",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVenta_VendedorCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVenta",
+                column: "VendedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_BankCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                column: "BankCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_DocumentType_Document1Number",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                columns: new[] { "DocumentType", "Document1Number" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_DocumentType_Document2Number",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                columns: new[] { "DocumentType", "Document2Number" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_FormaPagoVentaCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                column: "FormaPagoVentaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_Plant1Code",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                column: "Plant1Code");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobaciones_Plant2Code",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobaciones",
+                column: "Plant2Code");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaAprobacionesAnuladas_OrdenTrabajoCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaAprobacionesAnuladas",
+                column: "OrdenTrabajoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaDetalle_Item",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaDetalle",
+                column: "Item",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaDetalle_NegocioCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaDetalle",
+                column: "NegocioCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenesTrabajoVentaDetalle_ProductoTipoCode_ProductoCode",
+                schema: "facturacion",
+                table: "OrdenesTrabajoVentaDetalle",
+                columns: new[] { "ProductoTipoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OrdenServicioDetalles_ArticuloCode",
                 schema: "logistica",
                 table: "OrdenServicioDetalles",
@@ -8886,6 +14538,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica",
                 table: "OrdenServicioDetalles",
                 column: "TipoValeCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrdenServicioPedidoOrigenes_PlantaCode_PedidoCode_PedidoItemNumber",
+                schema: "logistica",
+                table: "OrdenServicioPedidoOrigenes",
+                columns: new[] { "PlantaCode", "PedidoCode", "PedidoItemNumber" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrdenServicioSalidaDetalles_ArticuloCode",
@@ -8940,6 +14598,85 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "mantenimiento",
                 table: "OTRMateriales",
                 column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagoProveedorDetalles_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                schema: "contabilidad",
+                table: "PagoProveedorDetalles",
+                columns: new[] { "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagoProveedorDetalles_PagoCode_ComprobantePagoCode_NumeroDocumento_ProveedorCode",
+                schema: "contabilidad",
+                table: "PagoProveedorDetalles",
+                columns: new[] { "PagoCode", "ComprobantePagoCode", "NumeroDocumento", "ProveedorCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_BancoCode_CuentaBancariaNumero",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                columns: new[] { "BancoCode", "CuentaBancariaNumero" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_BancoCode_NumeroCheque",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                columns: new[] { "BancoCode", "NumeroCheque" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_ClienteCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_CuentaContableCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "CuentaContableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_Estado",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "Estado");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_FechaEmision",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "FechaEmision");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_FormaPagoCancelacionCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "FormaPagoCancelacionCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_MonedaCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_PlantaCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_ProveedorCode",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "ProveedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PagosProveedor_ProveedorCuentaId",
+                schema: "contabilidad",
+                table: "PagosProveedor",
+                column: "ProveedorCuentaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PasswordResetTokens_TokenHash",
@@ -9009,6 +14746,19 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "UnidadNegocioCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_PeriodosContables_Status",
+                schema: "contabilidad",
+                table: "PeriodosContables",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PeriodosContables_Year_Month",
+                schema: "contabilidad",
+                table: "PeriodosContables",
+                columns: new[] { "Year", "Month" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_PeriodosIgv_FechaInicio",
                 schema: "comun",
                 table: "PeriodosIgv",
@@ -9029,11 +14779,176 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_ActividadCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "ActividadCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_EquipoCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "EquipoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_EspecialidadCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "EspecialidadCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_ResponsableCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "ResponsableCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_SubCentroCostoCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "SubCentroCostoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivo_SubCentroEjecutorCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivo",
+                column: "SubCentroEjecutorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivoManoObra_TrabajadorCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivoManoObra",
+                column: "TrabajadorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlanesMantenimientoPreventivoMateriales_ArticuloCode",
+                schema: "mantenimiento",
+                table: "PlanesMantenimientoPreventivoMateriales",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Plantas_Code",
                 schema: "comun",
                 table: "Plantas",
                 column: "Code",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillaAsientoLineas_AccountCode",
+                schema: "contabilidad",
+                table: "PlantillaAsientoLineas",
+                column: "AccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillaAsientoLineas_ValeTypeCode",
+                schema: "contabilidad",
+                table: "PlantillaAsientoLineas",
+                column: "ValeTypeCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillasAsiento_ComprobantePagoCode",
+                schema: "contabilidad",
+                table: "PlantillasAsiento",
+                column: "ComprobantePagoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillasAsiento_Process",
+                schema: "contabilidad",
+                table: "PlantillasAsiento",
+                column: "Process");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillasAsiento_PurchaseAccountCode",
+                schema: "contabilidad",
+                table: "PlantillasAsiento",
+                column: "PurchaseAccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PlantillasAsiento_TipoAsientoCode",
+                schema: "contabilidad",
+                table: "PlantillasAsiento",
+                column: "TipoAsientoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_articulo_param_ArticuloCode",
+                schema: "logistica",
+                table: "pln_articulo_param",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_calculo_ArticuloCode",
+                schema: "logistica",
+                table: "pln_calculo",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_pln_calculo_Corrida_Articulo",
+                schema: "logistica",
+                table: "pln_calculo",
+                columns: new[] { "CorridaId", "ArticuloCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_consumo_hist_ArticuloCode",
+                schema: "logistica",
+                table: "pln_consumo_hist",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_corrida_FiltroId",
+                schema: "logistica",
+                table: "pln_corrida",
+                column: "FiltroId");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_pln_corrida_Proceso",
+                schema: "logistica",
+                table: "pln_corrida",
+                columns: new[] { "PlantaCode", "PeriodCode", "NumeroProceso" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_filtro_Planta",
+                schema: "logistica",
+                table: "pln_filtro",
+                columns: new[] { "PlantaCode", "IsActive" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_lead_time_hist_Articulo",
+                schema: "logistica",
+                table: "pln_lead_time_hist",
+                columns: new[] { "PlantaCode", "ArticuloCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_lead_time_hist_ArticuloCode",
+                schema: "logistica",
+                table: "pln_lead_time_hist",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_log_Planta_Fecha",
+                schema: "logistica",
+                table: "pln_log",
+                columns: new[] { "PlantaCode", "Fecha" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_pln_sugerencia_ArticuloCode",
+                schema: "logistica",
+                table: "pln_sugerencia",
+                column: "ArticuloCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_pln_sugerencia_Corrida_Orden",
+                schema: "logistica",
+                table: "pln_sugerencia",
+                columns: new[] { "CorridaId", "NumeroOrden" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PreciosProducto_CurrencyCode",
+                schema: "facturacion",
+                table: "PreciosProducto",
+                column: "CurrencyCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PreciosProducto_ProductoTipoCode_ProductoCode",
@@ -9138,6 +15053,72 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "WaterCementRatioCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcreto_ElementoCode",
+                schema: "facturacion",
+                table: "ProgramacionesConcreto",
+                column: "ElementoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcreto_OrdenTrabajoCode",
+                schema: "facturacion",
+                table: "ProgramacionesConcreto",
+                column: "OrdenTrabajoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcreto_PlantCode",
+                schema: "facturacion",
+                table: "ProgramacionesConcreto",
+                column: "PlantCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcreto_ProgramDate",
+                schema: "facturacion",
+                table: "ProgramacionesConcreto",
+                column: "ProgramDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcreto_Status",
+                schema: "facturacion",
+                table: "ProgramacionesConcreto",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesConcretoDetalle_OrdenTrabajoCode_Item",
+                schema: "facturacion",
+                table: "ProgramacionesConcretoDetalle",
+                columns: new[] { "OrdenTrabajoCode", "Item" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesOtros_OrdenTrabajoCode",
+                schema: "facturacion",
+                table: "ProgramacionesOtros",
+                column: "OrdenTrabajoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesOtros_PlantCode",
+                schema: "facturacion",
+                table: "ProgramacionesOtros",
+                column: "PlantCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesOtros_ProgramDate",
+                schema: "facturacion",
+                table: "ProgramacionesOtros",
+                column: "ProgramDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesOtros_Status",
+                schema: "facturacion",
+                table: "ProgramacionesOtros",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProgramacionesOtrosDetalle_OrdenTrabajoCode_Item",
+                schema: "facturacion",
+                table: "ProgramacionesOtrosDetalle",
+                columns: new[] { "OrdenTrabajoCode", "Item" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Programas_SubmoduloId_Code",
                 schema: "admin",
                 table: "Programas",
@@ -9192,6 +15173,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica",
                 table: "ProveedorCuentas",
                 column: "ProveedorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProveedorCuentasContables_AccountingAccountCode",
+                schema: "logistica",
+                table: "ProveedorCuentasContables",
+                column: "AccountingAccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProveedorCuentasContables_MonedaCode",
+                schema: "logistica",
+                table: "ProveedorCuentasContables",
+                column: "MonedaCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProveedorDirecciones_ProveedorCode",
@@ -9257,6 +15250,26 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RentaQuintaParametros_TipoPlanillaCode",
+                schema: "rrhh",
+                table: "RentaQuintaParametros",
+                column: "TipoPlanillaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_RentaQuintaParametros_Year_TipoPlanillaCode",
+                schema: "rrhh",
+                table: "RentaQuintaParametros",
+                columns: new[] { "Year", "TipoPlanillaCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UX_RentaQuintaTramos_Year_Sequence",
+                schema: "rrhh",
+                table: "RentaQuintaTramos",
+                columns: new[] { "Year", "Sequence" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Roles_Name",
                 schema: "admin",
                 table: "Roles",
@@ -9289,11 +15302,96 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "UX_SemanasPlanilla_Year_Code",
+                schema: "rrhh",
+                table: "SemanasPlanilla",
+                columns: new[] { "Year", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Sexos_Name",
                 schema: "rrhh",
                 table: "Sexos",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_ClienteCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "ClienteCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_DocumentTypeCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "DocumentTypeCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_IssueDate",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "IssueDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_MonedaCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "MonedaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_MotivoCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "MotivoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_NegocioCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "NegocioCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_RequesterUserId",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "RequesterUserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCredito_Status",
+                schema: "facturacion",
+                table: "SolicitudesNotaCredito",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCreditoAprobaciones_Code_Year_Month",
+                schema: "facturacion",
+                table: "SolicitudesNotaCreditoAprobaciones",
+                columns: new[] { "Code", "Year", "Month" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCreditoArchivos_Code_Year_Month",
+                schema: "facturacion",
+                table: "SolicitudesNotaCreditoArchivos",
+                columns: new[] { "Code", "Year", "Month" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCreditoDetalle_Code_Year_Month_Line",
+                schema: "facturacion",
+                table: "SolicitudesNotaCreditoDetalle",
+                columns: new[] { "Code", "Year", "Month", "Line" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCreditoDetalle_TipoProductoCode_ProductoCode",
+                schema: "facturacion",
+                table: "SolicitudesNotaCreditoDetalle",
+                columns: new[] { "TipoProductoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SolicitudesNotaCreditoGuias_Code_Year_Month",
+                schema: "facturacion",
+                table: "SolicitudesNotaCreditoGuias",
+                columns: new[] { "Code", "Year", "Month" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_StockArticulos_ArticuloCode",
@@ -9313,6 +15411,26 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion",
                 table: "StockProductos",
                 columns: new[] { "TipoProductoCode", "ProductoCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "UX_SubAreasHorasAl40_SubAreaCode",
+                schema: "rrhh",
+                table: "SubAreasHorasAl40",
+                column: "SubAreaCode",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubAreasRefrigerios_TipoTrabajadorCode",
+                schema: "rrhh",
+                table: "SubAreasRefrigerios",
+                column: "TipoTrabajadorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_SubAreasRefrigerios_SubAreaCode_TipoTrabajadorCode",
+                schema: "rrhh",
+                table: "SubAreasRefrigerios",
+                columns: new[] { "SubAreaCode", "TipoTrabajadorCode" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_SubCentrosCosto_AccountingAccountCode",
@@ -9351,6 +15469,24 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 column: "CentroEjecutorCode");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SubFamiliaAnexos_AccountingAccountCode",
+                schema: "logistica",
+                table: "SubFamiliaAnexos",
+                column: "AccountingAccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubFamiliaAnexos_AccountingAttachmentTypeCode_AccountingAttachmentCode",
+                schema: "logistica",
+                table: "SubFamiliaAnexos",
+                columns: new[] { "AccountingAttachmentTypeCode", "AccountingAttachmentCode" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubFamiliaAnexos_SubFamiliaCode",
+                schema: "logistica",
+                table: "SubFamiliaAnexos",
+                column: "SubFamiliaCode");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SubFamilias_FamiliaCode",
                 schema: "logistica",
                 table: "SubFamilias",
@@ -9371,10 +15507,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_TiposCambio_Date",
+                name: "IX_TiposCambio_MonedaCode_Date",
                 schema: "comun",
                 table: "TiposCambio",
-                column: "Date",
+                columns: new[] { "MonedaCode", "Date" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -9397,6 +15533,25 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 table: "TiposHojaCorte",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TiposPago_Name",
+                schema: "facturacion",
+                table: "TiposPago",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TiposPagoCuentaContable_AccountCode",
+                schema: "facturacion",
+                table: "TiposPagoCuentaContable",
+                column: "AccountCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TiposPagoCuentaContable_MonedaCode",
+                schema: "facturacion",
+                table: "TiposPagoCuentaContable",
+                column: "MonedaCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_TiposValeArticulo_ArticuloCode",
@@ -9606,6 +15761,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "rrhh",
                 table: "trabajador_laboral",
                 column: "RegimenLaboralCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_trabajador_laboral_SubAreaCode",
+                schema: "rrhh",
+                table: "trabajador_laboral",
+                column: "SubAreaCode");
 
             migrationBuilder.CreateIndex(
                 name: "IX_trabajador_laboral_SubOcupacionCode",
@@ -9865,10 +16026,34 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 columns: new[] { "Department", "Province", "District" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_UnidadesHorometro_EquipoCode",
+                schema: "mantenimiento",
+                table: "UnidadesHorometro",
+                column: "EquipoCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UnidadesHorometro_PlantaAfectadaCode_Fecha",
+                schema: "mantenimiento",
+                table: "UnidadesHorometro",
+                columns: new[] { "PlantaAfectadaCode", "Fecha" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UnidadesNegocio_ParentCode",
                 schema: "logistica",
                 table: "UnidadesNegocio",
                 column: "ParentCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UnidadesParada_FallaCode",
+                schema: "mantenimiento",
+                table: "UnidadesParada",
+                column: "FallaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UnidadesParada_PlantaAfectadaCode_Fecha",
+                schema: "mantenimiento",
+                table: "UnidadesParada",
+                columns: new[] { "PlantaAfectadaCode", "Fecha" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Email",
@@ -9878,10 +16063,41 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Users_Login",
+                schema: "admin",
+                table: "Users",
+                column: "Login",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_SupervisorId",
+                schema: "admin",
+                table: "Users",
+                column: "SupervisorId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_TrabajadorCode",
                 schema: "admin",
                 table: "Users",
                 column: "TrabajadorCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UsuariosPlanta_PlantaCode",
+                schema: "logistica",
+                table: "UsuariosPlanta",
+                column: "PlantaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UsuariosSolicitudNotaCredito_NegocioCode_Stage",
+                schema: "facturacion",
+                table: "UsuariosSolicitudNotaCredito",
+                columns: new[] { "NegocioCode", "Stage" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UsuariosSolicitudNotaCredito_UserId",
+                schema: "facturacion",
+                table: "UsuariosSolicitudNotaCredito",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ValeDetalles_ArticuloCode",
@@ -9900,6 +16116,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica",
                 table: "ValeDetalles",
                 columns: new[] { "PlantaCode", "ValeCode", "ItemNumber" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ValeMaquinas_MaquinaCode",
+                schema: "logistica",
+                table: "ValeMaquinas",
+                column: "MaquinaCode");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ValeMaquinas_PlantaCode_MaquinaCode_Estado",
+                schema: "logistica",
+                table: "ValeMaquinas",
+                columns: new[] { "PlantaCode", "MaquinaCode", "Estado" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Vales_PlantaAfectadaCode",
@@ -9994,6 +16222,14 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "ActividadesMantenimiento",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "AfpTasas",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
                 name: "AjusteInventarioDetalles",
                 schema: "logistica");
 
@@ -10002,8 +16238,40 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "ArticuloAnexos",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "ArticuloPlantaUbicaciones",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
                 name: "ArticuloProveedor",
                 schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "AsientoContableDetalles",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "CajasChicaDetalle",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "CancelacionesVentaDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ChequesMixtosDocumentos",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ChequesVariosLineas",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "ChequesVenta",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "CierreBloqueos",
@@ -10018,16 +16286,40 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "Cobradores",
+                name: "ClientesResponsablesLetra",
                 schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "CobranzasDudosas",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ComprobantesVentaDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ConceptosAfectaciones",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "ConceptosTiposTrabajador",
+                schema: "rrhh");
 
             migrationBuilder.DropTable(
                 name: "ControlCierres",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "ControlesFijosValores",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
                 name: "ControlesVentas",
                 schema: "comun");
+
+            migrationBuilder.DropTable(
+                name: "CotizacionesAcciones",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "CotizacionesDetalle",
@@ -10050,12 +16342,32 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "CuentasBancarias",
+                name: "DetraccionDocumentos",
                 schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "DetraccionesVentaDocumentos",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "DocumentoCompraDetalles",
                 schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "DocumentoCompraGuiasTransporte",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "Feriados",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "FletesTarifa",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "FormulasPlanilla",
+                schema: "rrhh");
 
             migrationBuilder.DropTable(
                 name: "GuiaDetalles",
@@ -10066,6 +16378,18 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
+                name: "HorariosDias",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "HorariosSemanaTrabajador",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "HorariosSubAreas",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
                 name: "ImportacionDetalles",
                 schema: "logistica");
 
@@ -10074,12 +16398,28 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "LetrasVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "ListasPrecios",
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
+                name: "MaquinasPlanta",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "MotivosDia",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
                 name: "MovimientosArticulo",
                 schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "NoAfectosRetencion",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "NotaIngresoDetalles",
@@ -10087,6 +16427,14 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "NotasCotizacionPlantilla",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "NotasCreditoVentaDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "NotasDebitoVentaDetalle",
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
@@ -10098,7 +16446,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "OrdenServicioDetalles",
+                name: "OrdenesTrabajoVentaAprobaciones",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesTrabajoVentaAprobacionesAnuladas",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "OrdenServicioPedidoOrigenes",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10118,8 +16474,16 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "mantenimiento");
 
             migrationBuilder.DropTable(
+                name: "PagoProveedorDetalles",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
                 name: "PasswordResetTokens",
                 schema: "admin");
+
+            migrationBuilder.DropTable(
+                name: "PeriodosContables",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "PeriodosIgv",
@@ -10130,7 +16494,59 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "admin");
 
             migrationBuilder.DropTable(
+                name: "PlanesMantenimientoPreventivoManoObra",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "PlanesMantenimientoPreventivoMateriales",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "PlantillaAsientoLineas",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "pln_articulo_param",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_calculo",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_config",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_consumo_hist",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_formula_parametro",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_lead_time_hist",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_log",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_sugerencia",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
                 name: "PreciosProducto",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ProgramacionesConcretoDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ProgramacionesOtrosDetalle",
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
@@ -10142,7 +16558,7 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "ProveedorCuentas",
+                name: "ProveedorCuentasContables",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10152,6 +16568,14 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "RefreshTokens",
                 schema: "admin");
+
+            migrationBuilder.DropTable(
+                name: "RentaQuintaParametros",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "RentaQuintaTramos",
+                schema: "rrhh");
 
             migrationBuilder.DropTable(
                 name: "ResponsablesObra",
@@ -10166,6 +16590,26 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "SemanasPlanilla",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "SolicitudesNotaCreditoAprobaciones",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "SolicitudesNotaCreditoArchivos",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "SolicitudesNotaCreditoDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "SolicitudesNotaCreditoGuias",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "StockArticulos",
                 schema: "logistica");
 
@@ -10174,12 +16618,28 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
-                name: "TiposAsiento",
-                schema: "contabilidad");
+                name: "SubAreasHorasAl40",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "SubAreasRefrigerios",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "SubFamiliaAnexos",
+                schema: "logistica");
 
             migrationBuilder.DropTable(
                 name: "TiposCambio",
                 schema: "comun");
+
+            migrationBuilder.DropTable(
+                name: "TiposConcepto",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "TiposPagoCuentaContable",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "TiposValeArticulo",
@@ -10262,12 +16722,32 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "rrhh");
 
             migrationBuilder.DropTable(
+                name: "UnidadesHorometro",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "UnidadesParada",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "UsuariosPlanta",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "UsuariosSolicitudNotaCredito",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "ValeDetalles",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "Vehiculos",
-                schema: "facturacion");
+                name: "ValeMaquinas",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "VariablesPlanilla",
+                schema: "rrhh");
 
             migrationBuilder.DropTable(
                 name: "AjustesInventario",
@@ -10276,6 +16756,38 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "RangosAprobacion",
                 schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "ArticuloUbicaciones",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "AsientosContables",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "CajasChica",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "ChequesVarios",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "MotivosChequeRebote",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "GuiasRemisionVentaDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Conceptos",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "ControlesFijos",
+                schema: "rrhh");
 
             migrationBuilder.DropTable(
                 name: "CotizacionesMetradoResumen",
@@ -10290,12 +16802,16 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "Anexos",
+                name: "DetraccionItems",
                 schema: "contabilidad");
 
             migrationBuilder.DropTable(
-                name: "DocumentosCompra",
-                schema: "contabilidad");
+                name: "ComprobantesVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "DetraccionesVenta",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "Guias",
@@ -10310,11 +16826,27 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "CancelacionesVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "NotaIngresos",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "NotasCreditoVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "NotasDebitoVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "OrdenCompraDetalles",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "OrdenServicioDetalles",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10322,20 +16854,52 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "OrdenesServicio",
-                schema: "logistica");
+                name: "DocumentosCompra",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
-                name: "Maquinas",
-                schema: "mantenimiento");
+                name: "PagosProveedor",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "Permissions",
                 schema: "admin");
 
             migrationBuilder.DropTable(
+                name: "PlanesMantenimientoPreventivo",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "PlantillasAsiento",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "pln_formula_opcion",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_corrida",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "ProgramacionesConcreto",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ProgramacionesOtros",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "TiposPlanilla",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
                 name: "Roles",
                 schema: "admin");
+
+            migrationBuilder.DropTable(
+                name: "Anexos",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "TiposContrato",
@@ -10344,10 +16908,6 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "TiposExtensionContrato",
                 schema: "rrhh");
-
-            migrationBuilder.DropTable(
-                name: "Bancos",
-                schema: "comun");
 
             migrationBuilder.DropTable(
                 name: "TiposCuenta",
@@ -10411,6 +16971,10 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "RegimenesLaborales",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "SubAreas",
                 schema: "rrhh");
 
             migrationBuilder.DropTable(
@@ -10482,8 +17046,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "rrhh");
 
             migrationBuilder.DropTable(
-                name: "ChoferesVentas",
-                schema: "facturacion");
+                name: "Fallas",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "Maquinas",
+                schema: "mantenimiento");
 
             migrationBuilder.DropTable(
                 name: "Niveles",
@@ -10494,28 +17062,28 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "GuiasRemisionVenta",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesTrabajoVentaDetalle",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
                 name: "AlturasLosa",
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
                 name: "Cotizaciones",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Cotizaciones",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "OrdenesCompraAdministracion",
-                schema: "logistica");
+                name: "Detracciones",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "Conductores",
                 schema: "logistica");
-
-            migrationBuilder.DropTable(
-                name: "MotivosDevolucion",
-                schema: "comun");
 
             migrationBuilder.DropTable(
                 name: "Vehiculos",
@@ -10526,11 +17094,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
-                name: "Importaciones",
-                schema: "logistica");
+                name: "Cobradores",
+                schema: "facturacion");
 
             migrationBuilder.DropTable(
-                name: "MotivosDevolucionArticulo",
+                name: "TiposPago",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Importaciones",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10538,11 +17110,19 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "SolicitudesNotaCredito",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesCompra",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
                 name: "Articulos",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "OrdenesCompra",
+                name: "OrdenesServicio",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10550,7 +17130,19 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "OrdenesServicioSalida",
+                name: "OrdenesCompraAdministracion",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "CuentasBancarias",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "FormasPagoCancelacion",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "ProveedorCuentas",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10558,7 +17150,31 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "admin");
 
             migrationBuilder.DropTable(
-                name: "TransportistasVentas",
+                name: "TiposAsiento",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
+                name: "pln_formula_concepto",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "pln_filtro",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "ElementosConcreto",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "TopesHorasOrdinarias",
+                schema: "rrhh");
+
+            migrationBuilder.DropTable(
+                name: "Vehiculos",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesTrabajoVenta",
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
@@ -10566,27 +17182,15 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
-                name: "Fletes",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Negocios",
-                schema: "comun");
-
-            migrationBuilder.DropTable(
-                name: "Obras",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Tecnicos",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Vendedores",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
                 name: "Transportistas",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "MotivosSolicitudNotaCredito",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "TiposCompra",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10603,6 +17207,22 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "UnidadesMedida",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesServicioSalida",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "OrdenesTrabajo",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "TiposPedido",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "TiposVale",
                 schema: "logistica");
 
             migrationBuilder.DropTable(
@@ -10626,26 +17246,6 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
-                name: "Proveedores",
-                schema: "logistica");
-
-            migrationBuilder.DropTable(
-                name: "TiposCompra",
-                schema: "logistica");
-
-            migrationBuilder.DropTable(
-                name: "OrdenesTrabajo",
-                schema: "mantenimiento");
-
-            migrationBuilder.DropTable(
-                name: "TiposPedido",
-                schema: "logistica");
-
-            migrationBuilder.DropTable(
-                name: "TiposVale",
-                schema: "logistica");
-
-            migrationBuilder.DropTable(
                 name: "Tramites",
                 schema: "logistica");
 
@@ -10654,8 +17254,28 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "logistica");
 
             migrationBuilder.DropTable(
+                name: "Bancos",
+                schema: "comun");
+
+            migrationBuilder.DropTable(
+                name: "Proveedores",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
                 name: "Submodulos",
                 schema: "admin");
+
+            migrationBuilder.DropTable(
+                name: "ChoferesVentas",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Cotizaciones",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "MotivosDevolucion",
+                schema: "comun");
 
             migrationBuilder.DropTable(
                 name: "AtributosConcreto",
@@ -10682,20 +17302,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "facturacion");
 
             migrationBuilder.DropTable(
-                name: "AnalisisVentas",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Clientes",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "TiposValorizacion",
-                schema: "facturacion");
-
-            migrationBuilder.DropTable(
-                name: "Users",
-                schema: "admin");
+                name: "MotivosDevolucionArticulo",
+                schema: "logistica");
 
             migrationBuilder.DropTable(
                 name: "Familias",
@@ -10738,6 +17346,70 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "admin");
 
             migrationBuilder.DropTable(
+                name: "TransportistasVentas",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Fletes",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Negocios",
+                schema: "comun");
+
+            migrationBuilder.DropTable(
+                name: "Obras",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Tecnicos",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Vendedores",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "ObjetosActividad",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "VerbosActividad",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "SubCentrosCosto",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "CentrosEjecutores",
+                schema: "mantenimiento");
+
+            migrationBuilder.DropTable(
+                name: "AnalisisVentas",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Clientes",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "TiposValorizacion",
+                schema: "facturacion");
+
+            migrationBuilder.DropTable(
+                name: "Users",
+                schema: "admin");
+
+            migrationBuilder.DropTable(
+                name: "CentrosCosto",
+                schema: "logistica");
+
+            migrationBuilder.DropTable(
+                name: "CuentasContables",
+                schema: "contabilidad");
+
+            migrationBuilder.DropTable(
                 name: "SegmentosVentas",
                 schema: "facturacion");
 
@@ -10762,20 +17434,20 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                 schema: "rrhh");
 
             migrationBuilder.DropTable(
-                name: "ObjetosActividad",
-                schema: "mantenimiento");
+                name: "Plantas",
+                schema: "comun");
 
             migrationBuilder.DropTable(
-                name: "VerbosActividad",
-                schema: "mantenimiento");
+                name: "Monedas",
+                schema: "comun");
 
             migrationBuilder.DropTable(
-                name: "SubCentrosCosto",
-                schema: "logistica");
+                name: "TiposAnexo",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
-                name: "CentrosEjecutores",
-                schema: "mantenimiento");
+                name: "TiposCuentaContable",
+                schema: "contabilidad");
 
             migrationBuilder.DropTable(
                 name: "EstadosCiviles",
@@ -10792,30 +17464,6 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "Ubigeos",
                 schema: "comun");
-
-            migrationBuilder.DropTable(
-                name: "CentrosCosto",
-                schema: "logistica");
-
-            migrationBuilder.DropTable(
-                name: "CuentasContables",
-                schema: "contabilidad");
-
-            migrationBuilder.DropTable(
-                name: "Plantas",
-                schema: "comun");
-
-            migrationBuilder.DropTable(
-                name: "Monedas",
-                schema: "comun");
-
-            migrationBuilder.DropTable(
-                name: "TiposAnexo",
-                schema: "contabilidad");
-
-            migrationBuilder.DropTable(
-                name: "TiposCuentaContable",
-                schema: "contabilidad");
         }
     }
 }
