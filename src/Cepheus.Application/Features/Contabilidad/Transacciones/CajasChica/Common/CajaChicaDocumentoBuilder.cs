@@ -9,12 +9,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
 {
     /// <summary>
     /// Documento de compra de una línea de caja chica, tal como lo creaba el legacy (co_exporta_cajachica_doc_compras y
-    /// ue_set_btn_crear_docs): una línea de detalle, unidad NIN, forma de pago 01 y origen caja chica.
+    /// ue_set_btn_crear_docs): una línea de detalle, unidad NI (el legacy asignaba 'NIN' a una columna char(2): quedaba 'NI'), forma de pago 01 y origen caja chica.
     /// </summary>
     public static class CajaChicaDocumentoBuilder
     {
         public const string FormaPago = "01";
-        public const string UnidadMedida = "NIN";
+        public const string UnidadMedida = "NI";
 
         public static async Task<DocumentoCompra> BuildAsync(
             IUnitOfWork uow, CajaChica caja, CajaChicaDetalle d, int diasFormaPago, string asientoCodigo,

@@ -85,6 +85,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
             var nombre = AsientoNotaIngresoRules.Truncate(proveedor.LegalName, AsientoNotaIngresoRules.DescripcionLineaMax);
             var item = 0;
             string? plantaUltima = null;
+            string? tipoUltimoDocumento = null;
             PlantillaAsientoLinea? lineaTotal = null;
 
             foreach (var tl in plantilla.Lines.OrderBy(l => l.Order))
@@ -104,6 +105,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                             }
 
                             plantaUltima = provision.PlantaCode;
+                            tipoUltimoDocumento = linea.ComprobantePagoCode;
                             asiento.Detalles.Add(NuevaLinea(
                                 asiento, ++item, tl, naturaleza, Math.Abs(linea.PagoSol),
                                 provision.PlantaCode, provision.CuentaContableCode,
@@ -145,7 +147,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                             asiento.Detalles.Add(NuevaLinea(
                                 asiento, ++item, tl, tl.Nature, pago.RetencionSol,
                                 plantaUltima ?? pago.PlantaCode, cuentaRetencion, null, null,
-                                nombre, pago.NumeroComprobanteRetencion, null, plantaUltima ?? pago.PlantaCode));
+                                nombre, pago.NumeroComprobanteRetencion, tipoUltimoDocumento, plantaUltima ?? pago.PlantaCode));
                         }
                         break;
 
@@ -178,7 +180,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor
                             asiento, ++item, tl, tl.Nature, pago.TotalSol,
                             pago.PlantaCode, pago.CuentaContableCode.Trim(), anexoTipo, anexoCode,
                             nombre, string.IsNullOrWhiteSpace(pago.NumeroCheque) ? null : pago.NumeroCheque.Trim(),
-                            null, pago.PlantaCode));
+                            tipoUltimoDocumento, pago.PlantaCode));
                         break;
                 }
             }

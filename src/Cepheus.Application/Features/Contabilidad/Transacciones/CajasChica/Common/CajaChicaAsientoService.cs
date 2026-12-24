@@ -1,4 +1,4 @@
-using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Comunes.TiposCambio.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIngreso.Common;
@@ -180,6 +180,53 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
             if (aplicarDestinos)
             {
                 await AsientoDestinoGenerator.ApplyAsync(uow, asiento, cancellationToken);
+            }
+            else
+            {
+                // Legacy co_asirev_cajachica: copia las líneas 42/46 de la provisión (ya consolidadas por
+                // cuenta + anexo + documento + planta) y cierra con UNA sola línea de contrapartida fija
+                // (10210101) por la diferencia, con la glosa del asiento y sin documento ni anexo.
+                var fijas = plantilla.Lines
+                    .Where(l => l.AccountSource == OrigenCuentaAsiento.Fija && l.AnnexSource == OrigenAnexoAsiento.Ninguno
+                                && !string.IsNullOrWhiteSpace(l.AccountCode))
+                    .Select(l => l.AccountCode!.Trim())
+                    .ToHashSet(StringComparer.Ordinal);
+
+                var todas = asiento.Detalles.OrderBy(d => d.ItemNumber).ToList();
+                var lineasFijas = todas.Where(d => fijas.Contains(d.CuentaContableCode?.Trim() ?? "")).ToList();
+                var normales = todas.Except(lineasFijas).ToList();
+
+                var consolidadas = new List<AsientoContableDetalle>();
+                foreach (var g in normales.GroupBy(d => (
+                    Cuenta: d.CuentaContableCode?.Trim(), Tipo: d.AnexoTipoCode?.Trim(), Anexo: d.AnexoCode?.Trim(),
+                    Doc: d.NumeroDocumento?.Trim(), Planta: d.PlantaCode?.Trim(), Nat: d.CargoSol > 0)))
+                {
+                    var primero = g.First();
+                    primero.CargoSol = g.Sum(x => x.CargoSol);
+                    primero.AbonoSol = g.Sum(x => x.AbonoSol);
+                    consolidadas.Add(primero);
+                }
+
+                asiento.Detalles.Clear();
+                var orden = 0;
+                foreach (var d in consolidadas.OrderBy(d => d.ItemNumber))
+                {
+                    d.ItemNumber = ++orden;
+                    asiento.Detalles.Add(d);
+                }
+
+                foreach (var grupo in lineasFijas.GroupBy(d => d.CuentaContableCode?.Trim()))
+                {
+                    var neto = grupo.Sum(d => d.CargoSol) - grupo.Sum(d => d.AbonoSol);
+                    var linea = grupo.First();
+                    linea.CargoSol = neto > 0 ? neto : 0m;
+                    linea.AbonoSol = neto < 0 ? -neto : 0m;
+                    linea.NumeroDocumento = null;
+                    linea.ComprobantePagoCode = null;
+                    linea.Descripcion = AsientoNotaIngresoRules.Truncate(descripcion, AsientoNotaIngresoRules.DescripcionLineaMax);
+                    linea.ItemNumber = ++orden;
+                    asiento.Detalles.Add(linea);
+                }
             }
 
             AsientoCuadre.EnsureBalanced(asiento);

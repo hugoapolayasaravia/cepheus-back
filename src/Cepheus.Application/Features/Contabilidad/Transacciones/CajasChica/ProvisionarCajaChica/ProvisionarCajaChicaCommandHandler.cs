@@ -14,7 +14,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Pro
     {
         /// <summary>Forma de pago y unidad de medida con las que el legacy generaba los documentos de caja chica.</summary>
         private const string FormaPagoCajaChica = "01";
-        private const string UnidadMedidaCajaChica = "NIN";
+        private const string UnidadMedidaCajaChica = "NI";
 
         private readonly IUnitOfWork _uow;
 
