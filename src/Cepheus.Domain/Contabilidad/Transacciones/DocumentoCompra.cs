@@ -99,6 +99,9 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
         public decimal IgvExteriorSol { get; set; }
         public decimal TotalSol { get; set; }
 
+        /// <summary>Total en dólares (legacy TotalD_dco). Solo documentos en USD; 0 en soles.</summary>
+        public decimal TotalDol { get; set; }
+
         public string Glosa { get; set; } = default!;
 
         public OrigenDocumentoCompra Origen { get; set; } = OrigenDocumentoCompra.Contabilidad;
@@ -141,6 +144,12 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
         public DateTime FechaVencimiento { get; set; }
 
         public decimal PagadoSol { get; set; }
+
+        /// <summary>Pagado en dólares (legacy PagadoD_dco).</summary>
+        public decimal PagadoDol { get; set; }
+
+        /// <summary>Columna calculada en BD (TotalDol - PagadoDol).</summary>
+        public decimal PendienteDol { get; private set; }
         public DateTime? FechaCancelacion { get; set; }
         /// <summary>Columna calculada en BD (TotalSol - PagadoSol).</summary>
         public decimal PendienteSol { get; private set; }

@@ -123,6 +123,10 @@ namespace Cepheus.Domain.Facturacion.Maestros
         public string? FormaPagoVentaCode { get; set; }
         public FormaPagoVenta? FormaPagoVenta { get; set; }
 
+        /// <summary>Cuadrante de reparto de la obra (legacy mobras.codigo_cua). Se actualiza al grabar una programación.</summary>
+        public string? CuadranteCode { get; set; }
+        public CuadranteZona? Cuadrante { get; set; }
+
         /// <summary>Pendiente de FK real: Cobrador aún no existe como tabla.</summary>
         public string CobradorCode { get; set; } = default!;
 

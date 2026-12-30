@@ -40,7 +40,10 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Transac
             builder.Property(x => x.PagarA).IsRequired().HasMaxLength(150);
             builder.Property(x => x.Glosa).IsRequired().HasMaxLength(200);
 
+            builder.Property(x => x.MonedaCode).IsRequired().HasColumnType("char(3)").HasDefaultValue("PEN");
+            builder.Property(x => x.TipoCambio).IsRequired().HasColumnType("decimal(18,4)").HasDefaultValue(1m);
             builder.Property(x => x.TotalSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.TotalDol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
 
             builder.Property(x => x.AsientoCancelacionCode).HasColumnType("char(13)");
             builder.Property(x => x.AsientoAnulacionCode).HasColumnType("char(13)");
@@ -84,6 +87,9 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Transac
             builder.Property(x => x.Descripcion).IsRequired().HasMaxLength(100);
             builder.Property(x => x.Fecha).IsRequired().HasColumnType("date");
             builder.Property(x => x.MontoSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.MontoDol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.TipoCambio).IsRequired().HasColumnType("decimal(18,4)").HasDefaultValue(0m);
+            builder.Property(x => x.DiferenciaSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
 
             builder.Property(x => x.ComprobantePagoCode).IsRequired().HasColumnType("char(2)").HasDefaultValue("00");
             builder.Property(x => x.NumeroDocumento).HasColumnType("char(15)");

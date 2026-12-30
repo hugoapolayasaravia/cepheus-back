@@ -1,4 +1,5 @@
 ﻿using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.Common;
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.PagosProveedor.Common;
 using Cepheus.Domain.Contabilidad.Enum;
@@ -27,10 +28,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     public class GenerarAsientoChequeVarioCommandHandler : IRequestHandler<GenerarAsientoChequeVarioCommand, ChequeVarioResponse>
     {
         private readonly IUnitOfWork _uow;
+        private readonly IChequeMixtoSettings _settings;
 
-        public GenerarAsientoChequeVarioCommandHandler(IUnitOfWork uow)
+        public GenerarAsientoChequeVarioCommandHandler(IUnitOfWork uow, IChequeMixtoSettings settings)
         {
             _uow = uow;
+            _settings = settings;
         }
 
         public async Task<ChequeVarioResponse> Handle(GenerarAsientoChequeVarioCommand request, CancellationToken cancellationToken)
@@ -67,7 +70,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                         throw new InvalidOperationException($"Cheque {code} no registra líneas ... Reintente ...");
                     }
 
-                    cheque.TotalSol = cheque.Lineas.Sum(l => l.MontoSol);
+                    ChequeVarioRules.Totalizar(cheque);
                     if (cheque.TotalSol <= 0)
                     {
                         throw new InvalidOperationException("El total debe ser mayor a cero.");
@@ -109,24 +112,35 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                         {
                             // Legacy ue_set_btn_cancelar: pagado = total y estado cancelado.
                             doc.PagadoSol = doc.TotalSol;
+                            doc.PagadoDol = doc.TotalDol;
                             doc.Estado = EstadoDocumentoCompra.Cancelado;
                             doc.FechaCancelacion = cheque.FechaEmision.Date;
                         }
                         else
                         {
                             // Legacy ue_set_btn_cancelar4x: suma lo pagado; cancelado si cubre el pendiente.
-                            if (linea.MontoSol > doc.PendienteSol)
+                            var enDolares = ChequeVarioRules.EsDolar(doc.MonedaCode) && doc.TotalDol > 0;
+                            if (enDolares ? linea.MontoDol > doc.PendienteDol : linea.MontoSol > doc.PendienteSol)
                             {
                                 throw new InvalidOperationException(
-                                    $"Monto pagado mayor que monto pendiente del documento {tdo} {num} ... {doc.PendienteSol:0.00} ...");
+                                    $"Monto pagado mayor que monto pendiente del documento {tdo} {num} ... " +
+                                    (enDolares ? $"US$ {doc.PendienteDol:0.00}" : $"S/ {doc.PendienteSol:0.00}") + " ...");
                             }
 
-                            PagoProveedorRecalculator.ApplyDocumentBalance(doc, 0m, linea.MontoSol, cheque.FechaEmision);
+                            ChequeVarioRules.AplicarPagoDocumento(doc, linea.MontoSol, linea.MontoDol, cheque.FechaEmision);
                         }
                     }
 
-                    var asiento = await AsientoChequeVarioGenerator.BuildAsync(_uow, cheque, ct);
+                    var asiento = await AsientoChequeVarioGenerator.BuildAsync(_uow, cheque, _settings, ct);
                     cheque.AsientoCancelacionCode = asiento.Codigo;
+
+                    // Legacy com_sp_upd_detraccion_asi (indicador 1): el lote anexado guarda el asiento del cheque.
+                    var lotes = await _uow.Contabilidad.Transacciones.Detracciones.Query()
+                        .Where(d => d.ChequeCode == code).ToListAsync(ct);
+                    foreach (var lote in lotes)
+                    {
+                        lote.AsientoCode = asiento.Codigo;
+                    }
 
                     await _uow.SaveChangesAsync(ct);
                     return true;

@@ -31,6 +31,12 @@ public partial class ApplicationDbContext
     public DbSet<TipoHojaCorte> TiposHojaCorte => Set<TipoHojaCorte>();
     public DbSet<MotivoSolicitudNotaCredito> MotivosSolicitudNotaCredito => Set<MotivoSolicitudNotaCredito>();
     public DbSet<ElementoConcreto> ElementosConcreto => Set<ElementoConcreto>();
+    public DbSet<FrecuenciaDespacho> FrecuenciasDespacho => Set<FrecuenciaDespacho>();
+    public DbSet<CoordinadorDespacho> CoordinadoresDespacho => Set<CoordinadorDespacho>();
+    public DbSet<CuadranteZona> CuadrantesZona => Set<CuadranteZona>();
+    public DbSet<CuadranteZonaPlanta> CuadrantesZonaPlanta => Set<CuadranteZonaPlanta>();
+    public DbSet<TipoBomba> TiposBomba => Set<TipoBomba>();
+    public DbSet<BombaConcreto> BombasConcreto => Set<BombaConcreto>();
     public DbSet<MotivoChequeRebote> MotivosChequeRebote => Set<MotivoChequeRebote>();
     public DbSet<TipoPago> TiposPago => Set<TipoPago>();
 }

@@ -1,3 +1,4 @@
+using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Common;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Comunes.TiposCambio.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIngreso.Common;
@@ -87,6 +88,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.CajasChica.Com
                 AsientoProvisionCode = asientoCodigo,
                 PagadoSol = 0
             };
+            documento.TotalDol = await DocumentoCompraTotalsCalculator.CalcularTotalDolAsync(uow, documento, ct);
 
             documento.Detalles.Add(new DocumentoCompraDetalle
             {

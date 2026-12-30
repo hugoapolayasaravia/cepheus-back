@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosCompra.Common;
+using System.Data;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Maestros.PeriodosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
@@ -393,6 +394,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIn
                 DocumentoOrigenNumero = origenNumero,
                 PagadoSol = 0
             };
+            documento.TotalDol = await DocumentoCompraTotalsCalculator.CalcularTotalDolAsync(uow, documento, ct);
 
             var lineas = ni.Detalles.OrderBy(d => d.ItemNumber).ToList();
             var acumulado = 0m;

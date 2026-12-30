@@ -35,6 +35,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.UpdateT
                 CuentaContable = string.IsNullOrWhiteSpace(request.CuentaContable) ? null : request.CuentaContable!.Trim(),
                 Tipo = string.IsNullOrWhiteSpace(request.Tipo) ? null : request.Tipo!.Trim(),
                 Porcentaje = request.Porcentaje,
+                PlantaCode = string.IsNullOrWhiteSpace(request.PlantaCode) ? null : request.PlantaCode.Trim().ToUpperInvariant(),
 
                 IsActive = current.IsActive,
                 CreatedAt = current.CreatedAt,

@@ -81,6 +81,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.C
         public decimal TotalSol { get; set; }
         public int StatusCode { get; set; }
         public string Status => ((EstadoDetraccion)StatusCode).ToString();
+        public string? CreatedBy { get; set; }
     }
 
     public static class DetraccionMapper
@@ -97,7 +98,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.C
                 ProcessDate = d.CreatedAt,
                 DepositDate = d.DepositDate,
                 TotalSol = d.TotalSol,
-                StatusCode = (int)d.Status
+                StatusCode = (int)d.Status,
+                CreatedBy = d.CreatedBy
             };
 
         public static readonly Expression<Func<DetraccionDocumento, DetraccionDocumentoResponse>> ToDocumento = d =>

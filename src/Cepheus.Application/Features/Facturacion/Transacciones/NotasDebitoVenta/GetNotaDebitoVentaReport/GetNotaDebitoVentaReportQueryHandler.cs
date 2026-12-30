@@ -24,6 +24,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
 
             var nota = await _uow.Facturacion.Transacciones.NotasDebitoVenta.Query()
                 .AsNoTracking()
+                .Include(n => n.Planta)
                 .Include(n => n.Cliente).ThenInclude(c => c.Ubigeo)
                 .Include(n => n.DeliveryUbigeo)
                 .Include(n => n.Details).ThenInclude(d => d.Producto).ThenInclude(p => p.Unit)
@@ -40,6 +41,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
             return new NotaDebitoVentaReportResponse
             {
                 PlantaCode = nota.PlantaCode,
+                PlantaName = nota.Planta.Name,
+                PlantaLegalName = nota.Planta.LegalName,
+                PlantaAddress = string.IsNullOrWhiteSpace(nota.Planta.AddressComplement) ? nota.Planta.Address : $"{nota.Planta.Address} {nota.Planta.AddressComplement}",
                 Number = nota.Number,
                 IssueDate = nota.IssueDate,
                 ClienteCode = nota.ClienteCode,
@@ -53,6 +57,8 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
                 {
                     "01" => "FAC",
                     "03" => "BOL",
+                    "10" => "LET",
+                    "11" => "CHE",
                     _ => null
                 },
                 DocumentNumber = nota.DocumentNumber,

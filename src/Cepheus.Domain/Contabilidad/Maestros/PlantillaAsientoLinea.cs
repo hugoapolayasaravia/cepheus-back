@@ -51,6 +51,9 @@ namespace Cepheus.Domain.Contabilidad.Maestros
         /// Solo DetalleVale: tipo de vale al que aplica la línea (por ejemplo "TRA" = transferencia). Las líneas sin tipo
         /// son las generales: se usan para los vales cuyo tipo no tiene una línea propia.
         /// </summary>
+        /// <summary>Planilla: tipo de trabajador de la línea; vacío = línea general.</summary>
+        public string? WorkerTypeCode { get; set; }
+
         public string? ValeTypeCode { get; set; }
         public TipoVale? ValeType { get; set; }
 

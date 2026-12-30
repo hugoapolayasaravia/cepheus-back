@@ -149,6 +149,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContab
                 d.AsientoProvisionCode = null;
             }
 
+            // RRHH: la semana de planilla queda sin asiento.
+            foreach (var cierre in await uow.Rrhh.Transacciones.PlanillaCierres.Query()
+                         .Where(x => x.AsientoContable == codigo).ToListAsync(cancellationToken))
+            {
+                cierre.AsientoContable = null;
+            }
+
             return asiento;
         }
     }

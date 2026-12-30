@@ -34,7 +34,16 @@ public sealed class ProgramacionConcretoResponse
     public string? DeliveryAddress { get; set; }
     public string? ResponsibleName { get; set; }
     public string? ResponsiblePhone { get; set; }
+    public string? ResponsiblePosition { get; set; }
     public string? VendedorCode { get; set; }
+
+    public string? FrequencyCode { get; set; }
+    public int? FrequencyMinutes { get; set; }
+    public string? CoordinatorCode { get; set; }
+    public string? CoordinatorName { get; set; }
+    public string? CuadranteCode { get; set; }
+    public string? CuadranteReference { get; set; }
+    public decimal? CuadranteDistanceKm { get; set; }
 
     public DateTime ProgramDate { get; set; }
     public string ProgramTime { get; set; } = default!;
@@ -74,13 +83,19 @@ public sealed class ProgramacionConcretoListadoResponse
     public string ObraCode { get; set; } = default!;
     public string ObraName { get; set; } = default!;
     public string? VendedorCode { get; set; }
+    public string? VendedorName { get; set; }
+    public string? Address { get; set; }
     public string PlantCode { get; set; } = default!;
     public string? PlantName { get; set; }
     public string ElementoName { get; set; } = default!;
     public string? ProductoName { get; set; }
     public decimal Quantity { get; set; }
+
+    /// <summary>M3 aprobados (cantidad_cre) de la línea de concreto de la OT.</summary>
+    public decimal ApprovedQuantity { get; set; }
     public decimal DeliveredQuantity { get; set; }
     public decimal BalanceQuantity { get; set; }
+    public int? FrequencyMinutes { get; set; }
     public string? PumpCode { get; set; }
     public byte? Support { get; set; }
     public bool RequiresLabService { get; set; }

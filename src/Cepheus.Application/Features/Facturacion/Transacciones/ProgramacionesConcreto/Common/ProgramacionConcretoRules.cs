@@ -117,6 +117,72 @@ public static class ProgramacionConcretoRules
             throw new InvalidOperationException($"El elemento {elementoCode} está inactivo.");
         }
 
+        var frequencyCode = OrdenTrabajoVentaRules.NormalizeFixed(f.FrequencyCode, 2);
+
+        var frequency = await uow.Facturacion.Catalogos.FrecuenciasDespacho.Query().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Code == frequencyCode, ct)
+            ?? throw new KeyNotFoundException($"La frecuencia {frequencyCode} no existe.");
+
+        if (!frequency.IsActive)
+        {
+            throw new InvalidOperationException($"La frecuencia {frequencyCode} está inactiva.");
+        }
+
+        var coordinatorCode = OrdenTrabajoVentaRules.NormalizeFixed(f.CoordinatorCode, 5);
+
+        var coordinator = await uow.Facturacion.Catalogos.CoordinadoresDespacho.Query().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Code == coordinatorCode, ct)
+            ?? throw new KeyNotFoundException($"El coordinador {coordinatorCode} no existe.");
+
+        if (!coordinator.IsActive)
+        {
+            throw new InvalidOperationException($"El coordinador {coordinatorCode} está inactivo.");
+        }
+
+        var cuadranteCode = (f.CuadranteCode ?? string.Empty).Trim().ToUpperInvariant();
+
+        if (cuadranteCode.Length == 0)
+        {
+            throw new InvalidOperationException("Cuadrante no registrado. Verificar...");
+        }
+
+        var cuadrante = await uow.Facturacion.Catalogos.CuadrantesZona.Query().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Code == cuadranteCode, ct)
+            ?? throw new KeyNotFoundException($"El cuadrante {cuadranteCode} no existe.");
+
+        if (!cuadrante.IsActive)
+        {
+            throw new InvalidOperationException($"El cuadrante {cuadranteCode} está inactivo.");
+        }
+
+        // PB: actualiza el cuadrante de la obra y los datos del responsable (dw_9).
+        var ot = await uow.Facturacion.Transacciones.OrdenesTrabajoVenta.Query().AsNoTracking()
+            .Where(o => o.Code == p.OrdenTrabajoCode)
+            .Select(o => new { o.ClienteCode, o.ObraCode })
+            .FirstAsync(ct);
+
+        var obra = await uow.Facturacion.Maestros.Obras.Query()
+            .FirstAsync(o => o.ClienteCode == ot.ClienteCode && o.Code == ot.ObraCode, ct);
+
+        obra.CuadranteCode = cuadranteCode;
+
+        if (!string.IsNullOrWhiteSpace(f.ResponsibleName))
+        {
+            var responsable = await uow.Facturacion.Catalogos.ResponsablesObra.Query()
+                .Where(r => r.ClienteCode == ot.ClienteCode && r.ObraCode == ot.ObraCode)
+                .OrderBy(r => r.Code)
+                .FirstOrDefaultAsync(ct);
+
+            if (responsable is not null)
+            {
+                responsable.Name = f.ResponsibleName.Trim();
+                responsable.Phone = (f.ResponsiblePhone ?? string.Empty).Trim();
+                responsable.Position = (f.ResponsiblePosition ?? string.Empty).Trim();
+            }
+        }
+
+        p.FrequencyCode = frequencyCode;
+        p.CoordinatorCode = coordinatorCode;
         p.ProgramDate = f.ProgramDate.Date;
         p.ProgramTime = f.ProgramTime.Trim();
         p.PlantCode = plantCode;

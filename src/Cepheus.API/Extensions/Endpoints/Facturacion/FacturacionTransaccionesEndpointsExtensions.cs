@@ -17,6 +17,7 @@ public static class FacturacionTransaccionesEndpointsExtensions
         app.MapSolicitudesNotaCreditoEndpoints();
         app.MapOrdenesTrabajoVentaEndpoints();
         app.MapProgramacionesConcretoEndpoints();
+        app.MapProgramacionesApoyoEndpoints();
         app.MapProgramacionesOtrosEndpoints();
         app.MapGuiasRemisionVentaEndpoints();
         app.MapComprobantesVentaEndpoints();

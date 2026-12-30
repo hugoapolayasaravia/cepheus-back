@@ -150,6 +150,7 @@ public sealed class GetProgramacionesOtrosPaginatedQueryHandler
             BalanceQuantity = quantity - delivered,
             Lines = p.Detalles.Count,
             TransportObservations = p.TransportObservations,
+            BrickKilnNumber = p.BrickKilnNumber,
             Status = p.Status
         };
     }

@@ -9,6 +9,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.D
         string Period,
         string LotNumber,
         string ProveedorCode,
-        int ItemNumber
+        int ItemNumber,
+        bool CanManageAll = false
     ) : IRequest<DetraccionResponse>;
 }

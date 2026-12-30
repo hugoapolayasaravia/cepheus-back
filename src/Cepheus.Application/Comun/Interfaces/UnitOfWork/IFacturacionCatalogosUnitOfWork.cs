@@ -28,6 +28,11 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<TipoHojaCorte> TiposHojaCorte { get; }
         IRepository<MotivoSolicitudNotaCredito> MotivosSolicitudNotaCredito { get; }
         IRepository<ElementoConcreto> ElementosConcreto { get; }
+        IRepository<FrecuenciaDespacho> FrecuenciasDespacho { get; }
+        IRepository<CoordinadorDespacho> CoordinadoresDespacho { get; }
+        IRepository<CuadranteZona> CuadrantesZona { get; }
+        IRepository<TipoBomba> TiposBomba { get; }
+        IRepository<BombaConcreto> BombasConcreto { get; }
         IRepository<MotivoChequeRebote> MotivosChequeRebote { get; }
         IRepository<TipoPago> TiposPago { get; }
     }

@@ -16,6 +16,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
         public TipoContabilidad AccountingType { get; set; }
         public string? ValeTypeCode { get; set; }
         public string? CurrencyCode { get; set; }
+        public string? WorkerTypeCode { get; set; }
     }
 
     public class PlantillaAsientoResponse
@@ -27,6 +28,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
         public string? PurchaseAccountCode { get; set; }
         public string? ComprobantePagoCode { get; set; }
         public string? DescriptionText { get; set; }
+        public string? PlantaCode { get; set; }
         public bool IsActive { get; set; }
         public List<PlantillaAsientoLineaResponse> Lines { get; set; } = new();
         public DateTime CreatedAt { get; set; }

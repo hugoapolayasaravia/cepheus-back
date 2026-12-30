@@ -1,4 +1,4 @@
-﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces;
 
 namespace Cepheus.Infrastructure.Services
 {
@@ -8,5 +8,7 @@ namespace Cepheus.Infrastructure.Services
     public class ReportSettings : IReportSettings
     {
         public string CompanyName { get; set; } = "Cepheus";
+        public string CompanyRuc { get; set; } = "";
+        public string EmployerRegistry { get; set; } = "";
     }
 }

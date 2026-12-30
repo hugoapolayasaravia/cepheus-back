@@ -22,6 +22,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
         {
             for (var attempt = 1; ; attempt++)
             {
+                await ChequeVarioRules.EnsureNumeroDisponibleAsync(
+                    _uow, request.BancoCode, request.CuentaBancariaNumero, request.NumeroCheque, request.NumeroControl,
+                    cancellationToken);
                 var cheque = new ChequeVario
                 {
                     Code = await ChequeVarioRules.NextCodeAsync(_uow, cancellationToken),

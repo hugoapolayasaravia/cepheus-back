@@ -8,6 +8,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.CreateT
         int NumeroItem,
         string? CuentaContable,
         string? Tipo,
-        decimal Porcentaje
+        decimal Porcentaje,
+        string? PlantaCode = null
     ) : IRequest<TrabajadorContableResponse>;
 }

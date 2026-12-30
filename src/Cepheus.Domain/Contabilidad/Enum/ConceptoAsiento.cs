@@ -47,7 +47,14 @@
         /// <summary>Diferencia de cambio a favor (lo que falta al Haber para cuadrar). Solo CancelacionVenta; solo si es mayor a 0.</summary>
         DiferenciaCambioGanancia = 18,
         /// <summary>Diferencia de cambio en contra (lo que falta al Debe para cuadrar). Solo CancelacionVenta; solo si es mayor a 0.</summary>
-        DiferenciaCambioPerdida = 19
+        DiferenciaCambioPerdida = 19,
+
+        // Planilla semanal
+        PlanillaIngreso = 20,
+        PlanillaDescuento = 21,
+        PlanillaAporteGasto = 22,
+        PlanillaAportePorPagar = 23,
+        PlanillaNeto = 24
 
 
 

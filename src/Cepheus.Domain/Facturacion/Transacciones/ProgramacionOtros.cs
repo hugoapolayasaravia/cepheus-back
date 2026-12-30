@@ -34,6 +34,9 @@ namespace Cepheus.Domain.Facturacion.Transacciones
 
         public string? TransportObservations { get; set; }
 
+        /// <summary>Correlativo de ladrillera (legacy Otros.numero_lad, char(5)); se asigna por planta desde la pantalla.</summary>
+        public string? BrickKilnNumber { get; set; }
+
         public EstadoProgramacion Status { get; set; } = EstadoProgramacion.Pendiente;
 
         public ICollection<ProgramacionOtrosDetalle> Detalles { get; set; } = new List<ProgramacionOtrosDetalle>();

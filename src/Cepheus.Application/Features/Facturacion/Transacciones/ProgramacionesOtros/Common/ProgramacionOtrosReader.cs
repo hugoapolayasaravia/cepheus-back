@@ -70,6 +70,7 @@ public static class ProgramacionOtrosReader
             PlantCode = p.PlantCode,
             PlantName = p.Planta.Name,
             TransportObservations = p.TransportObservations,
+            BrickKilnNumber = p.BrickKilnNumber,
             Status = p.Status,
             Quantity = lines.Sum(l => l.Quantity),
             DeliveredQuantity = lines.Sum(l => l.DeliveredQuantity),

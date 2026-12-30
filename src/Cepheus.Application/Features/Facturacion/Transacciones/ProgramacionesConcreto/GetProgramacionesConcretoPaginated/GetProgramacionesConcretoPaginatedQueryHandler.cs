@@ -28,13 +28,37 @@ public sealed class GetProgramacionesConcretoPaginatedQueryHandler
         GetProgramacionesConcretoPaginatedQuery r,
         CancellationToken ct)
     {
-        IQueryable<ProgramacionConcreto> query = _uow.Facturacion.Transacciones.ProgramacionesConcreto
+        var query = BuildQuery(_uow, r);
+
+        var sortDesc = r.SortDesc ?? true;
+
+        var sorted = string.IsNullOrWhiteSpace(r.SortBy)
+            ? query.OrderByDescending(x => x.ProgramDate).ThenByDescending(x => x.ProgramTime).ThenByDescending(x => x.Code)
+            : query.ApplySort(r.SortBy, sortDesc);
+
+        var paged = await sorted.ToPagedResultAsync(r.PageNumber ?? 1, r.PageSize ?? 10, ct);
+
+        return new PagedResult<ProgramacionConcretoListadoResponse>
+        {
+            Items = paged.Items.Select(Map).ToList(),
+            TotalCount = paged.TotalCount,
+            PageNumber = paged.PageNumber,
+            PageSize = paged.PageSize
+        };
+    }
+
+    /// <summary>Filtros de ges_programacion_ordenTrabajo (los usa también la exportación del reporte).</summary>
+    internal static IQueryable<ProgramacionConcreto> BuildQuery(IUnitOfWork uow, GetProgramacionesConcretoPaginatedQuery r)
+    {
+        IQueryable<ProgramacionConcreto> query = uow.Facturacion.Transacciones.ProgramacionesConcreto
             .Query().AsNoTracking()
             .Include(x => x.Planta)
             .Include(x => x.Elemento)
+            .Include(x => x.Frequency)
             .Include(x => x.Detalles)
             .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Cliente)
             .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Obra)
+            .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Vendedor)
             .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Detalles).ThenInclude(d => d.Producto);
 
         var pro = Filter(r.pro);
@@ -113,24 +137,10 @@ public sealed class GetProgramacionesConcretoPaginatedQueryHandler
             }
         }
 
-        var sortDesc = r.SortDesc ?? true;
-
-        var sorted = string.IsNullOrWhiteSpace(r.SortBy)
-            ? query.OrderByDescending(x => x.ProgramDate).ThenByDescending(x => x.ProgramTime).ThenByDescending(x => x.Code)
-            : query.ApplySort(r.SortBy, sortDesc);
-
-        var paged = await sorted.ToPagedResultAsync(r.PageNumber ?? 1, r.PageSize ?? 10, ct);
-
-        return new PagedResult<ProgramacionConcretoListadoResponse>
-        {
-            Items = paged.Items.Select(Map).ToList(),
-            TotalCount = paged.TotalCount,
-            PageNumber = paged.PageNumber,
-            PageSize = paged.PageSize
-        };
+        return query;
     }
 
-    private static ProgramacionConcretoListadoResponse Map(ProgramacionConcreto p)
+    internal static ProgramacionConcretoListadoResponse Map(ProgramacionConcreto p)
     {
         var ot = p.OrdenTrabajo;
 
@@ -154,13 +164,17 @@ public sealed class GetProgramacionesConcretoPaginatedQueryHandler
             ObraCode = ot.ObraCode,
             ObraName = ot.Obra.Description,
             VendedorCode = ot.VendedorCode,
+            VendedorName = ot.Vendedor?.Name,
+            Address = string.IsNullOrWhiteSpace(ot.Obra.DeliveryAddress) ? ot.Obra.Address : ot.Obra.DeliveryAddress,
             PlantCode = p.PlantCode,
             PlantName = p.Planta.Name,
             ElementoName = p.Elemento.Name,
             ProductoName = concrete.Ot?.Producto.Name,
             Quantity = quantity,
+            ApprovedQuantity = concrete.Ot?.ApprovedQuantity ?? 0m,
             DeliveredQuantity = delivered,
             BalanceQuantity = quantity - delivered,
+            FrequencyMinutes = p.Frequency?.Minutes,
             PumpCode = pump?.PumpCode,
             Support = pump?.Support,
             RequiresLabService = p.RequiresLabService,

@@ -25,6 +25,8 @@
         /// </summary>
         Cliente = 5,
         /// <summary>El tipo y código de anexo de la línea del asiento de provisión del documento cancelado (solo PagoDocumento).</summary>
-        AnexoProvisionDocumento = 6
+        AnexoProvisionDocumento = 6,
+        /// <summary>Planilla: anexo del concepto, solo si la cuenta exige tipo de anexo.</summary>
+        ConceptoTrabajador = 7
     }
 }

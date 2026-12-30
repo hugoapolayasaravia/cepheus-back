@@ -5,6 +5,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
 {
     public record CreateChequeVarioCommand(
         DateTime FechaEmision,
+        string MonedaCode,
         string BancoCode,
         string CuentaBancariaNumero,
         string? NumeroCheque,

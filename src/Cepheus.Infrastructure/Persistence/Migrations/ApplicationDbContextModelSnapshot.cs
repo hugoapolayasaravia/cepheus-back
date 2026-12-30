@@ -1756,6 +1756,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PlantaCode")
+                        .HasColumnType("char(2)");
+
                     b.Property<int>("Process")
                         .HasColumnType("int");
 
@@ -1855,6 +1858,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("ValeTypeCode")
+                        .HasColumnType("char(3)");
+
+                    b.Property<string>("WorkerTypeCode")
                         .HasColumnType("char(3)");
 
                     b.HasKey("TemplateCode", "Order");
@@ -2305,6 +2311,12 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("MonedaCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(3)")
+                        .HasDefaultValue("PEN");
+
                     b.Property<string>("NumeroCheque")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -2330,6 +2342,16 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<decimal>("TipoCambio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,4)")
+                        .HasDefaultValue(1m);
+
+                    b.Property<decimal>("TotalDol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(24,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<decimal>("TotalSol")
                         .ValueGeneratedOnAdd()
@@ -2396,11 +2418,21 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<decimal>("DiferenciaSol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(24,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("date");
 
                     b.Property<int>("Item")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("MontoDol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(24,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<decimal>("MontoSol")
                         .ValueGeneratedOnAdd()
@@ -2412,6 +2444,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ProveedorCode")
                         .HasColumnType("char(5)");
+
+                    b.Property<decimal>("TipoCambio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,4)")
+                        .HasDefaultValue(0m);
 
                     b.HasKey("Id");
 
@@ -2698,6 +2735,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<int>("Origen")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("PagadoDol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(24,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<decimal>("PagadoSol")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(24,2)")
@@ -2707,6 +2749,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(24,2)")
                         .HasDefaultValue(0m);
+
+                    b.Property<decimal>("PendienteDol")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("decimal(24,2)")
+                        .HasComputedColumnSql("[TotalDol] - [PagadoDol]");
 
                     b.Property<decimal>("PendienteSol")
                         .ValueGeneratedOnAddOrUpdate()
@@ -2745,6 +2792,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<string>("TipoOperacionCode")
                         .HasMaxLength(2)
                         .HasColumnType("char(2)");
+
+                    b.Property<decimal>("TotalDol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(24,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<decimal>("TotalSol")
                         .ValueGeneratedOnAdd()
@@ -3384,6 +3436,47 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("AtributosConcreto", "facturacion");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.BombaConcreto", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TipoBombaCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("TipoBombaCode");
+
+                    b.ToTable("BombasConcreto", "facturacion");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CategoriaProducto", b =>
                 {
                     b.Property<string>("Code")
@@ -3469,6 +3562,112 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ClasificacionesCliente", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CoordinadorDespacho", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("CoordinadoresDespacho", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CuadranteZona", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("UbigeoCode")
+                        .HasColumnType("char(6)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("CuadrantesZona", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CuadranteZonaPlanta", b =>
+                {
+                    b.Property<string>("CuadranteCode")
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("PlantCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<decimal>("DistanceKm")
+                        .HasColumnType("decimal(9,3)");
+
+                    b.HasKey("CuadranteCode", "PlantCode");
+
+                    b.HasIndex("PlantCode");
+
+                    b.ToTable("CuadrantesZonaPlanta", "facturacion");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.ElementoConcreto", b =>
@@ -3674,6 +3873,44 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("FormasPagoVenta", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.FrecuenciaDespacho", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("char(2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("FrecuenciasDespacho", "facturacion");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.ListaPrecio", b =>
@@ -4139,6 +4376,46 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("TiposBien", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.TipoBomba", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("char(2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("TiposBomba", "facturacion");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.TipoCliente", b =>
@@ -4872,6 +5149,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("CreditLimit")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("CuadranteCode")
+                        .HasColumnType("varchar(4)");
+
                     b.Property<string>("DeliveryAddress")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -4979,6 +5259,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.HasIndex("CobradorCode");
 
                     b.HasIndex("CreditCurrencyCode");
+
+                    b.HasIndex("CuadranteCode");
 
                     b.HasIndex("DeliveryUbigeoCode");
 
@@ -7686,6 +7968,65 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("GuiasRemisionVentaDetalle", "facturacion");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.GuiaRemisionVentaTiempos", b =>
+                {
+                    b.Property<string>("GuiaNumber")
+                        .HasColumnType("char(10)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<TimeOnly?>("PlantArrival")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PlantDeparture")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PourEnd")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PourStart")
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("ReferenceGuiaNumber")
+                        .HasColumnType("char(10)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Turn")
+                        .IsRequired()
+                        .HasColumnType("char(1)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<TimeOnly?>("WorkArrival")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("WorkDeparture")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("GuiaNumber");
+
+                    b.ToTable("GuiasRemisionVentaTiempos", "facturacion");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.HojaCorte", b =>
                 {
                     b.Property<string>("Year")
@@ -8985,10 +9326,82 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("OrdenesTrabajoVentaDetalle", "facturacion");
                 });
 
-            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcreto", b =>
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.OrdenTrabajoVentaSaldo", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("OriginCode")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<string>("ProductoCode")
+                        .IsRequired()
+                        .HasColumnType("char(4)");
+
+                    b.Property<string>("ProductoTipoCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("ProgramacionCode")
+                        .HasColumnType("char(8)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SaldoOrdenTrabajoCode")
+                        .IsRequired()
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OriginCode");
+
+                    b.HasIndex("SaldoOrdenTrabajoCode");
+
+                    b.ToTable("OrdenesTrabajoVentaSaldos", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionBomba", b =>
                 {
                     b.Property<string>("Code")
                         .HasColumnType("char(8)");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ClienteCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<string>("CoordinatorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -8999,6 +9412,109 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ElementoCode")
                         .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("EstimatedDuration")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<string>("EstimatedEnd")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<string>("FrequencyCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("ObraCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(650)
+                        .HasColumnType("nvarchar(650)");
+
+                    b.Property<DateTime>("ProgramDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("ProgramTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("PumpCode")
+                        .IsRequired()
+                        .HasColumnType("varchar(6)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Supports")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tubes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Turn")
+                        .IsRequired()
+                        .HasColumnType("char(1)");
+
+                    b.Property<string>("UbigeoCode")
+                        .HasColumnType("char(6)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<decimal>("Volume")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("CoordinatorCode");
+
+                    b.HasIndex("ElementoCode");
+
+                    b.HasIndex("FrequencyCode");
+
+                    b.HasIndex("ProgramDate");
+
+                    b.HasIndex("PumpCode");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ClienteCode", "ObraCode");
+
+                    b.ToTable("ProgramacionesBomba", "facturacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcreto", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("char(8)");
+
+                    b.Property<string>("CoordinatorCode")
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("ElementoCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("FrequencyCode")
                         .HasColumnType("char(2)");
 
                     b.Property<string>("OrdenTrabajoCode")
@@ -9043,7 +9559,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Code");
 
+                    b.HasIndex("CoordinatorCode");
+
                     b.HasIndex("ElementoCode");
+
+                    b.HasIndex("FrequencyCode");
 
                     b.HasIndex("OrdenTrabajoCode");
 
@@ -9109,10 +9629,81 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("ProgramacionesConcretoDetalle", "facturacion");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcretoTiemposBomba", b =>
+                {
+                    b.Property<string>("ProgramacionCode")
+                        .HasColumnType("char(8)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<TimeOnly?>("PlantArrival")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PlantDeparture")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PumpingEnd")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("PumpingStart")
+                        .HasColumnType("time(0)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<TimeOnly?>("SetupEnd")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("SetupStart")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("TeardownEnd")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("TeardownStart")
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("Turn")
+                        .IsRequired()
+                        .HasColumnType("char(1)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<TimeOnly?>("WorkArrival")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeOnly?>("WorkDeparture")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("ProgramacionCode");
+
+                    b.ToTable("ProgramacionesConcretoTiemposBomba", "facturacion");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionOtros", b =>
                 {
                     b.Property<string>("Code")
                         .HasColumnType("char(8)");
+
+                    b.Property<string>("BrickKilnNumber")
+                        .HasColumnType("char(5)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -19717,6 +20308,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Property<int>("NumeroItem")
                         .HasColumnType("int");
 
+                    b.Property<string>("PlantaCode")
+                        .HasColumnType("char(2)");
+
                     b.Property<decimal>("Porcentaje")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(7,4)")
@@ -20912,6 +21506,98 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.ToTable("trabajador_vacacion", "rrhh");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.AsistenciaDia", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<TimeSpan?>("AdjustedEntry")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeSpan?>("AdjustedExit")
+                        .HasColumnType("time(0)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("DiscountDinner")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DiscountLunch")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeSpan?>("EarlyEntryAuthorized")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeSpan?>("EntryMark")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeSpan?>("ExitMark")
+                        .HasColumnType("time(0)");
+
+                    b.Property<bool>("ForceScheduledExit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCompensated")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRestPermission")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LateToleranceMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MotivoDiaCode")
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("OvertimeDiscountMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajadorCode", "Date")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AsistenciaDias_Trabajador_Fecha");
+
+                    b.HasIndex("Year", "WeekCode");
+
+                    b.ToTable("AsistenciaDias", "rrhh");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.HorarioSemanaTrabajador", b =>
                 {
                     b.Property<int>("Id")
@@ -20966,6 +21652,465 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_HorariosSemanaTrabajador_Semana_Trabajador");
 
                     b.ToTable("HorariosSemanaTrabajador", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.HorasSemanaTrabajador", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("CompensatedHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("DaysWorked")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Dominical")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OrdinaryHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Overtime25Hours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Overtime35Hours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Overtime40Hours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("RestHolidayHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajadorCode");
+
+                    b.HasIndex("Year", "WeekCode", "TrabajadorCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_HorasSemanaTrabajador_Semana_Trabajador");
+
+                    b.ToTable("HorasSemanaTrabajador", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaCierre", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AsientoContable")
+                        .HasColumnType("char(13)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TipoTrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Year", "WeekCode", "TipoTrabajadorCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanillaCierres_Semana_Tipo");
+
+                    b.ToTable("PlanillaCierres", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaConceptoFormula", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConceptoCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("FormulaCode")
+                        .HasColumnType("char(3)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TipoTrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<string>("TrabajadorCode")
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TipoTrabajadorCode", "TrabajadorCode", "ConceptoCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanillaConceptosFormulas_Tipo_Trabajador_Concepto");
+
+                    b.ToTable("PlanillaConceptosFormulas", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaLinea", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ConceptoCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<int>("PlanillaTrabajadorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanillaTrabajadorId", "ConceptoCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanillasTrabajadorLineas_Planilla_Concepto");
+
+                    b.ToTable("PlanillasTrabajadorLineas", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaNovedad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Year", "WeekCode", "TrabajadorCode", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanillaNovedades_Semana_Trabajador_Codigo");
+
+                    b.ToTable("PlanillaNovedades", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaTrabajador", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AfpCode")
+                        .HasColumnType("char(3)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<decimal>("Horas25")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Horas35")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Horas40")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("HorasDescanso")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("HorasOrdinarias")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Neto")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("SueldoBasico")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("TipoTrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<decimal>("TotalAportes")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalDescuentos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TotalIngresos")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajadorCode");
+
+                    b.HasIndex("Year", "WeekCode", "TrabajadorCode")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PlanillasTrabajador_Semana_Trabajador");
+
+                    b.ToTable("PlanillasTrabajador", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.Prestamo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("char(3)");
+
+                    b.Property<string>("TrabajadorCode")
+                        .IsRequired()
+                        .HasColumnType("char(5)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrabajadorCode", "Numero")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Prestamos_Trabajador_Numero");
+
+                    b.ToTable("Prestamos", "rrhh");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PrestamoCuota", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ACuenta")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<bool>("Descontada")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnPlanilla")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PrestamoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("WeekCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrestamoId", "Numero");
+
+                    b.HasIndex("Year", "WeekCode");
+
+                    b.ToTable("PrestamosCuotas", "rrhh");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Administracion.PasswordResetToken", b =>
@@ -21720,6 +22865,36 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("SegmentoVentas");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.BombaConcreto", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.TipoBomba", "TipoBomba")
+                        .WithMany("Bombas")
+                        .HasForeignKey("TipoBombaCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TipoBomba");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CuadranteZonaPlanta", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.CuadranteZona", "Cuadrante")
+                        .WithMany("Plantas")
+                        .HasForeignKey("CuadranteCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Comunes.Planta", "Planta")
+                        .WithMany()
+                        .HasForeignKey("PlantCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cuadrante");
+
+                    b.Navigation("Planta");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.FleteTarifa", b =>
                 {
                     b.HasOne("Cepheus.Domain.Facturacion.Catalogos.Flete", "Flete")
@@ -21984,6 +23159,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.CuadranteZona", "Cuadrante")
+                        .WithMany()
+                        .HasForeignKey("CuadranteCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Cepheus.Domain.Comunes.Ubigeo", "DeliveryUbigeo")
                         .WithMany()
                         .HasForeignKey("DeliveryUbigeoCode")
@@ -22013,6 +23193,8 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("CreditCurrency");
+
+                    b.Navigation("Cuadrante");
 
                     b.Navigation("DeliveryUbigeo");
 
@@ -22709,6 +23891,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.GuiaRemisionVentaTiempos", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Transacciones.GuiaRemisionVenta", "Guia")
+                        .WithOne()
+                        .HasForeignKey("Cepheus.Domain.Facturacion.Transacciones.GuiaRemisionVentaTiempos", "GuiaNumber")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Guia");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.HojaCorte", b =>
                 {
                     b.HasOne("Cepheus.Domain.Facturacion.Maestros.Cliente", "Cliente")
@@ -23177,13 +24370,89 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Producto");
                 });
 
-            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcreto", b =>
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.OrdenTrabajoVentaSaldo", b =>
                 {
+                    b.HasOne("Cepheus.Domain.Facturacion.Transacciones.OrdenTrabajoVenta", null)
+                        .WithMany()
+                        .HasForeignKey("OriginCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Transacciones.OrdenTrabajoVenta", null)
+                        .WithMany()
+                        .HasForeignKey("SaldoOrdenTrabajoCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionBomba", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Maestros.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Rrhh.Maestros.Trabajador", "Coordinator")
+                        .WithMany()
+                        .HasForeignKey("CoordinatorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Cepheus.Domain.Facturacion.Catalogos.ElementoConcreto", "Elemento")
                         .WithMany()
                         .HasForeignKey("ElementoCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.FrecuenciaDespacho", "Frequency")
+                        .WithMany()
+                        .HasForeignKey("FrequencyCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.BombaConcreto", "Pump")
+                        .WithMany()
+                        .HasForeignKey("PumpCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Maestros.Obra", "Obra")
+                        .WithMany()
+                        .HasForeignKey("ClienteCode", "ObraCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("Coordinator");
+
+                    b.Navigation("Elemento");
+
+                    b.Navigation("Frequency");
+
+                    b.Navigation("Obra");
+
+                    b.Navigation("Pump");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcreto", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.CoordinadorDespacho", "Coordinator")
+                        .WithMany()
+                        .HasForeignKey("CoordinatorCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.ElementoConcreto", "Elemento")
+                        .WithMany()
+                        .HasForeignKey("ElementoCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Cepheus.Domain.Facturacion.Catalogos.FrecuenciaDespacho", "Frequency")
+                        .WithMany()
+                        .HasForeignKey("FrequencyCode")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Cepheus.Domain.Facturacion.Transacciones.OrdenTrabajoVenta", "OrdenTrabajo")
                         .WithMany()
@@ -23197,7 +24466,11 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Coordinator");
+
                     b.Navigation("Elemento");
+
+                    b.Navigation("Frequency");
 
                     b.Navigation("OrdenTrabajo");
 
@@ -23219,6 +24492,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("OrdenTrabajoDetalle");
+
+                    b.Navigation("Programacion");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcretoTiemposBomba", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcreto", "Programacion")
+                        .WithOne()
+                        .HasForeignKey("Cepheus.Domain.Facturacion.Transacciones.ProgramacionConcretoTiemposBomba", "ProgramacionCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Programacion");
                 });
@@ -26270,6 +27554,17 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Trabajador");
                 });
 
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.AsistenciaDia", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Maestros.Trabajador", "Trabajador")
+                        .WithMany()
+                        .HasForeignKey("TrabajadorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trabajador");
+                });
+
             modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.HorarioSemanaTrabajador", b =>
                 {
                     b.HasOne("Cepheus.Domain.Rrhh.Catalogos.Horario", "Horario")
@@ -26287,6 +27582,59 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("Horario");
 
                     b.Navigation("Trabajador");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.HorasSemanaTrabajador", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Maestros.Trabajador", "Trabajador")
+                        .WithMany()
+                        .HasForeignKey("TrabajadorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trabajador");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaLinea", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Transacciones.PlanillaTrabajador", null)
+                        .WithMany("Lineas")
+                        .HasForeignKey("PlanillaTrabajadorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaTrabajador", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Maestros.Trabajador", "Trabajador")
+                        .WithMany()
+                        .HasForeignKey("TrabajadorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trabajador");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.Prestamo", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Maestros.Trabajador", "Trabajador")
+                        .WithMany()
+                        .HasForeignKey("TrabajadorCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trabajador");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PrestamoCuota", b =>
+                {
+                    b.HasOne("Cepheus.Domain.Rrhh.Transacciones.Prestamo", "Prestamo")
+                        .WithMany("Cuotas")
+                        .HasForeignKey("PrestamoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Prestamo");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Administracion.Modulo", b =>
@@ -26361,6 +27709,16 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Cepheus.Domain.Contabilidad.Transacciones.PagoProveedor", b =>
                 {
                     b.Navigation("Detalles");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.CuadranteZona", b =>
+                {
+                    b.Navigation("Plantas");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.TipoBomba", b =>
+                {
+                    b.Navigation("Bombas");
                 });
 
             modelBuilder.Entity("Cepheus.Domain.Facturacion.Catalogos.TipoPago", b =>
@@ -26577,6 +27935,16 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                     b.Navigation("ManoObra");
 
                     b.Navigation("Materiales");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.PlanillaTrabajador", b =>
+                {
+                    b.Navigation("Lineas");
+                });
+
+            modelBuilder.Entity("Cepheus.Domain.Rrhh.Transacciones.Prestamo", b =>
+                {
+                    b.Navigation("Cuotas");
                 });
 #pragma warning restore 612, 618
         }

@@ -11,7 +11,8 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
     /// (no documentos de compra) y se abona a la cuenta contable del banco. Cabecera.
     ///
     /// Legacy: dbo.RCheCompras con tipo_che = '4' y Codigo_prv = '' (sin proveedor), detalle en dbo.DCheVarios.
-    /// Todo en soles (sin dólares ni tipo de cambio).
+    /// Puede ser en soles o dólares (RCheCompras.Moneda_che / tipcambio_che / TotalDol_che): en dólares el total en soles
+    /// es round(Σ dólares × tipo de cambio del cheque, 2) y la diferencia contra las líneas va a diferencia de cambio.
     ///
     ///   Codigo_che -> Code | NumCheque_che -> NumeroCheque | NroControl_che -> NumeroControl
     ///   Codigo_ban + numero_cta -> BancoCode + CuentaBancariaNumero | FecEmision_che -> FechaEmision
@@ -43,7 +44,14 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
         public string PagarA { get; set; } = string.Empty;
         public string Glosa { get; set; } = string.Empty;
 
+        /// <summary>Moneda del cheque: PEN o USD (debe coincidir con la moneda de la cuenta bancaria).</summary>
+        public string MonedaCode { get; set; } = "PEN";
+
+        /// <summary>Tipo de cambio venta de la fecha de emisión (1 si es soles).</summary>
+        public decimal TipoCambio { get; set; } = 1m;
+
         public decimal TotalSol { get; set; }
+        public decimal TotalDol { get; set; }
 
         public string? AsientoCancelacionCode { get; set; }
         public string? AsientoAnulacionCode { get; set; }

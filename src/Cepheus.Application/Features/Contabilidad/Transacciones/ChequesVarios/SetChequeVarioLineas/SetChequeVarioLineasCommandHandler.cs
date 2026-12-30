@@ -12,9 +12,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     ///   - cuenta de 8 dígitos registrada; si la cuenta tiene tipo de anexo el anexo es obligatorio y debe existir;
     ///   - fecha de la línea: no mayor a la fecha del cheque ni a la de proceso, período abierto;
     ///   - cuentas 42/46 con documento (tipo distinto de 00): el documento debe existir para ese proveedor (anexo),
-    ///     estar Pendiente, tener asiento de provisión, la cuenta debe ser la por pagar del proveedor y el monto no
-    ///     puede superar el saldo pendiente;
-    ///   - el total del cheque es la suma de las líneas.
+    ///     estar Pendiente, tener asiento de provisión, la cuenta debe ser la por pagar del proveedor (soles o dólares
+    ///     según la moneda del documento) y el monto no puede superar el saldo pendiente (en dólares si el documento
+    ///     es en dólares);
+    ///   - montos: se digita soles o dólares y el otro se calcula con el tipo de cambio venta de la fecha de la línea
+    ///     (obligatorio si el cheque o el documento son en dólares); la diferencia de la línea es soles − dólares × TC del
+    ///     cheque (solo cheques en dólares);
+    ///   - totales del cheque (ad_act_cheques_varios): ver ChequeVarioRules.Totalizar.
     /// </summary>
     public class SetChequeVarioLineasCommandHandler : IRequestHandler<SetChequeVarioLineasCommand, ChequeVarioResponse>
     {
@@ -35,9 +39,10 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 
             ChequeVarioRules.EnsureEditable(cheque);
+            await ChequeVarioRules.EnsureSinDetraccionesAsync(_uow, cheque.Code, cancellationToken);
 
             var nuevas = new List<ChequeVarioLinea>();
-            var acumuladoDocumento = new Dictionary<string, decimal>();
+            var acumuladoDocumento = new Dictionary<string, (decimal Sol, decimal Dol)>();
             var item = 0;
 
             foreach (var input in request.Lineas)
@@ -90,11 +95,17 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
 
                 await ChequeVarioRules.EnsurePeriodOpenAsync(_uow, fecha, cancellationToken);
 
+                var tcLinea = await ChequeVarioRules.ResolverTipoCambioVentaAsync(_uow, fecha, false, cancellationToken);
+                var chequeEnDolares = ChequeVarioRules.EsDolar(cheque.MonedaCode);
+                var docEnDolares = false;
+
                 var tdo = string.IsNullOrWhiteSpace(input.ComprobantePagoCode)
                     ? ChequeVarioRules.SinDocumento
                     : input.ComprobantePagoCode.Trim();
                 var numeroDoc = string.IsNullOrWhiteSpace(input.NumeroDocumento) ? null : input.NumeroDocumento.Trim();
                 var proveedor = string.IsNullOrWhiteSpace(input.ProveedorCode) ? null : input.ProveedorCode.Trim();
+                string? claveDoc = null;
+                decimal docPendienteSol = 0m, docPendienteDol = 0m;
 
                 if (tdo != ChequeVarioRules.SinDocumento && numeroDoc is null)
                 {
@@ -126,29 +137,62 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                             $"{etiqueta}: Asiento de provision del documento de compra no registrado ... verificar ...");
                     }
 
-                    if (doc.MonedaCode != ChequeVarioRules.MonedaBase)
+                    docEnDolares = ChequeVarioRules.EsDolar(doc.MonedaCode);
+                    if (docEnDolares && doc.TotalDol <= 0)
                     {
-                        throw new InvalidOperationException($"{etiqueta}: el documento no está en soles.");
+                        throw new InvalidOperationException(
+                            $"{etiqueta}: el documento en dólares no registra su total en US$ ... verificar ...");
                     }
 
+                    var monedaDoc = docEnDolares ? ChequeVarioRules.MonedaDolar : ChequeVarioRules.MonedaBase;
                     var cuentaProveedor = await ProveedorCuentaPorPagarResolver.ResolverAsync(
-                        _uow, prv, ChequeVarioRules.MonedaBase, cancellationToken);
+                        _uow, prv, monedaDoc, cancellationToken);
                     if (cuentaProveedor.Trim() != cuentaCode)
                     {
                         throw new InvalidOperationException(
-                            $"{etiqueta}: Cuenta contable no coincide con cuenta del proveedor ... SOLES");
+                            $"{etiqueta}: Cuenta contable no coincide con cuenta del proveedor ... {(docEnDolares ? "DOLARES" : "SOLES")}");
                     }
 
-                    var clave = $"{tdo}|{numeroDoc}|{prv}";
-                    var acumulado = acumuladoDocumento.GetValueOrDefault(clave) + input.MontoSol;
-                    acumuladoDocumento[clave] = acumulado;
-                    if (acumulado > doc.PendienteSol)
+                    docPendienteSol = doc.PendienteSol;
+                    docPendienteDol = doc.PendienteDol;
+                    claveDoc = $"{tdo}|{numeroDoc}|{prv}";
+                    proveedor = prv;
+                }
+
+                // Montos (legacy: lo digitado en soles calcula dólares y viceversa con el TC de la línea).
+                if ((chequeEnDolares || docEnDolares) && tcLinea <= 0)
+                {
+                    throw new InvalidOperationException(
+                        $"{etiqueta}: no se registra el tipo de cambio (venta) del {fecha:dd/MM/yyyy}.");
+                }
+
+                var montoSol = input.MontoSol;
+                var montoDol = input.MontoDol;
+                if (montoDol <= 0 && tcLinea > 0)
+                {
+                    montoDol = Math.Round(montoSol / tcLinea, 2, MidpointRounding.AwayFromZero);
+                }
+                else if (montoSol <= 0)
+                {
+                    montoSol = Math.Round(montoDol * tcLinea, 2, MidpointRounding.AwayFromZero);
+                }
+
+                if (montoSol <= 0 && montoDol <= 0)
+                {
+                    throw new InvalidOperationException($"{etiqueta}: el monto debe ser mayor a cero.");
+                }
+
+                if (claveDoc is not null)
+                {
+                    var previo = acumuladoDocumento.GetValueOrDefault(claveDoc);
+                    var acum = (Sol: previo.Sol + montoSol, Dol: previo.Dol + montoDol);
+                    acumuladoDocumento[claveDoc] = acum;
+                    if (docEnDolares ? acum.Dol > docPendienteDol : acum.Sol > docPendienteSol)
                     {
                         throw new InvalidOperationException(
-                            $"{etiqueta}: Monto pagado mayor que monto pendiente del documento ... {doc.PendienteSol:0.00} ...");
+                            $"{etiqueta}: Monto pagado mayor que monto pendiente del documento ... " +
+                            (docEnDolares ? $"US$ {docPendienteDol:0.00}" : $"S/ {docPendienteSol:0.00}") + " ...");
                     }
-
-                    proveedor = prv;
                 }
 
                 var cajaChica = string.IsNullOrWhiteSpace(input.CajaChicaCode) ? null : input.CajaChicaCode.Trim();
@@ -168,7 +212,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                     AnexoCode = anexoCode,
                     Descripcion = descripcion.Length == 0 ? cuenta.Name.Trim() : descripcion,
                     Fecha = fecha,
-                    MontoSol = input.MontoSol,
+                    MontoSol = montoSol,
+                    MontoDol = montoDol,
+                    TipoCambio = tcLinea,
                     ComprobantePagoCode = tdo,
                     NumeroDocumento = numeroDoc,
                     ProveedorCode = proveedor,
@@ -187,7 +233,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 cheque.Lineas.Add(nueva);
             }
 
-            cheque.TotalSol = nuevas.Sum(l => l.MontoSol);
+            ChequeVarioRules.Totalizar(cheque);
 
             await _uow.SaveChangesAsync(cancellationToken);
             _uow.ClearTracking();

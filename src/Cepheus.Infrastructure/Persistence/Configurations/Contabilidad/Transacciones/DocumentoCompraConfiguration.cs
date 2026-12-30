@@ -47,6 +47,11 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Transac
             builder.Property(x => x.IgvExteriorSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
             builder.Property(x => x.TotalSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
             builder.Property(x => x.PagadoSol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.TotalDol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.PagadoDol).IsRequired().HasColumnType("decimal(24,2)").HasDefaultValue(0);
+            builder.Property(x => x.PendienteDol)
+                .HasColumnType("decimal(24,2)")
+                .HasComputedColumnSql("[TotalDol] - [PagadoDol]");
 
             // Columna calculada (legacy: PendienteS_dco AS totals_dco - pagados_dco).
             builder.Property(x => x.PendienteSol)

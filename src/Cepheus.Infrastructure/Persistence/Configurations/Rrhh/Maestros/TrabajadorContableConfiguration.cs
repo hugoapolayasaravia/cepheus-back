@@ -21,6 +21,7 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Maestros
 
             builder.Property(x => x.CuentaContable).HasMaxLength(30);
             builder.Property(x => x.Tipo).HasMaxLength(20);
+            builder.Property(x => x.PlantaCode).HasColumnType("char(2)");
             builder.Property(x => x.Porcentaje).IsRequired().HasColumnType("decimal(7,4)").HasDefaultValue(0);
 
             builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);

@@ -1,5 +1,6 @@
 ﻿using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.AnularGuiaRemisionVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.CreateGuiaRemisionVenta;
+using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.GetGuiaImpresion;
 using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.GetGuiaProgramacion;
 using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.GetGuiaRemisionVentaByNumber;
 using Cepheus.Application.Features.Facturacion.Transacciones.GuiasRemisionVenta.GetGuiasRemisionVentaPaginated;
@@ -41,6 +42,11 @@ public static class GuiasRemisionVentaEndpoints
             Results.Ok(await sender.Send(new GetGuiaProgramacionQuery(type, code))))
         .WithName("GetGuiaProgramacion")
         .RequireAuthorization("GUIASREMISIONVENTA.VIEW");
+
+        group.MapGet("/{number}/impresion", async (string number, ISender sender) =>
+            Results.Ok(await sender.Send(new GetGuiaImpresionQuery(number))))
+        .WithName("GetGuiaImpresion")
+        .RequireAuthorization("GUIASREMISIONVENTA.PRINT");
 
         group.MapPut("/{number}", async (string number, UpdateGuiaRemisionVentaRequest body, ISender sender) =>
             Results.Ok(await sender.Send(new UpdateGuiaRemisionVentaCommand(number, body))))

@@ -52,6 +52,14 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             ConceptoAsiento.DetalleVale, ConceptoAsiento.TotalVales
         };
 
+        private static readonly ConceptoAsiento[] ConceptosPlanilla =
+        {
+            ConceptoAsiento.PlanillaIngreso, ConceptoAsiento.PlanillaDescuento, ConceptoAsiento.PlanillaAporteGasto,
+            ConceptoAsiento.PlanillaAportePorPagar, ConceptoAsiento.PlanillaNeto
+        };
+
+        private static bool EsPlanilla(ProcesoAsiento p) => p == ProcesoAsiento.PlanillaSemanal;
+
         private static bool EsProvision(ProcesoAsiento p) =>
             p == ProcesoAsiento.ProvisionCompraNotaIngreso || p == ProcesoAsiento.ProvisionOrdenServicio
             || p == ProcesoAsiento.ProvisionCajaChica;
@@ -66,7 +74,8 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
         private static bool EsCanjeCobranzaDudosa(ProcesoAsiento p) => p == ProcesoAsiento.CanjeCobranzaDudosa;
 
         private static ConceptoAsiento[] ConceptosPermitidos(ProcesoAsiento p) =>
-            p == ProcesoAsiento.CancelacionProveedor ? ConceptosCancelacionProveedor
+            p == ProcesoAsiento.PlanillaSemanal ? ConceptosPlanilla
+            : p == ProcesoAsiento.CancelacionProveedor ? ConceptosCancelacionProveedor
             : p == ProcesoAsiento.ReversionCajaChica ? ConceptosReversionCajaChica
             : EsVenta(p) ? ConceptosProvisionVenta
             : EsCancelacionVenta(p) ? ConceptosCancelacionVenta
@@ -127,6 +136,15 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             RuleFor(x => x.DescriptionText)
                 .MaximumLength(500)
                 .When(x => x.Process != ProcesoAsiento.ConsumoVales);
+
+            // Planilla: planta de las cuentas del concepto y del neto.
+            RuleFor(x => x.PlantaCode)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage("La planta es obligatoria para la planilla semanal.")
+                .MustAsync(async (c, ct) =>
+                    await uow.Comunes.Plantas.Query().AnyAsync(p => p.Code == c!.Trim().ToUpper(), ct))
+                .WithMessage("La planta no existe.")
+                .When(x => x.Process == ProcesoAsiento.PlanillaSemanal);
 
             RuleFor(x => x.Lines)
                 .NotEmpty().WithMessage("La plantilla debe tener al menos una línea.");
@@ -342,6 +360,48 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                     && string.IsNullOrWhiteSpace(plantilla.DescriptionText))
                 {
                     context.AddFailure("Lines", $"{label}: usa el texto de la plantilla pero la plantilla no define el texto de la descripción.");
+                }
+            }
+
+            foreach (var line in lines)
+            {
+                var label = $"Línea {line.Order}";
+                var esOrigenPlanilla = line.AccountSource is OrigenCuentaAsiento.ConceptoTrabajador
+                    or OrigenCuentaAsiento.DistribucionTrabajador;
+
+                if (!EsPlanilla(process) && (esOrigenPlanilla || line.AnnexSource == OrigenAnexoAsiento.ConceptoTrabajador
+                    || !string.IsNullOrWhiteSpace(line.WorkerTypeCode)))
+                {
+                    context.AddFailure("Lines", $"{label}: usa un dato que solo aplica a la planilla semanal.");
+                }
+
+                if (EsPlanilla(process) && !esOrigenPlanilla && line.AccountSource != OrigenCuentaAsiento.Fija)
+                {
+                    context.AddFailure("Lines", $"{label}: en la planilla la cuenta es Fija, del concepto o de la distribución.");
+                }
+
+                if (EsPlanilla(process) && line.AnnexSource is not (OrigenAnexoAsiento.Ninguno or OrigenAnexoAsiento.ConceptoTrabajador))
+                {
+                    context.AddFailure("Lines", $"{label}: en la planilla el anexo es Ninguno o el del concepto.");
+                }
+            }
+
+            if (EsPlanilla(process))
+            {
+                foreach (var concepto in ConceptosPlanilla)
+                {
+                    var tipos = lines.Where(l => l.Concept == concepto)
+                        .Select(l => (l.WorkerTypeCode ?? string.Empty).Trim().ToUpperInvariant())
+                        .ToList();
+
+                    if (tipos.Count == 0)
+                    {
+                        context.AddFailure("Lines", $"Falta la línea del concepto {concepto}.");
+                    }
+                    else if (tipos.Distinct().Count() != tipos.Count)
+                    {
+                        context.AddFailure("Lines", $"El concepto {concepto} no puede repetirse para el mismo tipo de trabajador.");
+                    }
                 }
             }
 

@@ -214,7 +214,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
 
         /// <summary>
         /// Valida el documento que se debita (legacy: ue_validadocumento): sin documento (null o "00"),
-        /// factura (01) o boleta (03) del mismo cliente.
+        /// factura (01), boleta (03), letra (10) o cheque (11) del mismo cliente.
         /// Devuelve el par normalizado (null, null) cuando no hay documento.
         /// </summary>
         public static async Task<(string? Type, string? Number)> ResolveReferenceAsync(
@@ -240,10 +240,32 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
                 throw new InvalidOperationException("Debe indicar el número del documento que se debita.");
             }
 
-            if (type != "01" && type != "03")
+            if (type != "01" && type != "03" && type != "10" && type != "11")
             {
                 throw new InvalidOperationException(
-                    $"El tipo de documento {type} no está habilitado para la nota de débito (01 factura, 03 boleta o 00 sin documento).");
+                    $"El tipo de documento {type} no está habilitado para la nota de débito (01 factura, 03 boleta, 10 letra, 11 cheque o 00 sin documento).");
+            }
+
+            // Letra (10) y cheque (11): el legacy solo validaba que existan y sean del mismo cliente (ue_validadocumento).
+            if (type == "10" || type == "11")
+            {
+                var clienteDoc = type == "10"
+                    ? await uow.Facturacion.Transacciones.LetrasVenta.Query().AsNoTracking()
+                        .Where(l => l.Number == number).Select(l => l.ClienteCode).FirstOrDefaultAsync(cancellationToken)
+                    : await uow.Facturacion.Transacciones.ChequesVenta.Query().AsNoTracking()
+                        .Where(c => c.Number == number).Select(c => c.ClienteCode).FirstOrDefaultAsync(cancellationToken);
+
+                if (clienteDoc is null)
+                {
+                    throw new KeyNotFoundException($"{(type == "10" ? "La letra" : "El cheque")} {number} no existe.");
+                }
+
+                if (clienteDoc != clienteCode)
+                {
+                    throw new InvalidOperationException("El documento no corresponde al cliente.");
+                }
+
+                return (type, number);
             }
 
             var comprobante = await uow.Facturacion.Transacciones.ComprobantesVenta.Query()

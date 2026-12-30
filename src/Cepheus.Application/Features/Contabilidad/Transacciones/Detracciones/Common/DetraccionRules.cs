@@ -97,6 +97,30 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.C
             detraccion.TotalSol = detraccion.Items.Sum(i => i.DepositSol);
         }
 
+        /// <summary>
+        /// Legacy (w_per_reg_detracion_adquiriente): con el lote Pendiente, Modificar y Anular solo se habilitan
+        /// si el lote lo creó el usuario conectado (login_mus) o si el usuario tiene el acceso especial "3"
+        /// (permiso DETRACCIONES.TODOS). CreatedBy guarda el nombre completo del usuario que creó el lote.
+        /// </summary>
+        public static void EnsureOwner(Detraccion detraccion, string? currentUserName, bool canManageAll, string action)
+        {
+            if (canManageAll)
+            {
+                return;
+            }
+
+            var owner = detraccion.CreatedBy?.Trim();
+            var current = currentUserName?.Trim();
+
+            if (string.IsNullOrEmpty(owner)
+                || string.IsNullOrEmpty(current)
+                || !string.Equals(owner, current, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"Solo el usuario que creó el lote ({owner ?? "sin usuario"}) o un usuario con acceso a todos los lotes puede {action} la detracción {Label(detraccion.Year, detraccion.Period, detraccion.LotNumber)}.");
+            }
+        }
+
         public static void EnsurePendiente(Detraccion detraccion, string action)
         {
             if (detraccion.Status != EstadoDetraccion.Pendiente)

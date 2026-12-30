@@ -14,6 +14,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.U
         List<PlantillaAsientoLineaInput> Lines,
         byte[] RowVersion,
         string? ComprobantePagoCode = null,
-        string? DescriptionText = null
+        string? DescriptionText = null,
+        string? PlantaCode = null
     ) : IRequest<PlantillaAsientoResponse>, IPlantillaAsientoCabecera;
 }

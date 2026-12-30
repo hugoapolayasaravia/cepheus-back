@@ -4,6 +4,7 @@
     public interface IChequeVarioCabecera
     {
         DateTime FechaEmision { get; }
+        string MonedaCode { get; }
         string BancoCode { get; }
         string CuentaBancariaNumero { get; }
         string? NumeroCheque { get; }

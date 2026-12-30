@@ -40,6 +40,12 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.UpdateT
                 .MaximumLength(50)
                 .WithMessage("El tipo no puede superar los 50 caracteres.");
 
+            RuleFor(x => x.PlantaCode)
+                .MustAsync(async (c, ct) =>
+                    await _uow.Comunes.Plantas.Query().AnyAsync(p => p.Code == c!.Trim().ToUpper(), ct))
+                .WithMessage("La planta no existe.")
+                .When(x => !string.IsNullOrWhiteSpace(x.PlantaCode));
+
             RuleFor(x => x.Porcentaje)
                 .InclusiveBetween(0, 100)
                 .WithMessage("Porcentaje debe estar entre 0 y 100.");

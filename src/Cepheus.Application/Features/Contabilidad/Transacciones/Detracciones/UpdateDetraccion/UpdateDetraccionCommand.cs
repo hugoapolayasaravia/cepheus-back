@@ -12,6 +12,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.U
         string Period,
         string LotNumber,
         DateTime StartDate,
-        DateTime EndDate
+        DateTime EndDate,
+        bool CanManageAll = false
     ) : IRequest<DetraccionResponse>, IDetraccionPeriodRequest;
 }

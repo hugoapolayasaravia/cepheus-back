@@ -8,6 +8,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.Common
         public string? CuentaContable { get; set; }
         public string? Tipo { get; set; }
         public decimal Porcentaje { get; set; }
+        public string? PlantaCode { get; set; }
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

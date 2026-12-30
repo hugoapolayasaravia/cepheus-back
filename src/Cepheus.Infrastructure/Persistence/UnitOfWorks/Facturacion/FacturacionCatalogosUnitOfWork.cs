@@ -86,6 +86,21 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Facturacion
         private IRepository<ElementoConcreto>? _elementosConcreto;
         public IRepository<ElementoConcreto> ElementosConcreto => _elementosConcreto ??= new Repository<ElementoConcreto>(_context);
 
+        private IRepository<FrecuenciaDespacho>? _frecuenciasDespacho;
+        public IRepository<FrecuenciaDespacho> FrecuenciasDespacho => _frecuenciasDespacho ??= new Repository<FrecuenciaDespacho>(_context);
+
+        private IRepository<CoordinadorDespacho>? _coordinadoresDespacho;
+        public IRepository<CoordinadorDespacho> CoordinadoresDespacho => _coordinadoresDespacho ??= new Repository<CoordinadorDespacho>(_context);
+
+        private IRepository<CuadranteZona>? _cuadrantesZona;
+        public IRepository<CuadranteZona> CuadrantesZona => _cuadrantesZona ??= new Repository<CuadranteZona>(_context);
+
+        private IRepository<TipoBomba>? _tiposBomba;
+        public IRepository<TipoBomba> TiposBomba => _tiposBomba ??= new Repository<TipoBomba>(_context);
+
+        private IRepository<BombaConcreto>? _bombasConcreto;
+        public IRepository<BombaConcreto> BombasConcreto => _bombasConcreto ??= new Repository<BombaConcreto>(_context);
+
         private IRepository<MotivoChequeRebote>? _motivosChequeRebote;
         public IRepository<MotivoChequeRebote> MotivosChequeRebote => _motivosChequeRebote ??= new Repository<MotivoChequeRebote>(_context);
 

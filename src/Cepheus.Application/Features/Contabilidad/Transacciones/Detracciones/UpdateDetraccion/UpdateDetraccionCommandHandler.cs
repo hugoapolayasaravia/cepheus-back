@@ -10,11 +10,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.U
     {
         private readonly IUnitOfWork _uow;
         private readonly IDetraccionSettings _settings;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateDetraccionCommandHandler(IUnitOfWork uow, IDetraccionSettings settings)
+        public UpdateDetraccionCommandHandler(IUnitOfWork uow, IDetraccionSettings settings, ICurrentUserService currentUser)
         {
             _uow = uow;
             _settings = settings;
+            _currentUser = currentUser;
         }
 
         public async Task<DetraccionResponse> Handle(UpdateDetraccionCommand request, CancellationToken cancellationToken)
@@ -44,6 +46,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.U
                     // El legacy permitía regenerar un lote ya emitido y lo dejaba otra vez Pendiente
                     // perdiendo la fecha de depósito: ahora solo se modifica un lote Pendiente.
                     DetraccionRules.EnsurePendiente(detraccion, "modificar");
+                    DetraccionRules.EnsureOwner(detraccion, _currentUser.FullName, request.CanManageAll, "modificar");
 
                     if (detraccion.StartDate.Date == start && detraccion.EndDate.Date == end)
                     {

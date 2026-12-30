@@ -9,6 +9,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
         {
             RuleFor(x => x.FechaEmision).Must(f => f.Year >= 1990).WithMessage("Fecha errada.");
 
+            RuleFor(x => x.MonedaCode).NotEmpty().WithMessage("Moneda errada.")
+                .Must(m => m is "PEN" or "USD").WithMessage("Moneda errada.");
+
             RuleFor(x => x.BancoCode).NotEmpty().WithMessage("Banco errado.")
                 .MaximumLength(3).WithMessage("El código del banco no puede exceder los 3 caracteres.");
 

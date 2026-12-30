@@ -14,6 +14,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
         bool IsDestination,
         TipoContabilidad AccountingType,
         string? ValeTypeCode = null,
-        string? CurrencyCode = null
+        string? CurrencyCode = null,
+        string? WorkerTypeCode = null
     );
 }

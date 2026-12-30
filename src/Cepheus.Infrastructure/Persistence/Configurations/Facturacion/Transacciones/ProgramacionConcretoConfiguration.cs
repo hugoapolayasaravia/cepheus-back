@@ -21,6 +21,18 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Facturacion.Transacc
             builder.Property(x => x.TransportObservations).HasMaxLength(50);
             builder.Property(x => x.RequiresLabService).IsRequired().HasDefaultValue(false);
             builder.Property(x => x.Status).IsRequired().HasConversion<int>();
+            builder.Property(x => x.FrequencyCode).HasColumnType("char(2)");
+            builder.Property(x => x.CoordinatorCode).HasColumnType("char(5)");
+
+            builder.HasOne(x => x.Frequency).WithMany()
+                .HasForeignKey(x => x.FrequencyCode)
+                .HasPrincipalKey(f => f.Code)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(x => x.Coordinator).WithMany()
+                .HasForeignKey(x => x.CoordinatorCode)
+                .HasPrincipalKey(c => c.Code)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.CreatedBy).HasMaxLength(250);
             builder.Property(x => x.UpdatedBy).HasMaxLength(250);

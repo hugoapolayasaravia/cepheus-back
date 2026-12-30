@@ -23,6 +23,10 @@
         /// La cuenta de caja o banco donde entra el pago: la de la cuenta bancaria de depósito o la del tipo de pago
         /// por moneda (solo PagoRecibido de CancelacionVenta).
         /// </summary>
-        CuentaPago = 7
+        CuentaPago = 7,
+        /// <summary>Planilla: cuenta del concepto por tipo de trabajador; si no tiene, la distribución del trabajador.</summary>
+        ConceptoTrabajador = 8,
+        /// <summary>Planilla: cuentas y porcentajes de la distribución contable del trabajador.</summary>
+        DistribucionTrabajador = 9
     }
 }

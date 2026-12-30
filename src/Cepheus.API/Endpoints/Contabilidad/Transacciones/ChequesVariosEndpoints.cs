@@ -1,6 +1,9 @@
-﻿using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.AnularChequeVario;
+﻿using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.AnexarDetraccionesChequeVario;
+using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.AnularChequeVario;
 using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.CreateChequeVario;
+using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.DesanexarDetraccionesChequeVario;
 using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.GenerarAsientoChequeVario;
+using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.GetDetraccionesDisponiblesChequeVario;
 using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.GetChequesVariosPaginated;
 using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.GetChequeVarioByCode;
 using Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.MarcarImpresionChequeVario;
@@ -86,6 +89,31 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .WithName("AnularChequeVario")
             .RequireAuthorization("CHEQUESVARIOS.UPDATE");
 
+            // Detracciones de adquiriente sin cheque (legacy COM_SP_BUS_DETRACCION_COM).
+            group.MapGet("/detracciones-disponibles", async (string? year, string? period, string? lotNumber, ISender sender) =>
+            {
+                var result = await sender.Send(new GetDetraccionesDisponiblesChequeVarioQuery(year, period, lotNumber));
+                return Results.Ok(result);
+            })
+            .WithName("GetDetraccionesDisponiblesChequeVario")
+            .RequireAuthorization("CHEQUESVARIOS.VIEW");
+
+            group.MapPost("/{code}/detracciones", async (string code, AnexarDetraccionesBody body, ISender sender) =>
+            {
+                var result = await sender.Send(new AnexarDetraccionesChequeVarioCommand(code, body.Lotes));
+                return Results.Ok(result);
+            })
+            .WithName("AnexarDetraccionesChequeVario")
+            .RequireAuthorization("CHEQUESVARIOS.UPDATE");
+
+            group.MapDelete("/{code}/detracciones", async (string code, ISender sender) =>
+            {
+                var result = await sender.Send(new DesanexarDetraccionesChequeVarioCommand(code));
+                return Results.Ok(result);
+            })
+            .WithName("DesanexarDetraccionesChequeVario")
+            .RequireAuthorization("CHEQUESVARIOS.UPDATE");
+
             group.MapPost("/{code}/impresion", async (string code, ISender sender) =>
             {
                 var result = await sender.Send(new MarcarImpresionChequeVarioCommand(code));
@@ -95,6 +123,8 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .RequireAuthorization("CHEQUESVARIOS.UPDATE");
         }
     }
+
+    public record AnexarDetraccionesBody(List<DetraccionLoteKey> Lotes);
 
     public record AnularChequeVarioBody(bool AnularOperacion, bool AnularAsiento, bool LiberarCheque);
 }

@@ -24,6 +24,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.CreateT
                 CuentaContable = string.IsNullOrWhiteSpace(request.CuentaContable) ? null : request.CuentaContable!.Trim(),
                 Tipo = string.IsNullOrWhiteSpace(request.Tipo) ? null : request.Tipo!.Trim(),
                 Porcentaje = request.Porcentaje,
+                PlantaCode = string.IsNullOrWhiteSpace(request.PlantaCode) ? null : request.PlantaCode.Trim().ToUpperInvariant(),
                 IsActive = true
             };
 
@@ -41,6 +42,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.CreateT
             CuentaContable = e.CuentaContable,
             Tipo = e.Tipo,
             Porcentaje = e.Porcentaje,
+            PlantaCode = e.PlantaCode,
             IsActive = e.IsActive,
             CreatedAt = e.CreatedAt,
             UpdatedAt = e.UpdatedAt,

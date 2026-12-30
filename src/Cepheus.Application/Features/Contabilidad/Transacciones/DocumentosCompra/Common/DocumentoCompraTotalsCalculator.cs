@@ -131,6 +131,32 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             doc.FonaviSol = fonavi;
             doc.IgvExteriorSol = igvExterior;
             doc.TotalSol = parcial + igv - renta - fonavi + doc.ServicioSol + igvExterior;
+
+            // Documento en dólares: el total en dólares es el total en soles entre el tipo de cambio (venta) del documento
+            // (legacy TotalD_dco, usado al cancelar con cheques en dólares). En soles queda en 0.
+            doc.TotalDol = await CalcularTotalDolAsync(uow, doc, cancellationToken);
+        }
+
+        /// <summary>Total en dólares = total en soles / TC venta de TipoCambioFecha (0 en soles; sin TC conserva el valor previo).</summary>
+        public static async Task<decimal> CalcularTotalDolAsync(
+            IUnitOfWork uow, DocumentoCompra doc, CancellationToken cancellationToken)
+        {
+            if (!NotaIngresoRules.EsDolar(doc.MonedaCode))
+            {
+                return 0m;
+            }
+
+            if (doc.TipoCambioFecha is { } tcFecha)
+            {
+                var tc = await uow.Comunes.TiposCambio.Query().AsNoTracking()
+                    .Where(x => x.Date == tcFecha).Select(x => x.SellRate).FirstOrDefaultAsync(cancellationToken);
+                if (tc > 0)
+                {
+                    return Math.Round(doc.TotalSol / tc, 2, MidpointRounding.AwayFromZero);
+                }
+            }
+
+            return doc.TotalDol;
         }
 
         public static decimal CalculateLineTotal(decimal cantidad, decimal precio)

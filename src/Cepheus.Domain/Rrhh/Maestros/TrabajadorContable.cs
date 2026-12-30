@@ -38,6 +38,7 @@ namespace Cepheus.Domain.Rrhh.Maestros
         public int NumeroItem { get; set; } // legacy: numero_item (CHECK 1-10)
         public string? CuentaContable { get; set; } // legacy: cuenta_contable
         public string? Tipo { get; set; } // legacy: tipo
+        public string? PlantaCode { get; set; } // planta del centro de costo (legacy: codigo_pla_NN)
         public decimal Porcentaje { get; set; } // legacy: porcentaje (default 0, CHECK 0-100)
 
         public bool IsActive { get; set; } = true;

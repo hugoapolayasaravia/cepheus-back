@@ -24,6 +24,10 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
 
         IRepository<ProgramacionConcreto> ProgramacionesConcreto { get; }
         IRepository<ProgramacionConcretoDetalle> ProgramacionesConcretoDetalle { get; }
+        IRepository<GuiaRemisionVentaTiempos> GuiasRemisionVentaTiempos { get; }
+        IRepository<ProgramacionConcretoTiemposBomba> ProgramacionesConcretoTiemposBomba { get; }
+        IRepository<ProgramacionBomba> ProgramacionesBomba { get; }
+        IRepository<OrdenTrabajoVentaSaldo> OrdenesTrabajoVentaSaldos { get; }
 
         IRepository<ProgramacionOtros> ProgramacionesOtros { get; }
         IRepository<ProgramacionOtrosDetalle> ProgramacionesOtrosDetalle { get; }

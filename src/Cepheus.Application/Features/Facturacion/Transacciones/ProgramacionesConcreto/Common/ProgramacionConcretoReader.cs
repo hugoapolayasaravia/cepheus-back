@@ -14,6 +14,8 @@ public static class ProgramacionConcretoReader
             .Query().AsNoTracking()
             .Include(x => x.Planta)
             .Include(x => x.Elemento)
+            .Include(x => x.Frequency)
+            .Include(x => x.Coordinator)
             .Include(x => x.Detalles)
             .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Cliente)
             .Include(x => x.OrdenTrabajo).ThenInclude(o => o.Obra)
@@ -30,6 +32,19 @@ public static class ProgramacionConcretoReader
             .FirstOrDefaultAsync(ct);
 
         var hasDeliveries = await ProgramacionConcretoRules.HasDeliveriesAsync(uow, p, ct);
+
+        var cuadrante = await uow.Facturacion.Maestros.Obras.Query().AsNoTracking()
+            .Where(o => o.ClienteCode == ot.ClienteCode && o.Code == ot.ObraCode && o.CuadranteCode != null)
+            .Select(o => new
+            {
+                o.CuadranteCode,
+                o.Cuadrante!.Reference,
+                Distance = o.Cuadrante.Plantas
+                    .Where(pl => pl.PlantCode == p.PlantCode)
+                    .Select(pl => (decimal?)pl.DistanceKm)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync(ct);
 
         var lines = p.Detalles
             .OrderBy(d => d.Item)
@@ -71,6 +86,14 @@ public static class ProgramacionConcretoReader
             DeliveryAddress = string.IsNullOrWhiteSpace(ot.Obra.DeliveryAddress) ? ot.Obra.Address : ot.Obra.DeliveryAddress,
             ResponsibleName = responsible?.Name,
             ResponsiblePhone = responsible?.Phone,
+            ResponsiblePosition = responsible?.Position,
+            FrequencyCode = p.FrequencyCode,
+            FrequencyMinutes = p.Frequency?.Minutes,
+            CoordinatorCode = p.CoordinatorCode,
+            CoordinatorName = p.Coordinator?.Name,
+            CuadranteCode = cuadrante?.CuadranteCode,
+            CuadranteReference = cuadrante?.Reference,
+            CuadranteDistanceKm = cuadrante?.Distance,
             VendedorCode = ot.VendedorCode,
             ProgramDate = p.ProgramDate,
             ProgramTime = p.ProgramTime,

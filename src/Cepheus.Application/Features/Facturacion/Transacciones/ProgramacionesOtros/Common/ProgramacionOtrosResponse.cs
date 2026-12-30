@@ -38,6 +38,7 @@ public sealed class ProgramacionOtrosResponse
     public string PlantCode { get; set; } = default!;
     public string? PlantName { get; set; }
     public string? TransportObservations { get; set; }
+    public string? BrickKilnNumber { get; set; }
     public EstadoProgramacion Status { get; set; }
 
     public decimal Quantity { get; set; }
@@ -74,6 +75,7 @@ public sealed class ProgramacionOtrosListadoResponse
     public decimal BalanceQuantity { get; set; }
     public int Lines { get; set; }
     public string? TransportObservations { get; set; }
+    public string? BrickKilnNumber { get; set; }
     public EstadoProgramacion Status { get; set; }
 }
 

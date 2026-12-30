@@ -11,6 +11,7 @@
         CajaChica = 2,
         Logistica = 3,
         Transferencia = 4,
-        Ventas = 5
+        Ventas = 5,
+        Planilla = 6
     }
 }

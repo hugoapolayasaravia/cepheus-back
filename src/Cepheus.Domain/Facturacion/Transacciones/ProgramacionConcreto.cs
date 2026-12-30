@@ -41,6 +41,14 @@ namespace Cepheus.Domain.Facturacion.Transacciones
         public string? TransportObservations { get; set; }
         public bool RequiresLabService { get; set; }
 
+        /// <summary>Frecuencia de despacho (Cod_Frecuencia). Obligatoria en las programaciones nuevas; null en el histórico.</summary>
+        public string? FrequencyCode { get; set; }
+        public FrecuenciaDespacho? Frequency { get; set; }
+
+        /// <summary>Coordinador de despacho (Coordinador). Obligatorio en las programaciones nuevas; null en el histórico.</summary>
+        public string? CoordinatorCode { get; set; }
+        public CoordinadorDespacho? Coordinator { get; set; }
+
         public EstadoProgramacion Status { get; set; } = EstadoProgramacion.Pendiente;
 
         public ICollection<ProgramacionConcretoDetalle> Detalles { get; set; } = new List<ProgramacionConcretoDetalle>();

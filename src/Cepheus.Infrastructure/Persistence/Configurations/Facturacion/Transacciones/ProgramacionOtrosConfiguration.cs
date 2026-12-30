@@ -18,6 +18,7 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Facturacion.Transacc
             builder.Property(x => x.ProgramTime).IsRequired().HasColumnType("char(5)");
             builder.Property(x => x.PlantCode).IsRequired().HasColumnType("char(2)");
             builder.Property(x => x.TransportObservations).HasMaxLength(100);
+            builder.Property(x => x.BrickKilnNumber).HasColumnType("char(5)");
             builder.Property(x => x.Status).IsRequired().HasConversion<int>();
 
             builder.Property(x => x.CreatedBy).HasMaxLength(250);

@@ -13,12 +13,19 @@ using Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.SetDe
 using Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.UpdateDetraccion;
 using Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.UpdateDetraccionDocumentoConstancia;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
 {
     public static class DetraccionesEndpoints
     {
         private const string Route = "/api/contabilidad/transacciones/detracciones";
+
+        /// <summary>Acceso especial del legacy ("3"): modificar o eliminar lotes Pendientes de otros usuarios.</summary>
+        private const string PermisoTodos = "DETRACCIONES.TODOS";
+
+        private static async Task<bool> CanManageAllAsync(IAuthorizationService auth, HttpContext http)
+            => (await auth.AuthorizeAsync(http.User, null, PermisoTodos)).Succeeded;
 
         public static void MapDetraccionesEndpoints(this IEndpointRouteBuilder app)
         {
@@ -63,17 +70,21 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .RequireAuthorization("DETRACCIONES.VIEW");
 
             group.MapPut("/{year}/{period}/{lot}", async (
-                string year, string period, string lot, UpdateDetraccionRequestBody body, ISender sender) =>
+                string year, string period, string lot, UpdateDetraccionRequestBody body, ISender sender,
+                IAuthorizationService auth, HttpContext http) =>
             {
-                var result = await sender.Send(new UpdateDetraccionCommand(year, period, lot, body.StartDate, body.EndDate));
+                var result = await sender.Send(new UpdateDetraccionCommand(
+                    year, period, lot, body.StartDate, body.EndDate, await CanManageAllAsync(auth, http)));
                 return Results.Ok(result);
             })
             .WithName("UpdateDetraccion")
             .RequireAuthorization("DETRACCIONES.UPDATE");
 
-            group.MapDelete("/{year}/{period}/{lot}", async (string year, string period, string lot, ISender sender) =>
+            group.MapDelete("/{year}/{period}/{lot}", async (
+                string year, string period, string lot, ISender sender,
+                IAuthorizationService auth, HttpContext http) =>
             {
-                await sender.Send(new DeleteDetraccionCommand(year, period, lot));
+                await sender.Send(new DeleteDetraccionCommand(year, period, lot, await CanManageAllAsync(auth, http)));
                 return Results.NoContent();
             })
             .WithName("DeleteDetraccion")
@@ -130,9 +141,11 @@ namespace Cepheus.API.Endpoints.Contabilidad.Transacciones
             .RequireAuthorization("DETRACCIONES.VIEW");
 
             group.MapDelete("/{year}/{period}/{lot}/items/{proveedor}/{item:int}", async (
-                string year, string period, string lot, string proveedor, int item, ISender sender) =>
+                string year, string period, string lot, string proveedor, int item, ISender sender,
+                IAuthorizationService auth, HttpContext http) =>
             {
-                var result = await sender.Send(new DeleteDetraccionItemCommand(year, period, lot, proveedor, item));
+                var result = await sender.Send(new DeleteDetraccionItemCommand(
+                    year, period, lot, proveedor, item, await CanManageAllAsync(auth, http)));
                 return Results.Ok(result);
             })
             .WithName("DeleteDetraccionItem")

@@ -1,4 +1,4 @@
-﻿using Cepheus.API.Endpoints.Rrhh.Transacciones;
+using Cepheus.API.Endpoints.Rrhh.Transacciones;
 
 namespace Cepheus.API.Extensions.Endpoints.Rrhh;
 
@@ -8,6 +8,11 @@ public static class RrhhTransaccionesEndpointsExtensions
         this WebApplication app)
     {
         app.MapHorariosSemanaEndpoints();
+        app.MapTareoEndpoints();
+        app.MapPlanillaEndpoints();
+        app.MapNovedadesEndpoints();
+        app.MapPrestamosEndpoints();
+        app.MapConceptosCalculoEndpoints();
 
         return app;
     }

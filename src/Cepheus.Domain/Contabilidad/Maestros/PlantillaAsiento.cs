@@ -47,6 +47,9 @@ namespace Cepheus.Domain.Contabilidad.Maestros
         /// </summary>
         public string? DescriptionText { get; set; }
 
+        /// <summary>Planilla: planta de las cuentas del concepto y del neto (las de la distribución usan su propia planta).</summary>
+        public string? PlantaCode { get; set; }
+
         public bool IsActive { get; set; } = true;
 
         public ICollection<PlantillaAsientoLinea> Lines { get; set; } = new List<PlantillaAsientoLinea>();

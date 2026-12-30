@@ -1,4 +1,5 @@
-﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIngreso.Common;
 using Cepheus.Domain.Contabilidad.Enum;
@@ -14,12 +15,14 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     ///     origen Logística, estado Pendiente; el tipo de asiento es el de la cancelación (plantilla activa del
     ///     proceso CancelacionProveedor, legacy gs_tipocancelacion).
     ///   - Una línea al debe por cada línea del cheque (cuenta, anexo si la cuenta lo exige, documento, planta).
-    ///   - Una línea al haber en la cuenta contable de la cuenta bancaria por el total; el documento es el número de cheque.
+    ///   - Una línea al haber en la cuenta contable de la cuenta bancaria por el total en soles (en dólares: dólares × TC del cheque).
+    ///   - Diferencia de cambio (legacy "Diferencia de Cambio"): si Σ cargos − total banco es distinto de cero, ganancia = abono a
+    ///     la cuenta de ganancia por diferencia (cargos &gt; abonos) o pérdida = cargo a la cuenta de pérdida; el asiento cuadra en soles.
     /// </summary>
     public static class AsientoChequeVarioGenerator
     {
         public static async Task<AsientoContable> BuildAsync(
-            IUnitOfWork uow, ChequeVario cheque, CancellationToken cancellationToken)
+            IUnitOfWork uow, ChequeVario cheque, IChequeMixtoSettings settings, CancellationToken cancellationToken)
         {
             var plantilla = await uow.Contabilidad.Maestros.PlantillasAsiento.Query()
                 .AsNoTracking()
@@ -52,7 +55,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
             };
 
             var cuentasCode = cheque.Lineas.Select(l => l.CuentaContableCode)
-                .Append(cheque.CuentaContableCode.Trim()).Distinct().ToList();
+                .Append(cheque.CuentaContableCode.Trim())
+                .Append(settings.CuentaGananciaDiferencia).Append(settings.CuentaPerdidaDiferencia)
+                .Distinct().ToList();
             var cuentas = await uow.Contabilidad.Maestros.CuentasContables.Query().AsNoTracking()
                 .Where(c => cuentasCode.Contains(c.Code))
                 .ToDictionaryAsync(c => c.Code, cancellationToken);
@@ -92,6 +97,23 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 cuentaBanco, null, null,
                 AsientoNotaIngresoRules.Truncate(glosa, AsientoNotaIngresoRules.DescripcionLineaMax),
                 string.IsNullOrWhiteSpace(cheque.NumeroCheque) ? null : cheque.NumeroCheque.Trim(), null));
+
+            var diferencia = cheque.Lineas.Sum(l => l.MontoSol) - cheque.TotalSol;
+            if (diferencia != 0m)
+            {
+                var ganancia = diferencia > 0m;
+                var cuentaDif = (ganancia ? settings.CuentaGananciaDiferencia : settings.CuentaPerdidaDiferencia).Trim();
+                if (!cuentas.ContainsKey(cuentaDif))
+                {
+                    throw new InvalidOperationException(
+                        $"Cuenta de diferencia de cambio {cuentaDif} no registrada ... Reintente ...");
+                }
+
+                asiento.Detalles.Add(NuevaLinea(
+                    asiento, ++item, lineaTotal, ganancia ? NaturalezaAsiento.Haber : NaturalezaAsiento.Debe,
+                    Math.Abs(diferencia), cheque.PlantaCode, cuentaDif, null, null, "DIFERENCIA DE CAMBIO",
+                    string.IsNullOrWhiteSpace(cheque.NumeroCheque) ? null : cheque.NumeroCheque.Trim(), null));
+            }
 
             AsientoCuadre.Totalize(asiento);
             await AsientoDestinoGenerator.ApplyAsync(uow, asiento, cancellationToken);

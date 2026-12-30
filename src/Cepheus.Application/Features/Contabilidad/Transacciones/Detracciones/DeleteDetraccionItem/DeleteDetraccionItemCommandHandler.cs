@@ -1,3 +1,4 @@
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.Common;
 using MediatR;
@@ -12,10 +13,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.D
     public class DeleteDetraccionItemCommandHandler : IRequestHandler<DeleteDetraccionItemCommand, DetraccionResponse>
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteDetraccionItemCommandHandler(IUnitOfWork uow)
+        public DeleteDetraccionItemCommandHandler(IUnitOfWork uow, ICurrentUserService currentUser)
         {
             _uow = uow;
+            _currentUser = currentUser;
         }
 
         public async Task<DetraccionResponse> Handle(DeleteDetraccionItemCommand request, CancellationToken cancellationToken)
@@ -36,6 +39,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.D
             }
 
             DetraccionRules.EnsurePendiente(detraccion, "quitar ítems de");
+            DetraccionRules.EnsureOwner(detraccion, _currentUser.FullName, request.CanManageAll, "quitar ítems de");
 
             var item = detraccion.Items.FirstOrDefault(i => i.ProveedorCode == proveedor && i.ItemNumber == request.ItemNumber);
 

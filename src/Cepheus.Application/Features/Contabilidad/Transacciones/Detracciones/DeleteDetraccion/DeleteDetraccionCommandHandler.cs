@@ -1,3 +1,4 @@
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.Common;
 using Cepheus.Domain.Contabilidad.Enum;
@@ -12,10 +13,12 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.D
     public class DeleteDetraccionCommandHandler : IRequestHandler<DeleteDetraccionCommand, Unit>
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteDetraccionCommandHandler(IUnitOfWork uow)
+        public DeleteDetraccionCommandHandler(IUnitOfWork uow, ICurrentUserService currentUser)
         {
             _uow = uow;
+            _currentUser = currentUser;
         }
 
         public async Task<Unit> Handle(DeleteDetraccionCommand request, CancellationToken cancellationToken)
@@ -35,6 +38,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.Detracciones.D
             }
 
             DetraccionRules.EnsurePendiente(detraccion, "eliminar");
+
+            if (!string.IsNullOrWhiteSpace(detraccion.ChequeCode))
+            {
+                throw new InvalidOperationException(
+                    $"El lote está anexado al cheque vario {detraccion.ChequeCode.Trim()}. Quite primero la anexión en Cheques Varios.");
+            }
+            DetraccionRules.EnsureOwner(detraccion, _currentUser.FullName, request.CanManageAll, "eliminar");
 
             // El legacy bloqueaba la eliminación si algún documento tenía cheque de tesorería (DCheCompras).
             // TODO: validar también contra cheques cuando se suba la entidad de Tesorería.

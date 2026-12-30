@@ -18,6 +18,12 @@ public sealed class CreateProgramacionConcretoCommandValidator : AbstractValidat
         RuleFor(x => x.ProgramTime).NotEmpty().MaximumLength(5);
         RuleFor(x => x.PlantCode).NotEmpty().MaximumLength(2);
         RuleFor(x => x.ElementoCode).NotEmpty().MaximumLength(2);
+        RuleFor(x => x.FrequencyCode).NotEmpty().MaximumLength(2).WithMessage("Frecuencia no registrada. Verificar...");
+        RuleFor(x => x.CoordinatorCode).NotEmpty().MaximumLength(5).WithMessage("Coordinador no registrado. Verificar...");
+        RuleFor(x => x.CuadranteCode).NotEmpty().MaximumLength(4).WithMessage("Cuadrante no registrado. Verificar...");
+        RuleFor(x => x.ResponsibleName).MaximumLength(50);
+        RuleFor(x => x.ResponsiblePhone).MaximumLength(50);
+        RuleFor(x => x.ResponsiblePosition).MaximumLength(50);
         RuleFor(x => x.TransportObservations).MaximumLength(50);
         RuleFor(x => x.Detalles).NotEmpty().WithMessage("La programación debe tener al menos una línea.");
         RuleForEach(x => x.Detalles).SetValidator(new ProgramacionConcretoDetalleRequestValidator());

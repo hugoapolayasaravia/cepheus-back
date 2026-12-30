@@ -95,14 +95,23 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                         continue;
                     }
 
-                    var devuelve = esCajaChica ? doc.TotalSol : linea.MontoSol;
-                    PagoProveedorRecalculator.ApplyDocumentBalance(doc, devuelve, 0m, cheque.FechaEmision);
+                    var devuelveSol = esCajaChica ? doc.TotalSol : linea.MontoSol;
+                    var devuelveDol = esCajaChica ? doc.TotalDol : linea.MontoDol;
+                    ChequeVarioRules.AplicarPagoDocumento(doc, -devuelveSol, -devuelveDol, cheque.FechaEmision);
                 }
 
                 await AsientoAnulacionService.AnularAsync(_uow, asientoCode, cancellationToken);
 
                 cheque.AsientoCancelacionCode = null;
                 cheque.ComprobanteCajaBancosImpreso = false;
+
+                // Legacy com_sp_upd_detraccion_asi (indicador 0): el lote anexado pierde el asiento.
+                var lotesAsiento = await _uow.Contabilidad.Transacciones.Detracciones.Query()
+                    .Where(d => d.ChequeCode == cheque.Code).ToListAsync(cancellationToken);
+                foreach (var lote in lotesAsiento)
+                {
+                    lote.AsientoCode = null;
+                }
                 if (!anularOperacion)
                 {
                     cheque.Estado = EstadoPagoProveedor.Pendiente;
@@ -118,6 +127,16 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 }
 
                 cheque.TotalSol = 0;
+                cheque.TotalDol = 0;
+
+                // Legacy com_sp_del_detraccion_com_che: al anular la operación se liberan los lotes anexados.
+                var lotesAnexados = await _uow.Contabilidad.Transacciones.Detracciones.Query()
+                    .Where(d => d.ChequeCode == cheque.Code).ToListAsync(cancellationToken);
+                foreach (var lote in lotesAnexados)
+                {
+                    lote.ChequeCode = null;
+                    lote.AsientoCode = null;
+                }
                 cheque.Estado = EstadoPagoProveedor.Anulado;
                 cheque.FechaAnulacion = DateTime.UtcNow.Date;
             }

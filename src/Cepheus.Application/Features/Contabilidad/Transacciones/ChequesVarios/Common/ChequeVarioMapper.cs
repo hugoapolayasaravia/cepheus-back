@@ -34,7 +34,23 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                     .ToListAsync(cancellationToken))
                     .ToDictionary(a => a.TipoAnexoCode + "|" + a.Code, a => a.Name ?? string.Empty);
 
-            return Map(cheque, anexos);
+            var detracciones = (await uow.Contabilidad.Transacciones.Detracciones.Query().AsNoTracking()
+                    .Where(d => d.ChequeCode == code)
+                    .OrderBy(d => d.Year).ThenBy(d => d.Period).ThenBy(d => d.LotNumber)
+                    .ToListAsync(cancellationToken))
+                .Select(d => new ChequeVarioDetraccionResponse
+                {
+                    Year = d.Year,
+                    Period = d.Period,
+                    LotNumber = d.LotNumber,
+                    Codigo = d.Year + d.Period + d.LotNumber,
+                    TotalSol = d.TotalSol,
+                    AsientoCode = d.AsientoCode
+                }).ToList();
+
+            var response = Map(cheque, anexos);
+            response.Detracciones = detracciones;
+            return response;
         }
 
         public static ChequeVarioResponse Map(ChequeVario c, IReadOnlyDictionary<string, string> anexos) => new()
@@ -50,7 +66,10 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
             PlantaCode = c.PlantaCode,
             PagarA = c.PagarA,
             Glosa = c.Glosa,
+            MonedaCode = c.MonedaCode,
+            TipoCambio = c.TipoCambio,
             TotalSol = c.TotalSol,
+            TotalDol = c.TotalDol,
             AsientoCancelacionCode = c.AsientoCancelacionCode,
             AsientoAnulacionCode = c.AsientoAnulacionCode,
             Estado = c.Estado,
@@ -69,6 +88,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 Descripcion = l.Descripcion,
                 Fecha = l.Fecha,
                 MontoSol = l.MontoSol,
+                MontoDol = l.MontoDol,
+                TipoCambio = l.TipoCambio,
+                DiferenciaSol = l.DiferenciaSol,
                 ComprobantePagoCode = l.ComprobantePagoCode,
                 NumeroDocumento = l.NumeroDocumento,
                 ProveedorCode = l.ProveedorCode,

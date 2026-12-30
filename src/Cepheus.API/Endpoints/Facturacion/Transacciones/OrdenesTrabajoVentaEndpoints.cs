@@ -16,6 +16,7 @@ using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.AprobarOrdenTrabajoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.BloquearOrdenTrabajoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.DesbloquearOrdenTrabajoVenta;
+using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.GetAnticiposDisponiblesOrdenTrabajoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.GetCreditoOrdenTrabajoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.GetSiguienteDocumentoOrdenTrabajoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.OrdenesTrabajoVenta.PasarAProduccionOrdenTrabajoVenta;
@@ -117,6 +118,12 @@ public static class OrdenesTrabajoVentaEndpoints
         // ---------------------------------------------------------------- aprobación
 
         // Vista previa de la numeración de la planta (no reserva el número).
+        // OT de Anticipo que se pueden descontar (activas, en producción y con saldo) del cliente y obra.
+        group.MapGet("/anticipos", async (string cliente, string obra, ISender sender) =>
+            Results.Ok(await sender.Send(new GetAnticiposDisponiblesOrdenTrabajoVentaQuery(cliente, obra))))
+        .WithName("GetAnticiposDisponiblesOrdenTrabajoVenta")
+        .RequireAuthorization("ORDENESTRABAJOVENTA.VIEW");
+
         group.MapGet("/documentos/siguiente", async (string planta, TipoDocumentoAprobacion tipo, ISender sender) =>
             Results.Ok(await sender.Send(new GetSiguienteDocumentoQuery(planta, tipo))))
         .WithName("GetSiguienteDocumentoOrdenTrabajoVenta")

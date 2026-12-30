@@ -141,6 +141,14 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Facturacion.Maestros
                 .HasForeignKey(x => x.BillingUbigeoCode)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Property(x => x.CuadranteCode).HasColumnType("varchar(4)");
+
+            builder.HasOne(x => x.Cuadrante)
+                .WithMany()
+                .HasForeignKey(x => x.CuadranteCode)
+                .HasPrincipalKey(c => c.Code)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(x => x.FormaPagoVenta)
                 .WithMany()
                 .HasForeignKey(x => x.FormaPagoVentaCode)

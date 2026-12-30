@@ -63,7 +63,10 @@
         /// CobranzaDudosa (tres líneas con cuenta fija: 12910101 Debe, 94110107 Debe y 19210101 Haber en el legacy, todas
         /// por el saldo a tipo de cambio de la cobranza dudosa) y DiferenciaCambioGanancia / DiferenciaCambioPerdida.
         /// </summary>
-        CanjeCobranzaDudosa = 11
+        CanjeCobranzaDudosa = 11,
+
+        /// <summary>Asiento de la planilla semanal de una semana y tipo de trabajador (RRHH).</summary>
+        PlanillaSemanal = 12
 
     }
 }

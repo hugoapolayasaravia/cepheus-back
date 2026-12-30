@@ -45,6 +45,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.U
                 ? null
                 : request.ComprobantePagoCode.Trim().ToUpperInvariant();
             entity.DescriptionText = string.IsNullOrWhiteSpace(request.DescriptionText) ? null : request.DescriptionText.Trim();
+            entity.PlantaCode = string.IsNullOrWhiteSpace(request.PlantaCode) ? null : request.PlantaCode.Trim().ToUpperInvariant();
             entity.RowVersion = request.RowVersion;
 
             // Sincroniza las líneas por Order: modifica las existentes, agrega las nuevas y elimina las que ya no vienen.
@@ -87,6 +88,9 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.U
                 target.CurrencyCode = string.IsNullOrWhiteSpace(line.CurrencyCode)
                     ? null
                     : line.CurrencyCode.Trim().ToUpperInvariant();
+                target.WorkerTypeCode = string.IsNullOrWhiteSpace(line.WorkerTypeCode)
+                    ? null
+                    : line.WorkerTypeCode.Trim().ToUpperInvariant();
             }
 
             try

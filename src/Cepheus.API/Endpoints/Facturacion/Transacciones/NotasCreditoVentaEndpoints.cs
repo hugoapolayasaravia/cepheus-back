@@ -1,8 +1,9 @@
-using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.AnularNotaCreditoVenta;
+﻿using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.AnularNotaCreditoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.CreateNotaCreditoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.EmitirNotaCreditoVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.GenerateNotaCreditoVentaFromSolicitud;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.GetNotaCreditoVentaByKey;
+using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.GetNotaCreditoVentaReport;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.GetNotasCreditoVentaPaginated;
 using Cepheus.Application.Features.Facturacion.Transacciones.NotasCreditoVenta.UpdateNotaCreditoVenta;
 using MediatR;
@@ -62,6 +63,14 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
                 return Results.Ok(result);
             })
             .WithName("GetNotaCreditoVentaByKey")
+            .RequireAuthorization("NOTASCREDITOVENTA.VIEW");
+
+            group.MapGet("/{planta}/{numero}/reporte", async (string planta, string numero, ISender sender) =>
+            {
+                var result = await sender.Send(new GetNotaCreditoVentaReportQuery(planta, numero));
+                return Results.Ok(result);
+            })
+            .WithName("GetNotaCreditoVentaReport")
             .RequireAuthorization("NOTASCREDITOVENTA.VIEW");
 
             group.MapPut("/{planta}/{numero}", async (

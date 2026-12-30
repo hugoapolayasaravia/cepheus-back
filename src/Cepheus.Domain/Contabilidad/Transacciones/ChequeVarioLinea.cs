@@ -29,6 +29,15 @@ namespace Cepheus.Domain.Contabilidad.Transacciones
         public DateTime Fecha { get; set; }
         public decimal MontoSol { get; set; }
 
+        /// <summary>Legacy montodol_che.</summary>
+        public decimal MontoDol { get; set; }
+
+        /// <summary>Legacy tipcambio_tdo: tipo de cambio venta de la fecha de la línea (0 si no se registra).</summary>
+        public decimal TipoCambio { get; set; }
+
+        /// <summary>Legacy totdifsol_che: soles de la línea menos dólares × tipo de cambio del cheque (0 si el cheque es en soles).</summary>
+        public decimal DiferenciaSol { get; set; }
+
         public string ComprobantePagoCode { get; set; } = "00";
         public string? NumeroDocumento { get; set; }
         public string? ProveedorCode { get; set; }

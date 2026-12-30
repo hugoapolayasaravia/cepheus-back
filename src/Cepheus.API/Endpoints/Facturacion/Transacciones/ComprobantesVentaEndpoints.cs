@@ -2,6 +2,7 @@
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.AnularComprobanteVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.CreateComprobanteVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.CreateComprobanteVentaLibre;
+using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.GetComprobanteImpresion;
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.GetComprobanteVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.GetComprobantesVentaPaginated;
 using Cepheus.Application.Features.Facturacion.Transacciones.ComprobantesVenta.GetGuiasPendientesFacturar;
@@ -53,6 +54,11 @@ public static class ComprobantesVentaEndpoints
             Results.Ok(await sender.Send(new GetComprobanteVentaQuery(type, number))))
         .WithName("GetComprobanteVenta")
         .RequireAuthorization("COMPROBANTESVENTA.VIEW");
+
+        group.MapGet("/{type}/{number}/impresion", async (string type, string number, ISender sender) =>
+            Results.Ok(await sender.Send(new GetComprobanteImpresionQuery(type, number))))
+        .WithName("GetComprobanteImpresion")
+        .RequireAuthorization("COMPROBANTESVENTA.PRINT");
 
         group.MapPut("/{type}/{number}", async (string type, string number, UpdateComprobanteVentaRequest body, ISender sender) =>
             Results.Ok(await sender.Send(new UpdateComprobanteVentaCommand(type, number, body))))

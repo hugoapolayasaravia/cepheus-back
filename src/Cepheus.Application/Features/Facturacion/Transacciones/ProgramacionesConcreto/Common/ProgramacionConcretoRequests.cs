@@ -14,6 +14,20 @@ public class ProgramacionConcretoFields
 
     public string? TransportObservations { get; set; }
     public bool RequiresLabService { get; set; }
+
+    /// <summary>Frecuencia de despacho (catálogo). Obligatoria (PB: "Frecuencia no registrado").</summary>
+    public string FrequencyCode { get; set; } = default!;
+
+    /// <summary>Coordinador de despacho (catálogo). Obligatorio (PB: "Coordinador no registrado").</summary>
+    public string CoordinatorCode { get; set; } = default!;
+
+    /// <summary>Cuadrante de reparto; se guarda también en la obra (PB: update mobras.codigo_cua). Obligatorio.</summary>
+    public string CuadranteCode { get; set; } = default!;
+
+    /// <summary>Responsable de la obra (opcionales): si se envían, actualizan el primer responsable de la obra (PB: dw_9).</summary>
+    public string? ResponsibleName { get; set; }
+    public string? ResponsiblePhone { get; set; }
+    public string? ResponsiblePosition { get; set; }
 }
 
 /// <summary>Datos de una línea programada.</summary>

@@ -58,6 +58,18 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks
         private IRepository<ProgramacionConcretoDetalle>? _programacionesConcretoDetalle;
         public IRepository<ProgramacionConcretoDetalle> ProgramacionesConcretoDetalle => _programacionesConcretoDetalle ??= new Repository<ProgramacionConcretoDetalle>(_context);
 
+        private IRepository<GuiaRemisionVentaTiempos>? _guiasRemisionVentaTiempos;
+        public IRepository<GuiaRemisionVentaTiempos> GuiasRemisionVentaTiempos => _guiasRemisionVentaTiempos ??= new Repository<GuiaRemisionVentaTiempos>(_context);
+
+        private IRepository<ProgramacionConcretoTiemposBomba>? _programacionesConcretoTiemposBomba;
+        public IRepository<ProgramacionConcretoTiemposBomba> ProgramacionesConcretoTiemposBomba => _programacionesConcretoTiemposBomba ??= new Repository<ProgramacionConcretoTiemposBomba>(_context);
+
+        private IRepository<OrdenTrabajoVentaSaldo>? _ordenesTrabajoVentaSaldos;
+        public IRepository<OrdenTrabajoVentaSaldo> OrdenesTrabajoVentaSaldos => _ordenesTrabajoVentaSaldos ??= new Repository<OrdenTrabajoVentaSaldo>(_context);
+
+        private IRepository<ProgramacionBomba>? _programacionesBomba;
+        public IRepository<ProgramacionBomba> ProgramacionesBomba => _programacionesBomba ??= new Repository<ProgramacionBomba>(_context);
+
         private IRepository<ProgramacionOtros>? _programacionesOtros;
         public IRepository<ProgramacionOtros> ProgramacionesOtros => _programacionesOtros ??= new Repository<ProgramacionOtros>(_context);
 

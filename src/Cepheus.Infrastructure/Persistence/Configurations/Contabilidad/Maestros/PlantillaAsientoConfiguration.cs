@@ -32,6 +32,7 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Contabilidad.Maestro
 
             builder.Property(x => x.DescriptionText).HasMaxLength(500);
 
+            builder.Property(x => x.PlantaCode).HasColumnType("char(2)");
             builder.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
 
             builder.Property(x => x.CreatedBy).HasMaxLength(250);

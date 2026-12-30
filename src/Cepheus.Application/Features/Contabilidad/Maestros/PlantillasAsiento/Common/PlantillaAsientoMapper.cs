@@ -13,6 +13,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             PurchaseAccountCode = e.PurchaseAccountCode,
             ComprobantePagoCode = e.ComprobantePagoCode,
             DescriptionText = e.DescriptionText,
+            PlantaCode = e.PlantaCode,
             IsActive = e.IsActive,
             Lines = e.Lines
                 .OrderBy(l => l.Order)
@@ -29,7 +30,8 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                     IsDestination = l.IsDestination,
                     AccountingType = l.AccountingType,
                     ValeTypeCode = l.ValeTypeCode,
-                    CurrencyCode = l.CurrencyCode
+                    CurrencyCode = l.CurrencyCode,
+                    WorkerTypeCode = l.WorkerTypeCode
                 }).ToList(),
             CreatedAt = e.CreatedAt,
             UpdatedAt = e.UpdatedAt,

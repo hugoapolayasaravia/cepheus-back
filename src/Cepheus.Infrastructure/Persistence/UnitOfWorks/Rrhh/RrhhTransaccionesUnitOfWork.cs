@@ -1,4 +1,4 @@
-﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Domain.Rrhh.Transacciones;
 using Cepheus.Infrastructure.Persistence.ApplicationDbContexts;
@@ -18,5 +18,29 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Rrhh
 
         private IRepository<HorarioSemanaTrabajador>? _horariosSemanaTrabajador;
         public IRepository<HorarioSemanaTrabajador> HorariosSemanaTrabajador => _horariosSemanaTrabajador ??= new Repository<HorarioSemanaTrabajador>(_context);
+
+        private IRepository<AsistenciaDia>? _asistenciaDias;
+        public IRepository<AsistenciaDia> AsistenciaDias => _asistenciaDias ??= new Repository<AsistenciaDia>(_context);
+
+        private IRepository<HorasSemanaTrabajador>? _horasSemanaTrabajador;
+        public IRepository<HorasSemanaTrabajador> HorasSemanaTrabajador => _horasSemanaTrabajador ??= new Repository<HorasSemanaTrabajador>(_context);
+
+        private IRepository<PlanillaConceptoFormula>? _planillaConceptosFormulas;
+        public IRepository<PlanillaConceptoFormula> PlanillaConceptosFormulas => _planillaConceptosFormulas ??= new Repository<PlanillaConceptoFormula>(_context);
+
+        private IRepository<PlanillaNovedad>? _planillaNovedades;
+        public IRepository<PlanillaNovedad> PlanillaNovedades => _planillaNovedades ??= new Repository<PlanillaNovedad>(_context);
+
+        private IRepository<PlanillaTrabajador>? _planillasTrabajador;
+        public IRepository<PlanillaTrabajador> PlanillasTrabajador => _planillasTrabajador ??= new Repository<PlanillaTrabajador>(_context);
+
+        private IRepository<PlanillaCierre>? _planillaCierres;
+        public IRepository<PlanillaCierre> PlanillaCierres => _planillaCierres ??= new Repository<PlanillaCierre>(_context);
+
+        private IRepository<Prestamo>? _prestamos;
+        public IRepository<Prestamo> Prestamos => _prestamos ??= new Repository<Prestamo>(_context);
+
+        private IRepository<PrestamoCuota>? _prestamoCuotas;
+        public IRepository<PrestamoCuota> PrestamoCuotas => _prestamoCuotas ??= new Repository<PrestamoCuota>(_context);
     }
 }

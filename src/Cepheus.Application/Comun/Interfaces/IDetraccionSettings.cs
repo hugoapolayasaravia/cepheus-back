@@ -17,5 +17,17 @@ namespace Cepheus.Application.Comun.Interfaces
         /// del proveedor en ProveedorCuenta.
         /// </summary>
         string BancoCode { get; }
+
+        /// <summary>
+        /// Cuenta de detracciones de la empresa (11 dígitos) que va en cada línea del archivo de depósito de
+        /// Detracciones de Venta. El legacy la tenía escrita en la ventana (00000317209).
+        /// </summary>
+        string VentaCuenta { get; }
+
+        /// <summary>
+        /// Código del tipo de bien (3 dígitos) de cada línea del archivo de depósito de Detracciones de Venta.
+        /// El legacy lo tenía escrito en la ventana (009).
+        /// </summary>
+        string VentaTipoBien { get; }
     }
 }

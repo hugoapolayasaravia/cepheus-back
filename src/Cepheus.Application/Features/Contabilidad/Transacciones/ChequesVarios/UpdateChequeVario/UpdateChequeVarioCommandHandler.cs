@@ -20,6 +20,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
             var code = request.Code.Trim();
 
             var cheque = await _uow.Contabilidad.Transacciones.ChequesVarios.Query()
+                .Include(c => c.Lineas)
                 .FirstOrDefaultAsync(c => c.Code == code, cancellationToken)
                 ?? throw new KeyNotFoundException($"Cheque {code} no encontrado.");
 

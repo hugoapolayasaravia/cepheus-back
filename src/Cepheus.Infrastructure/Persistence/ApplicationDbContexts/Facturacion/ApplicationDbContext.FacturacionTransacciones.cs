@@ -24,6 +24,10 @@ public partial class ApplicationDbContext
 
     public DbSet<ProgramacionConcreto> ProgramacionesConcreto => Set<ProgramacionConcreto>();
     public DbSet<ProgramacionConcretoDetalle> ProgramacionesConcretoDetalle => Set<ProgramacionConcretoDetalle>();
+    public DbSet<GuiaRemisionVentaTiempos> GuiasRemisionVentaTiempos => Set<GuiaRemisionVentaTiempos>();
+    public DbSet<ProgramacionConcretoTiemposBomba> ProgramacionesConcretoTiemposBomba => Set<ProgramacionConcretoTiemposBomba>();
+    public DbSet<ProgramacionBomba> ProgramacionesBomba => Set<ProgramacionBomba>();
+    public DbSet<OrdenTrabajoVentaSaldo> OrdenesTrabajoVentaSaldos => Set<OrdenTrabajoVentaSaldo>();
 
     public DbSet<ProgramacionOtros> ProgramacionesOtros => Set<ProgramacionOtros>();
     public DbSet<ProgramacionOtrosDetalle> ProgramacionesOtrosDetalle => Set<ProgramacionOtrosDetalle>();

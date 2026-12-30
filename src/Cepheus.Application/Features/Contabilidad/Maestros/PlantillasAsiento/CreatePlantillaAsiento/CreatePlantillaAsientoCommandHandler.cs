@@ -40,6 +40,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                     ? null
                     : request.ComprobantePagoCode.Trim().ToUpperInvariant(),
                 DescriptionText = string.IsNullOrWhiteSpace(request.DescriptionText) ? null : request.DescriptionText.Trim(),
+                PlantaCode = string.IsNullOrWhiteSpace(request.PlantaCode) ? null : request.PlantaCode.Trim().ToUpperInvariant(),
                 IsActive = true
             };
 
@@ -65,7 +66,10 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                         : line.ValeTypeCode.Trim().ToUpperInvariant(),
                     CurrencyCode = string.IsNullOrWhiteSpace(line.CurrencyCode)
                         ? null
-                        : line.CurrencyCode.Trim().ToUpperInvariant()
+                        : line.CurrencyCode.Trim().ToUpperInvariant(),
+                    WorkerTypeCode = string.IsNullOrWhiteSpace(line.WorkerTypeCode)
+                        ? null
+                        : line.WorkerTypeCode.Trim().ToUpperInvariant()
                 });
             }
 

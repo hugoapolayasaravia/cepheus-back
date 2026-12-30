@@ -10,6 +10,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.UpdateT
         string? CuentaContable,
         string? Tipo,
         decimal Porcentaje,
-        byte[] RowVersion
+        byte[] RowVersion,
+        string? PlantaCode = null
     ) : IRequest<TrabajadorContableResponse>;
 }

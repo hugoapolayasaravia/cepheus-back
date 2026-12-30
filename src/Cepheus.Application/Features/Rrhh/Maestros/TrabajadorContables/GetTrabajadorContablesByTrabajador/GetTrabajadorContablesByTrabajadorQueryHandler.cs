@@ -34,6 +34,7 @@ namespace Cepheus.Application.Features.Rrhh.Maestros.TrabajadorContables.GetTrab
             CuentaContable = e.CuentaContable,
             Tipo = e.Tipo,
             Porcentaje = e.Porcentaje,
+            PlantaCode = e.PlantaCode,
             IsActive = e.IsActive,
             CreatedAt = e.CreatedAt,
             UpdatedAt = e.UpdatedAt,

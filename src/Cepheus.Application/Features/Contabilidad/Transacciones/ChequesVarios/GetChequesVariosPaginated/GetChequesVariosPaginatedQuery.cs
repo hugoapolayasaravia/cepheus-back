@@ -99,7 +99,9 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                     Estado = c.Estado,
                     ComprobanteCajaBancosImpreso = c.ComprobanteCajaBancosImpreso,
                     AsientoCancelacionCode = c.AsientoCancelacionCode,
-                    TotalSol = c.TotalSol
+                    TotalSol = c.TotalSol,
+                    TotalDol = c.TotalDol,
+                    MonedaCode = c.MonedaCode
                 }).ToList(),
                 TotalCount = paged.TotalCount,
                 PageNumber = paged.PageNumber,

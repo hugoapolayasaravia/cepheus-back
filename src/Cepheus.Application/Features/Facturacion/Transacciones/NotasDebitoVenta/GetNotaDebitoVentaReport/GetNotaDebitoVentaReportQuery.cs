@@ -19,6 +19,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.NotasDebitoVent
     public class NotaDebitoVentaReportResponse
     {
         public string PlantaCode { get; set; } = default!;
+        public string? PlantaName { get; set; }
+        public string? PlantaLegalName { get; set; }
+        public string? PlantaAddress { get; set; }
         public string Number { get; set; } = default!;
         public DateTime IssueDate { get; set; }
 

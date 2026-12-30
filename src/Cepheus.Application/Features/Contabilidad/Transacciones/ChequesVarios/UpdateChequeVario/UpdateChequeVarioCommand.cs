@@ -7,6 +7,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     public record UpdateChequeVarioCommand(
         string Code,
         DateTime FechaEmision,
+        string MonedaCode,
         string BancoCode,
         string CuentaBancariaNumero,
         string? NumeroCheque,

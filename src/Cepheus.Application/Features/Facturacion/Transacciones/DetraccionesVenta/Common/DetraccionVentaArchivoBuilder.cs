@@ -9,8 +9,9 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVen
     /// + año (2) + lote (4) + total del lote en céntimos (15, ceros a la izquierda). Detalle (68): RUC del cliente
     /// (11) + literal fijo del legacy (23) + importe en céntimos (15) + "01" + 17 espacios.
     ///
-    /// El literal fijo del legacy es "000000000" + "009" + "00000317209" (9 ceros, tipo de bien 009 y la cuenta de
-    /// detracciones de la empresa); se conserva igual. Cambios frente al legacy: los importes se arman con
+    /// El literal que el legacy tenía escrito en la ventana es "000000000" + "009" + "00000317209" (9 ceros, tipo de
+    /// bien y cuenta de detracciones de la empresa): ahora el tipo de bien y la cuenta salen de la configuración
+    /// (Detraccion:VentaTipoBien y Detraccion:VentaCuenta), con esos mismos valores por defecto. Cambios frente al legacy: los importes se arman con
     /// céntimos exactos (el legacy dependía del formato "#############.##") y el RUC de cada cliente debe tener
     /// 11 dígitos, si no se avisa en vez de generar un archivo mal formado.
     /// </summary>
@@ -18,7 +19,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVen
     {
         public const int NameLength = 35;
         public const int AmountLength = 15;
-        public const string FixedDetail = "00000000000900000317209";
+        private const string Zeros = "000000000";
 
         public static List<string> BuildLines(
             string year,
@@ -48,6 +49,20 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVen
                 name = name[..NameLength];
             }
 
+            var tipoBien = settings.VentaTipoBien?.Trim() ?? string.Empty;
+            if (tipoBien.Length != 3 || !tipoBien.All(char.IsDigit))
+            {
+                throw new InvalidOperationException(
+                    "Detraccion:VentaTipoBien debe tener 3 dígitos. Configúrelo en appsettings.");
+            }
+
+            var cuenta = settings.VentaCuenta?.Trim() ?? string.Empty;
+            if (cuenta.Length != 11 || !cuenta.All(char.IsDigit))
+            {
+                throw new InvalidOperationException(
+                    "Detraccion:VentaCuenta debe tener 11 dígitos. Configúrelo en appsettings.");
+            }
+
             var invalid = documents
                 .Where(d => d.Ruc.Length != 11 || !d.Ruc.All(char.IsDigit))
                 .Select(d => d.DocumentNumber)
@@ -66,7 +81,7 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVen
 
             foreach (var d in documents)
             {
-                lines.Add(d.Ruc + FixedDetail + Amount(d.Amount) + "01" + new string(' ', 17));
+                lines.Add(d.Ruc + Zeros + tipoBien + cuenta + Amount(d.Amount) + "01" + new string(' ', 17));
             }
 
             return lines;
