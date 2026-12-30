@@ -10,12 +10,14 @@ using Microsoft.EntityFrameworkCore;
 namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlanilla
 {
     /// <summary>
-    /// Calcula la planilla de la semana para un tipo de trabajador. Se puede volver a procesar: reemplaza lo
-    /// calculado antes para esa semana y ese tipo.
+    /// Calcula la planilla de la semana (o del mes, en los tipos mensuales) para un tipo de trabajador. Se puede
+    /// volver a procesar: reemplaza lo calculado antes para ese periodo y ese tipo.
     /// </summary>
     public class ProcesarPlanillaCommandHandler
         : IRequestHandler<ProcesarPlanillaCommand, ProcesarPlanillaResult>
     {
+        internal const string ConceptoQuinta = "C0034";
+
         private readonly IUnitOfWork _uow;
 
         public ProcesarPlanillaCommandHandler(IUnitOfWork uow)
@@ -29,13 +31,15 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
             var year = request.Year;
             var week = (request.WeekCode ?? string.Empty).Trim();
             var tipo = (request.TipoTrabajadorCode ?? string.Empty).Trim().ToUpper();
-            var semana = await ContextoSemana.SemanaAsync(_uow, year, week, cancellationToken);
+            var semana = await PeriodoPlanilla.ResolverAsync(_uow, year, week, tipo, cancellationToken);
+            var mensual = semana.Mensual;
+            var periodo = mensual ? "El mes" : "La semana";
             var desde = semana.StartDate;
             var hasta = semana.EndDate;
 
             if (await _uow.Rrhh.Transacciones.PlanillaCierres.Query()
                     .AnyAsync(c => c.Year == year && c.WeekCode == week && c.TipoTrabajadorCode == tipo, cancellationToken))
-                throw new InvalidOperationException("La semana está cerrada. Reábrala si necesita volver a procesar.");
+                throw new InvalidOperationException($"{periodo} está cerrad{(mensual ? "o" : "a")}. Reábral{(mensual ? "o" : "a")} si necesita volver a procesar.");
 
             // Personal vigente en la semana, con su último dato laboral activo.
             var activos = _uow.Rrhh.Maestros.TrabajadorLaborals.Query().AsNoTracking().Where(l => l.IsActive);
@@ -47,10 +51,13 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                 .Select(l => l.TrabajadorCode)
                 .ToListAsync(cancellationToken);
 
-            var horas = (await _uow.Rrhh.Transacciones.HorasSemanaTrabajador.Query().AsNoTracking()
-                    .Where(h => h.Year == year && h.WeekCode == week && codes.Contains(h.TrabajadorCode))
-                    .ToListAsync(cancellationToken))
-                .ToDictionary(h => h.TrabajadorCode);
+            // El tareo es semanal: en la planilla mensual las horas extras se digitan como novedades.
+            var horas = mensual
+                ? new Dictionary<string, HorasSemanaTrabajador>()
+                : (await _uow.Rrhh.Transacciones.HorasSemanaTrabajador.Query().AsNoTracking()
+                        .Where(h => h.Year == year && h.WeekCode == week && codes.Contains(h.TrabajadorCode))
+                        .ToListAsync(cancellationToken))
+                    .ToDictionary(h => h.TrabajadorCode);
 
             var novedades = (await _uow.Rrhh.Transacciones.PlanillaNovedades.Query().AsNoTracking()
                     .Where(n => n.Year == year && n.WeekCode == week && codes.Contains(n.TrabajadorCode))
@@ -73,14 +80,14 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                     .GroupBy(c => PrestamoRules.VariablePorOrigen[c.Prestamo!.Origen])
                     .ToDictionary(v => v.Key, v => v.Sum(c => c.Monto)));
 
-            if (horas.Count == 0 && novedades.Count == 0)
+            if (!mensual && horas.Count == 0 && novedades.Count == 0)
                 throw new InvalidOperationException(
                     "No hay horas ni novedades en la semana para ese tipo de trabajador. Calcule primero el tareo.");
 
-            // Solo entra quien tiene tareo calculado o alguna novedad.
-            var participantes = codes
-                .Where(c => horas.ContainsKey(c) || novedades.ContainsKey(c) || prestamos.ContainsKey(c))
-                .ToList();
+            // En la semanal solo entra quien tiene tareo calculado o alguna novedad; en la mensual, todo el personal.
+            var participantes = mensual
+                ? codes
+                : codes.Where(c => horas.ContainsKey(c) || novedades.ContainsKey(c) || prestamos.ContainsKey(c)).ToList();
 
             var asignaciones = await _uow.Rrhh.Transacciones.PlanillaConceptosFormulas.Query().AsNoTracking()
                 .Where(a => a.TipoTrabajadorCode == tipo)
@@ -107,6 +114,36 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                     .Where(p => p.Year == year && p.WeekCode == week && p.TipoTrabajadorCode == tipo)
                     .ToListAsync(cancellationToken))
                 .ToDictionary(p => p.TrabajadorCode);
+
+            // Solo en la mensual: horas del periodo, fechas de ingreso y cese, y datos de quinta categoría.
+            var horasPeriodo = 0m;
+            var fechas = new Dictionary<string, (DateTime? Ingreso, DateTime? Cese)>();
+            DatosQuinta? quinta = null;
+            if (mensual)
+            {
+                horasPeriodo = await _uow.Rrhh.Catalogos.TiposPlanilla.Query().AsNoTracking()
+                    .Where(t => t.Code == PeriodoPlanilla.TipoPlanillaMensual)
+                    .Select(t => t.HoursPerPeriod)
+                    .FirstOrDefaultAsync(cancellationToken);
+                fechas = (await activos
+                        .Where(l => participantes.Contains(l.TrabajadorCode))
+                        .Select(l => new { l.Id, l.TrabajadorCode, l.FechaIngreso, l.FechaCese })
+                        .ToListAsync(cancellationToken))
+                    .GroupBy(l => l.TrabajadorCode)
+                    .ToDictionary(g => g.Key, g => g.OrderByDescending(l => l.Id)
+                        .Select(l => (l.FechaIngreso, l.FechaCese)).First());
+
+                if (asignaciones.Any(a => a.ConceptoCode == ConceptoQuinta && a.FormulaCode != null))
+                    quinta = await DatosQuinta.CargarAsync(_uow, semana, participantes, cancellationToken);
+            }
+
+            var fijos = (await _uow.Rrhh.Catalogos.ConceptosTiposTrabajador.Query().AsNoTracking()
+                    .Where(c => c.TipoTrabajadorCode == tipo && c.IsFixedIncome)
+                    .Select(c => c.ConceptoCode)
+                    .ToListAsync(cancellationToken))
+                .Where(c => c.StartsWith(TipoConceptoPlanilla.Ingreso))
+                .Select(c => c[1..])
+                .ToHashSet();
 
             var sinSueldo = new List<string>();
             var vigentes = new HashSet<string>();
@@ -138,8 +175,17 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                     if (code.Length == 5)
                         conceptos[code] = new ConceptoAsignado(code[..1], code[1..], null, amount);
 
+                var variables = contexto.Variables(persona, suyas);
+                if (mensual)
+                {
+                    var (ingreso, cese) = fechas.GetValueOrDefault(persona.TrabajadorCode);
+                    variables["HOR"] = horasPeriodo;
+                    variables["DNL"] = ImporteNoLaborado(persona.SueldoBasico, ingreso, cese, desde, hasta);
+                }
+
                 var resultado = PlanillaCalculator.Calcular(
-                    contexto.Configuracion, contexto.Variables(persona, suyas), conceptos.Values.ToList());
+                    contexto.Configuracion, variables, conceptos.Values.ToList(),
+                    quinta is null ? null : afectos => quinta.Retencion(persona.TrabajadorCode, afectos, fijos));
 
                 if (resultado.Lineas.Count == 0) continue;
 
@@ -166,6 +212,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                 planilla.TotalDescuentos = resultado.Descuentos;
                 planilla.TotalAportes = resultado.Aportes;
                 planilla.Neto = resultado.Ingresos - resultado.Descuentos;
+                planilla.AfectoQuinta = resultado.AfectoQuinta;
                 Reemplazar(planilla, resultado.Lineas);
 
                 vigentes.Add(persona.TrabajadorCode);
@@ -194,6 +241,21 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
             }
 
             return new ProcesarPlanillaResult(vigentes.Count, sinSueldo, ingresos, descuentos, aportes);
+        }
+
+        /// <summary>
+        /// Parte del sueldo que no corresponde por haber ingresado o cesado dentro del mes. El mes completo vale
+        /// 30 días; el incompleto, los días calendario trabajados.
+        /// </summary>
+        private static decimal ImporteNoLaborado(
+            decimal sueldo, DateTime? ingreso, DateTime? cese, DateTime desde, DateTime hasta)
+        {
+            var inicio = ingreso is { } i && i.Date > desde ? i.Date : desde;
+            var fin = cese is { } c && c.Date < hasta ? c.Date : hasta;
+            if (inicio == desde && fin == hasta) return 0;
+
+            var dias = Math.Clamp((fin - inicio).Days + 1, 0, 30);
+            return sueldo - Math.Round(sueldo * dias / 30m, 2, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>Actualiza las líneas existentes en su sitio (hay un índice único por concepto).</summary>

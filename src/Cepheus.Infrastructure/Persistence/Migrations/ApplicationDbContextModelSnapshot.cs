@@ -19804,6 +19804,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<string>("TipoPlanillaCode")
+                        .HasColumnType("char(1)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -21919,6 +21922,9 @@ namespace Cepheus.Infrastructure.Persistence.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AfectoQuinta")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("AfpCode")
                         .HasColumnType("char(3)");

@@ -1,5 +1,6 @@
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Comun.Models;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,16 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ListadoPlanil
                 cerradaEl = cierre?.CreatedAt;
                 cerradaPor = cierre?.CreatedBy;
                 asientoContable = cierre?.AsientoContable?.Trim();
+            }
+
+            else
+            {
+                // Sin tipo, la lista es la semanal: la semana 10 no se mezcla con el mes 10.
+                var mensuales = await _uow.Rrhh.Catalogos.TiposTrabajador.Query().AsNoTracking()
+                    .Where(t => t.TipoPlanillaCode == PeriodoPlanilla.TipoPlanillaMensual)
+                    .Select(t => t.Code)
+                    .ToListAsync(cancellationToken);
+                consulta = consulta.Where(p => !mensuales.Contains(p.TipoTrabajadorCode));
             }
 
             if (!string.IsNullOrWhiteSpace(request.TrabajadorCode))

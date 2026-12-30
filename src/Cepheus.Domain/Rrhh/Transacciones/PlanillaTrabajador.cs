@@ -28,6 +28,9 @@ namespace Cepheus.Domain.Rrhh.Transacciones
         public decimal TotalAportes { get; set; }
         public decimal Neto { get; set; }
 
+        /// <summary>Ingresos afectos a quinta categoría del periodo (base para los meses siguientes).</summary>
+        public decimal AfectoQuinta { get; set; }
+
         public ICollection<PlanillaLinea> Lineas { get; set; } = new List<PlanillaLinea>();
 
         // Auditoría (IAuditableEntity)

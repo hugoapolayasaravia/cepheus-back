@@ -1,6 +1,7 @@
 using Cepheus.Application.Comun.Interfaces;
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Rrhh.Transacciones.Asistencia.Common;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,7 +23,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetBoletas
             var year = request.Year;
             var week = (request.WeekCode ?? string.Empty).Trim();
             var tipo = (request.TipoTrabajadorCode ?? string.Empty).Trim().ToUpper();
-            var semana = await ContextoSemana.SemanaAsync(_uow, year, week, cancellationToken);
+            var semana = await PeriodoPlanilla.ResolverAsync(_uow, year, week, tipo, cancellationToken);
 
             var consulta = _uow.Rrhh.Transacciones.PlanillasTrabajador.Query().AsNoTracking()
                 .Where(p => p.Year == year && p.WeekCode == week && p.TipoTrabajadorCode == tipo);
@@ -113,7 +114,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetBoletas
 
             return new BoletasResult(
                 _reportes.CompanyRuc, _reportes.EmployerRegistry,
-                week, semana.StartDate, semana.EndDate, boletas);
+                week, semana.StartDate, semana.EndDate, boletas, semana.Mensual);
         }
     }
 }

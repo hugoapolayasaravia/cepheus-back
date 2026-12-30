@@ -1,4 +1,5 @@
-﻿using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.AddDetraccionVentaDocumento;
+﻿using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.ExportDetraccionVenta;
+using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.AddDetraccionVentaDocumento;
 using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.AnularDetraccionVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.CargarDatosDetraccionVenta;
 using Cepheus.Application.Features.Facturacion.Transacciones.DetraccionesVenta.CreateDetraccionVenta;
@@ -90,6 +91,14 @@ namespace Cepheus.API.Endpoints.Facturacion.Transacciones
                 Results.Ok(await sender.Send(new RemoveDetraccionVentaDocumentoCommand(year, lot, line))))
             .WithName("RemoveDetraccionVentaDocumento")
             .RequireAuthorization("DETRACCIONESVENTA.UPDATE");
+
+            group.MapGet("/{year}/{lot}/export/excel", async (string year, string lot, ISender sender) =>
+            {
+                var file = await sender.Send(new ExportDetraccionVentaQuery(year, lot));
+                return Results.File(file.Content, file.ContentType, file.FileName);
+            })
+            .WithName("ExportDetraccionVentaExcel")
+            .RequireAuthorization("DETRACCIONESVENTA.VIEW");
 
             group.MapPost("/{year}/{lot}/archivo-texto", async (string year, string lot, ISender sender) =>
             {

@@ -1,4 +1,4 @@
-﻿using Cepheus.Domain.Rrhh.Catalogos;
+using Cepheus.Domain.Rrhh.Catalogos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,6 +11,8 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Catalogos
             builder.ToTable("TiposTrabajador", schema: "rrhh");
 
             builder.HasKey(x => x.Code);
+
+            builder.Property(x => x.TipoPlanillaCode).HasColumnType("char(1)");
 
             builder.Property(x => x.Code)
                 .IsRequired()

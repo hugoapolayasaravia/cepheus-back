@@ -40,7 +40,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common
         }
 
         public static async Task<ContextoPlanilla> CargarAsync(
-            IUnitOfWork uow, SemanaPlanilla semana, IReadOnlyCollection<string> formulaCodes, CancellationToken ct)
+            IUnitOfWork uow, PeriodoPlanilla periodo, IReadOnlyCollection<string> formulaCodes, CancellationToken ct)
         {
             var formulas = (await uow.Rrhh.Catalogos.FormulasPlanilla.Query().AsNoTracking()
                     .Where(f => formulaCodes.Contains(f.Code))
@@ -76,15 +76,15 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common
                 .ToList();
 
             var controles = (await uow.Rrhh.Catalogos.ControlesFijosValores.Query().AsNoTracking()
-                    .Where(c => c.IsActive && c.ValidFrom <= semana.EndDate)
+                    .Where(c => c.IsActive && c.ValidFrom <= periodo.EndDate)
                     .Select(c => new { c.ControlFijoCode, c.Value, c.ValidFrom })
                     .ToListAsync(ct))
                 .GroupBy(c => c.ControlFijoCode)
                 .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.ValidFrom).First().Value);
 
             var tasas = (await uow.Rrhh.Catalogos.AfpTasas.Query().AsNoTracking()
-                    .Where(t => t.IsActive && t.ValidFrom <= semana.EndDate
-                                && (t.ValidTo == null || t.ValidTo >= semana.StartDate))
+                    .Where(t => t.IsActive && t.ValidFrom <= periodo.EndDate
+                                && (t.ValidTo == null || t.ValidTo >= periodo.StartDate))
                     .ToListAsync(ct))
                 .GroupBy(t => t.AfpCode)
                 .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.ValidFrom).First());
@@ -146,7 +146,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common
             {
                 if (!_tasas.TryGetValue(p.AfpCode, out var t))
                     throw new InvalidOperationException(
-                        $"La AFP {p.AfpCode} no tiene tasas vigentes en la semana (trabajador {p.TrabajadorCode}).");
+                        $"La AFP {p.AfpCode} no tiene tasas vigentes en el periodo (trabajador {p.TrabajadorCode}).");
                 v["AOA"] = t.MandatoryContribution / 100;
                 v["SAF"] = t.DisabilityInsurance / 100;
                 v["CVA"] = t.VariableCommission / 100;

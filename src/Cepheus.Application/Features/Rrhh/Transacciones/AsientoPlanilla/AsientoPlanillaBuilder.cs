@@ -6,6 +6,7 @@ using Cepheus.Domain.Contabilidad.Enum;
 using Cepheus.Domain.Contabilidad.Maestros;
 using Cepheus.Domain.Contabilidad.Transacciones;
 using Microsoft.EntityFrameworkCore;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common;
 
 namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
 {
@@ -41,6 +42,12 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
             var errores = armado.Errores;
             var week = weekCode.Trim();
             var tipo = tipoTrabajadorCode.Trim().ToUpperInvariant();
+
+            if (await PeriodoPlanilla.EsMensualAsync(uow, tipo, ct))
+            {
+                errores.Add("El asiento contable de la planilla mensual todavía no está disponible.");
+                return armado;
+            }
 
             var semana = await uow.Rrhh.Catalogos.SemanasPlanilla.Query().AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Year == year && s.Code == week, ct);

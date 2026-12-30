@@ -31,7 +31,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                 uow, date.Year.ToString("0000"), date.Month.ToString("00"), cancellationToken);
 
         /// <summary>
-        /// Tipo de cambio VENTA del día (legacy fg_cambio(fecha,'V')). Con requerido = true falla si no está registrado;
+        /// Tipo de cambio VENTA del dólar (comun.TiposCambio es por moneda y fecha) del día (legacy fg_cambio(fecha,'V')). Con requerido = true falla si no está registrado;
         /// si no, devuelve 0.
         /// </summary>
         public static async Task<decimal> ResolverTipoCambioVentaAsync(
@@ -39,7 +39,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
         {
             var date = DateOnly.FromDateTime(fecha);
             var tc = await uow.Comunes.TiposCambio.Query().AsNoTracking()
-                .Where(x => x.Date == date).Select(x => x.SellRate).FirstOrDefaultAsync(cancellationToken);
+                .Where(x => x.MonedaCode == MonedaDolar && x.Date == date).Select(x => x.SellRate).FirstOrDefaultAsync(cancellationToken);
             if (tc <= 0 && requerido)
             {
                 throw new InvalidOperationException(

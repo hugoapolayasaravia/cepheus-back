@@ -17,7 +17,8 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetBoletas
         string WeekCode,
         DateTime StartDate,
         DateTime EndDate,
-        IReadOnlyList<Boleta> Boletas);
+        IReadOnlyList<Boleta> Boletas,
+        bool Mensual);
 
     public record Boleta(
         string TrabajadorCode,

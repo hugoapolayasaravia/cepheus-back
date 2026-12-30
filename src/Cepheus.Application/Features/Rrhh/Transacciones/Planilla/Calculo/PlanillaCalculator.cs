@@ -40,7 +40,8 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Calculo
         decimal Ingresos,
         decimal Descuentos,
         decimal Aportes,
-        IReadOnlyDictionary<string, decimal> Variables);
+        IReadOnlyDictionary<string, decimal> Variables,
+        decimal AfectoQuinta);
 
     /// <summary>
     /// Calcula la planilla de una persona con el mismo orden que el legacy
@@ -49,6 +50,8 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Calculo
     /// </summary>
     public static class PlanillaCalculator
     {
+        private const string BaseQuinta = "0034";
+
         // Variable -> (base de afectación, lado), tal como las arma el legacy.
         private static readonly (string Variable, string Base, string Side)[] Bases =
         {
@@ -63,7 +66,8 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Calculo
         public static ResultadoPlanilla Calcular(
             ConfiguracionPlanilla config,
             IReadOnlyDictionary<string, decimal> datos,
-            IReadOnlyList<ConceptoAsignado> conceptos)
+            IReadOnlyList<ConceptoAsignado> conceptos,
+            Func<IReadOnlyDictionary<string, decimal>, decimal>? quinta = null)
         {
             var variables = new Dictionary<string, decimal>(datos, StringComparer.Ordinal);
             var importes = new Dictionary<(string Type, string Code), decimal>();
@@ -117,6 +121,19 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Calculo
             Totales();
             Aplicar(TipoConceptoPlanilla.Ingreso);
             Totales();
+
+            // Ingresos afectos a quinta categoría, por concepto (afectación 0034 del trabajador).
+            var codigosQuinta = config.Afectaciones
+                .Where(a => a.BaseCode == BaseQuinta && a.Side == "T")
+                .Select(a => a.ConceptCode)
+                .ToHashSet();
+            var afectos = importes
+                .Where(i => i.Key.Type == TipoConceptoPlanilla.Ingreso && codigosQuinta.Contains(i.Key.Code))
+                .ToDictionary(i => i.Key.Code, i => i.Value);
+            // Si no se digitó la retención como novedad, se calcula.
+            if (quinta is not null && !datos.ContainsKey("T5T"))
+                variables["T5T"] = quinta(afectos);
+
             Aplicar(TipoConceptoPlanilla.Descuento);
             Aplicar(TipoConceptoPlanilla.Aporte);
 
@@ -132,7 +149,8 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Calculo
                 Total(TipoConceptoPlanilla.Ingreso),
                 Total(TipoConceptoPlanilla.Descuento),
                 Total(TipoConceptoPlanilla.Aporte),
-                variables);
+                variables,
+                afectos.Values.Sum());
         }
 
         private static decimal Redondear(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);

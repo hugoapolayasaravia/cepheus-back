@@ -149,7 +149,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             if (doc.TipoCambioFecha is { } tcFecha)
             {
                 var tc = await uow.Comunes.TiposCambio.Query().AsNoTracking()
-                    .Where(x => x.Date == tcFecha).Select(x => x.SellRate).FirstOrDefaultAsync(cancellationToken);
+                    .Where(x => x.MonedaCode == doc.MonedaCode && x.Date == tcFecha).Select(x => x.SellRate).FirstOrDefaultAsync(cancellationToken);
                 if (tc > 0)
                 {
                     return Math.Round(doc.TotalSol / tc, 2, MidpointRounding.AwayFromZero);

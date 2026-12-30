@@ -17,21 +17,30 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Novedades
             ["SBO"] = "Subsidio (importe)",
             ["BDQ"] = "Bonificación por campaña (1 = le corresponde)",
             ["MOV"] = "Movilidad (número de días)",
+            ["E25"] = "Horas extras al 25 % (mensual)",
+            ["E35"] = "Horas extras al 35 % (mensual)",
+            ["ED0"] = "Horas al 100 % (mensual)",
+            ["ED1"] = "Horas extras convenio 25 % (mensual)",
+            ["ED2"] = "Horas extras convenio 35 % (mensual)",
         };
 
-        /// <summary>No se toca lo de una semana cerrada para el tipo de la persona.</summary>
-        public static async Task ExigirSemanaAbiertaAsync(
-            IUnitOfWork uow, int year, string week, string trabajadorCode, CancellationToken ct)
-        {
-            var tipo = await uow.Rrhh.Maestros.TrabajadorLaborals.Query().AsNoTracking()
+        /// <summary>Tipo de trabajador vigente de una persona (null si no tiene datos laborales).</summary>
+        public static Task<string?> TipoAsync(IUnitOfWork uow, string trabajadorCode, CancellationToken ct)
+            => uow.Rrhh.Maestros.TrabajadorLaborals.Query().AsNoTracking()
                 .Where(l => l.IsActive && l.TrabajadorCode == trabajadorCode)
                 .OrderByDescending(l => l.Id)
                 .Select(l => l.TipoTrabajadorCode)
                 .FirstOrDefaultAsync(ct);
 
+        /// <summary>No se toca lo de una semana cerrada para el tipo de la persona.</summary>
+        public static async Task ExigirSemanaAbiertaAsync(
+            IUnitOfWork uow, int year, string week, string trabajadorCode, CancellationToken ct)
+        {
+            var tipo = await TipoAsync(uow, trabajadorCode, ct);
+
             if (tipo is not null && await uow.Rrhh.Transacciones.PlanillaCierres.Query()
                     .AnyAsync(c => c.Year == year && c.WeekCode == week && c.TipoTrabajadorCode == tipo, ct))
-                throw new InvalidOperationException("La semana está cerrada para este tipo de trabajador.");
+                throw new InvalidOperationException("El periodo está cerrado para este tipo de trabajador.");
         }
     }
 }

@@ -1,5 +1,5 @@
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
-using Cepheus.Application.Features.Rrhh.Transacciones.Asistencia.Common;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common;
 using Cepheus.Domain.Rrhh.Transacciones;
 using FluentValidation;
 using MediatR;
@@ -7,9 +7,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cepheus.Application.Features.Rrhh.Transacciones.Novedades
 {
-    /// <summary>Id nulo = nueva. Al modificar solo cambia el importe.</summary>
+    /// <summary>
+    /// Id nulo = nueva. Al modificar solo cambia el importe. WeekCode es la semana o, si Mensual, el mes (01 a 12).
+    /// </summary>
     public record SaveNovedadCommand(
-        int? Id, int Year, string WeekCode, string TrabajadorCode, string Code, decimal Amount, byte[]? RowVersion)
+        int? Id, int Year, string WeekCode, string TrabajadorCode, string Code, decimal Amount, byte[]? RowVersion,
+        bool Mensual = false)
         : IRequest<Unit>;
 
     public class SaveNovedadCommandValidator : AbstractValidator<SaveNovedadCommand>
@@ -53,21 +56,27 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Novedades
             }
             else
             {
-                await ContextoSemana.SemanaAsync(_uow, year, week, cancellationToken);
-
                 if (!await _uow.Rrhh.Maestros.Trabajadores.Query().AnyAsync(t => t.Code == trabajador, cancellationToken))
                     throw new KeyNotFoundException($"El trabajador {trabajador} no existe.");
 
+                // La semana 10 y el mes 10 comparten código: la persona debe corresponder al periodo elegido.
+                var tipo = await NovedadRules.TipoAsync(_uow, trabajador, cancellationToken) ?? string.Empty;
+                var periodo = await PeriodoPlanilla.ResolverAsync(_uow, year, week, tipo, cancellationToken);
+                if (periodo.Mensual != request.Mensual)
+                    throw new InvalidOperationException(periodo.Mensual
+                        ? $"El trabajador {trabajador} se paga por mes. Elija arriba su tipo de trabajador."
+                        : $"El trabajador {trabajador} se paga por semana. Elija arriba su tipo de trabajador.");
+
                 if (!NovedadRules.Variables.ContainsKey(code)
                     && !await _uow.Rrhh.Catalogos.Conceptos.Query().AnyAsync(c => c.Code == code && c.IsActive, cancellationToken))
-                    throw new InvalidOperationException($"El código {code} no es un concepto ni una variable semanal.");
+                    throw new InvalidOperationException($"El código {code} no es un concepto ni una variable de planilla.");
 
                 await NovedadRules.ExigirSemanaAbiertaAsync(_uow, year, week, trabajador, cancellationToken);
 
                 if (await repo.Query().AnyAsync(
                         n => n.Year == year && n.WeekCode == week && n.TrabajadorCode == trabajador && n.Code == code,
                         cancellationToken))
-                    throw new InvalidOperationException("Esa persona ya tiene ese concepto en la semana. Modifique el importe.");
+                    throw new InvalidOperationException("Esa persona ya tiene ese concepto en el periodo. Modifique el importe.");
 
                 await repo.AddAsync(new PlanillaNovedad
                 {

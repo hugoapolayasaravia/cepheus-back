@@ -1,6 +1,7 @@
 using Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla;
 using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.CerrarPlanilla;
 using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetBoletas;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetPeriodos;
 using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetPlanillaTrabajador;
 using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ListadoPlanilla;
 using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlanilla;
@@ -15,6 +16,12 @@ namespace Cepheus.API.Endpoints.Rrhh.Transacciones
             var group = app.MapGroup("/api/rrhh/transacciones/planilla")
                 .WithTags("Planilla semanal (RRHH)")
                 .RequireAuthorization();
+
+            // Semanas o meses según el tipo de trabajador.
+            group.MapGet("/periodos", async (int year, string? tipoTrabajadorCode, ISender sender) =>
+                Results.Ok(await sender.Send(new GetPeriodosQuery(year, tipoTrabajadorCode))))
+            .WithName("GetPeriodosPlanilla")
+            .RequireAuthorization("PLANILLASEMANAL.VIEW");
 
             group.MapGet("/listado", async ([AsParameters] ListadoPlanillaQuery query, ISender sender) =>
             {

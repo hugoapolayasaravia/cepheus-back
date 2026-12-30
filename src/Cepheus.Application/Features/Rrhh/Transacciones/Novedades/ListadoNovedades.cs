@@ -1,5 +1,6 @@
 using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Comun.Models;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Novedades
     {
         public int Year { get; set; }
         public string WeekCode { get; set; } = default!;
+        public string? TipoTrabajadorCode { get; set; }
         public string? TrabajadorCode { get; set; }
         public string? Code { get; set; }
         public int? PageNumber { get; set; }
@@ -46,6 +48,24 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Novedades
 
             var novedades = _uow.Rrhh.Transacciones.PlanillaNovedades.Query().AsNoTracking()
                 .Where(n => n.Year == year && n.WeekCode == week);
+
+            var activos = _uow.Rrhh.Maestros.TrabajadorLaborals.Query().AsNoTracking().Where(l => l.IsActive);
+            if (!string.IsNullOrWhiteSpace(request.TipoTrabajadorCode))
+            {
+                var tipo = request.TipoTrabajadorCode.Trim().ToUpper();
+                var delTipo = activos.Where(l => l.TipoTrabajadorCode == tipo).Select(l => l.TrabajadorCode);
+                novedades = novedades.Where(n => delTipo.Contains(n.TrabajadorCode));
+            }
+            else
+            {
+                // Sin tipo, la lista es la semanal: no muestra al personal que se paga por mes.
+                var mensuales = await _uow.Rrhh.Catalogos.TiposTrabajador.Query().AsNoTracking()
+                    .Where(t => t.TipoPlanillaCode == PeriodoPlanilla.TipoPlanillaMensual)
+                    .Select(t => t.Code)
+                    .ToListAsync(cancellationToken);
+                var porMes = activos.Where(l => mensuales.Contains(l.TipoTrabajadorCode!)).Select(l => l.TrabajadorCode);
+                novedades = novedades.Where(n => !porMes.Contains(n.TrabajadorCode));
+            }
 
             if (!string.IsNullOrWhiteSpace(request.TrabajadorCode))
             {

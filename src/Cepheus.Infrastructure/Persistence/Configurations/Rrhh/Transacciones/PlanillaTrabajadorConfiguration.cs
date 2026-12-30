@@ -27,6 +27,7 @@ namespace Cepheus.Infrastructure.Persistence.Configurations.Rrhh.Transacciones
             builder.Property(x => x.TotalDescuentos).HasColumnType("decimal(18,2)");
             builder.Property(x => x.TotalAportes).HasColumnType("decimal(18,2)");
             builder.Property(x => x.Neto).HasColumnType("decimal(18,2)");
+            builder.Property(x => x.AfectoQuinta).HasColumnType("decimal(18,2)");
             builder.HasOne(x => x.Trabajador).WithMany().HasForeignKey(x => x.TrabajadorCode).OnDelete(DeleteBehavior.Restrict);
             builder.HasMany(x => x.Lineas).WithOne().HasForeignKey(x => x.PlanillaTrabajadorId).OnDelete(DeleteBehavior.Cascade);
             builder.HasIndex(x => new { x.Year, x.WeekCode, x.TrabajadorCode }).IsUnique()

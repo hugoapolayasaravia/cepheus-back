@@ -1,4 +1,5 @@
 using Cepheus.Application.Features.Rrhh.Transacciones.Novedades;
+using Cepheus.Application.Features.Rrhh.Transacciones.Planilla.GetPeriodos;
 using MediatR;
 
 namespace Cepheus.API.Endpoints.Rrhh.Transacciones
@@ -14,6 +15,12 @@ namespace Cepheus.API.Endpoints.Rrhh.Transacciones
             group.MapGet("/listado", async ([AsParameters] ListadoNovedadesQuery query, ISender sender) =>
                     Results.Ok(await sender.Send(query)))
                 .WithName("ListadoNovedades")
+                .RequireAuthorization("NOVEDADESSEMANA.VIEW");
+
+            // Semanas o meses según el tipo de trabajador (mismo criterio que la planilla).
+            group.MapGet("/periodos", async (int year, string? tipoTrabajadorCode, ISender sender) =>
+                    Results.Ok(await sender.Send(new GetPeriodosQuery(year, tipoTrabajadorCode))))
+                .WithName("GetPeriodosNovedad")
                 .RequireAuthorization("NOVEDADESSEMANA.VIEW");
 
             group.MapGet("/codigos", async (ISender sender) => Results.Ok(await sender.Send(new CodigosNovedadQuery())))

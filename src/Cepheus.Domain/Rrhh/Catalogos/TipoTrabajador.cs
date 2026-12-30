@@ -1,4 +1,4 @@
-﻿using Cepheus.Domain.Comun;
+using Cepheus.Domain.Comun;
 
 namespace Cepheus.Domain.Rrhh.Catalogos
 {
@@ -20,6 +20,9 @@ namespace Cepheus.Domain.Rrhh.Catalogos
         public string Code { get; set; } = default!;
 
         public string Name { get; set; } = default!;
+
+        /// <summary>Tipo de planilla: «M» = mensual; vacío o «S» = semanal.</summary>
+        public string? TipoPlanillaCode { get; set; }
 
         public bool IsActive { get; set; } = true;
 
