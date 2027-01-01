@@ -30,6 +30,8 @@ public sealed class CreateHojaCorteDetalleCommandHandler
         hc.Detalles.Add(HojaCorteLineas.Build(
             hc, tipo, producto, HojaCorteLineas.NextItem(hc, tipo), resuelta.UnitCode, d));
 
+        HojaCorteLineas.EnsureSet(hc);
+
         await HojaCorteReader.SaveAsync(_uow, ct);
 
         return await HojaCorteReader.GetAsync(_uow, year, code, ct);

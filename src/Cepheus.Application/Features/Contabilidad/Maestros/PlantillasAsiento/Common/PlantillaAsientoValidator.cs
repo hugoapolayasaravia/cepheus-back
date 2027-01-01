@@ -35,6 +35,14 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             ConceptoAsiento.PagoDocumento, ConceptoAsiento.PagoRetencion, ConceptoAsiento.PagoTotal
         };
 
+        // Diferencia de cambio del pago a proveedores (cheques varios): líneas opcionales de cuenta fija,
+        // ganancia al Haber y pérdida al Debe (legacy fc_genasicanprvvar: 77610101 / 96110103).
+        private static readonly ConceptoAsiento[] ConceptosPermitidosCancelacionProveedor =
+        {
+            ConceptoAsiento.PagoDocumento, ConceptoAsiento.PagoRetencion, ConceptoAsiento.PagoTotal,
+            ConceptoAsiento.DiferenciaCambioGanancia, ConceptoAsiento.DiferenciaCambioPerdida
+        };
+
         private static readonly ConceptoAsiento[] ConceptosCancelacionVenta =
         {
             ConceptoAsiento.DetalleDocumento, ConceptoAsiento.PagoRecibido, ConceptoAsiento.CobranzaDudosa,
@@ -75,7 +83,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
 
         private static ConceptoAsiento[] ConceptosPermitidos(ProcesoAsiento p) =>
             p == ProcesoAsiento.PlanillaSemanal ? ConceptosPlanilla
-            : p == ProcesoAsiento.CancelacionProveedor ? ConceptosCancelacionProveedor
+            : p == ProcesoAsiento.CancelacionProveedor ? ConceptosPermitidosCancelacionProveedor
             : p == ProcesoAsiento.ReversionCajaChica ? ConceptosReversionCajaChica
             : EsVenta(p) ? ConceptosProvisionVenta
             : EsCancelacionVenta(p) ? ConceptosCancelacionVenta
@@ -513,6 +521,19 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                     }
                 }
 
+                foreach (var (concepto, naturaleza) in new[]
+                         {
+                             (ConceptoAsiento.DiferenciaCambioGanancia, NaturalezaAsiento.Haber),
+                             (ConceptoAsiento.DiferenciaCambioPerdida, NaturalezaAsiento.Debe)
+                         })
+                {
+                    var dif = lines.Where(x => x.Concept == concepto).ToList();
+                    if (dif.Count > 1 || (dif.Count == 1 && dif[0].Nature != naturaleza))
+                    {
+                        context.AddFailure("Lines", $"La cancelación a proveedores admite una sola línea {concepto}, al {naturaleza}.");
+                    }
+                }
+
                 foreach (var line in lines)
                 {
                     var label = $"Línea {line.Order}";
@@ -521,6 +542,8 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                     {
                         ConceptoAsiento.PagoDocumento => OrigenCuentaAsiento.CuentaProvisionDocumento,
                         ConceptoAsiento.PagoRetencion => OrigenCuentaAsiento.Fija,
+                        ConceptoAsiento.DiferenciaCambioGanancia => OrigenCuentaAsiento.Fija,
+                        ConceptoAsiento.DiferenciaCambioPerdida => OrigenCuentaAsiento.Fija,
                         ConceptoAsiento.PagoTotal => OrigenCuentaAsiento.CuentaBancariaPago,
                         _ => line.AccountSource
                     };

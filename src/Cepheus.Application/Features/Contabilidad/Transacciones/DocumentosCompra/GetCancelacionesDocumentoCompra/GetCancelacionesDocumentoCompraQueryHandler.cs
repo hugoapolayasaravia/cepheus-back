@@ -18,7 +18,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
             var prv = r.ProveedorCode.Trim();
             var num = r.NumeroDocumento.Trim();
 
-            return await _uow.Contabilidad.Transacciones.PagosProveedor.Query()
+            var pagos = await _uow.Contabilidad.Transacciones.PagosProveedor.Query()
                 .AsNoTracking()
                 .Where(p => p.Detalles.Any(d => d.ComprobantePagoCode == tipo && d.ProveedorCode == prv && d.NumeroDocumento == num))
                 .OrderBy(p => p.FechaEmision).ThenBy(p => p.Code)
@@ -44,6 +44,33 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
                     AsientoCancelacionCode = x.p.AsientoCancelacionCode
                 })
                 .ToListAsync(ct);
+
+            // Legacy co_lst_Doc_Compras_cancelacion: además de los pagos, lista los cheques varios que pagan el documento.
+            var varios = await _uow.Contabilidad.Transacciones.ChequesVarios.Query()
+                .AsNoTracking()
+                .Where(c => c.Lineas.Any(l => l.ComprobantePagoCode == tipo && l.ProveedorCode == prv && l.NumeroDocumento == num))
+                .OrderBy(c => c.FechaEmision).ThenBy(c => c.Code)
+                .Select(c => new CancelacionDocumentoCompraResponse
+                {
+                    Origen = "CHEQUEVARIO",
+                    PagoCode = c.Code,
+                    FechaEmision = c.FechaEmision,
+                    NumeroCheque = c.NumeroCheque,
+                    BancoName = c.Banco.Name,
+                    MonedaCode = c.MonedaCode,
+                    TotalSol = 0m,
+                    PendienteSol = 0m,
+                    PagoSol = c.Lineas
+                        .Where(l => l.ComprobantePagoCode == tipo && l.ProveedorCode == prv && l.NumeroDocumento == num)
+                        .Sum(l => l.MontoSol),
+                    MontoRetenidoSol = 0m,
+                    Detraccion = false,
+                    Estado = c.Estado.ToString(),
+                    AsientoCancelacionCode = c.AsientoCancelacionCode
+                })
+                .ToListAsync(ct);
+
+            return pagos.Concat(varios).OrderBy(x => x.FechaEmision).ThenBy(x => x.PagoCode).ToList();
         }
     }
 }

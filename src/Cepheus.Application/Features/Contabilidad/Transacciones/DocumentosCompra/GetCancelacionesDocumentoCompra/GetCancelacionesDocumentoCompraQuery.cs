@@ -8,6 +8,8 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.DocumentosComp
 
     public class CancelacionDocumentoCompraResponse
     {
+        /// <summary>Origen de la cancelación: "PAGO" (Pago a Proveedores) o "CHEQUEVARIO" (Mantenimiento de Cheques Varios).</summary>
+        public string Origen { get; set; } = "PAGO";
         public string PagoCode { get; set; } = default!;
         public DateTime FechaEmision { get; set; }
         public string NumeroCheque { get; set; } = default!;

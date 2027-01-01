@@ -32,6 +32,8 @@ public sealed class UpdateHojaCorteDetalleCommandHandler
 
         HojaCorteLineas.Fill(linea, tipo, resuelta.UnitCode, request.Data);
 
+        HojaCorteLineas.EnsureSet(hc);
+
         await HojaCorteReader.SaveAsync(_uow, ct);
 
         return await HojaCorteReader.GetAsync(_uow, year, code, ct);

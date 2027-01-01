@@ -15,7 +15,6 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -164,14 +163,14 @@ using (var scope = app.Services.CreateScope())
     //await AdministracionSeeder.SeedAsync(dbContext);
     //await ComunesSeeder.SeedAsync(dbContext);
     //await LogisticaSeeder.SeedAsync(dbContext);
-    await PlanificaComprasSeeder.SeedAsync(dbContext);
-    await PlanillaParametrosSeeder.SeedAsync(dbContext);
-    await PlanillaLegalSeeder.SeedAsync(dbContext);
-    await PlanillaConceptosSeeder.SeedAsync(dbContext);
-    await PlanillaCalendarioSeeder.SeedAsync(dbContext);
-    await PlanillaSubAreasSeeder.SeedAsync(dbContext);
-    await RrhhTransaccionesSeeder.SeedAsync(dbContext);
-    await OrdenCompraAdmSeeder.SeedAsync(dbContext);
+    //await PlanificaComprasSeeder.SeedAsync(dbContext);
+    //await PlanillaParametrosSeeder.SeedAsync(dbContext);
+    //await PlanillaLegalSeeder.SeedAsync(dbContext);
+    //await PlanillaConceptosSeeder.SeedAsync(dbContext);
+    //await PlanillaCalendarioSeeder.SeedAsync(dbContext);
+    //await PlanillaSubAreasSeeder.SeedAsync(dbContext);
+    //await RrhhTransaccionesSeeder.SeedAsync(dbContext);
+    //await OrdenCompraAdmSeeder.SeedAsync(dbContext);
 }
 
 app.UseExceptionHandling();

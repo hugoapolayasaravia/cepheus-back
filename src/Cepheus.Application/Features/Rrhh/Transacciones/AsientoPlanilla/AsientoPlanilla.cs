@@ -135,11 +135,11 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
 
             var cierre = await AsientoPlanillaComun.CierreAsync(
                 _uow, request.Year, request.WeekCode, request.TipoTrabajadorCode, ct)
-                ?? throw new InvalidOperationException("Cierre la semana antes de generar su asiento contable.");
+                ?? throw new InvalidOperationException("Cierre la planilla del periodo antes de generar su asiento contable.");
 
             if (!string.IsNullOrWhiteSpace(cierre.AsientoContable))
             {
-                throw new InvalidOperationException($"La semana ya tiene el asiento {cierre.AsientoContable.Trim()}.");
+                throw new InvalidOperationException($"El periodo ya tiene el asiento {cierre.AsientoContable.Trim()}.");
             }
 
             // Primera pasada para conocer el período y el tipo de asiento (y validar); la segunda lleva el número.
@@ -192,7 +192,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
                     var codigo = cierre?.AsientoContable?.Trim();
                     if (string.IsNullOrEmpty(codigo))
                     {
-                        throw new InvalidOperationException("La semana no tiene asiento contable.");
+                        throw new InvalidOperationException("El periodo no tiene asiento contable.");
                     }
 
                     // La anulación también deja la semana sin asiento.

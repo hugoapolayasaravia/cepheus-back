@@ -5,6 +5,7 @@ using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.CreateHo
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.EnviarCorreoHojaCorte;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.GetHojaCorteByCode;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.GetHojasCortePaginated;
+using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.GuardarHojaCorte;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCorteDetalles.CreateHojaCorteDetalle;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCorteDetalles.DeleteHojaCorteDetalle;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.HojaCorteDetalles.UpdateHojaCorteDetalle;
@@ -68,6 +69,44 @@ public static class HojasCorteEndpoints
             ISender sender) =>
             Results.Ok(await sender.Send(new UpdateHojaCorteCommand(year, code, body))))
         .WithName("UpdateHojaCorte")
+        .RequireAuthorization("HOJASCORTE.UPDATE");
+
+        // Importar desde Excel (.xlsx): solo LEE el archivo y devuelve las filas; no graba nada (graba la pantalla).
+        group.MapPost("/importar-excel", (IFormFile file) =>
+        {
+            if (file is null || file.Length == 0)
+            {
+                throw new InvalidOperationException("El archivo está vacío.");
+            }
+
+            if (!string.Equals(Path.GetExtension(file.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Solo se admiten archivos .xlsx. Si su plantilla es .xls, ábrala en Excel y use Guardar como > Libro de Excel (.xlsx).");
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream();
+                return Results.Ok(HojaCorteExcelReader.Leer(stream));
+            }
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                throw new InvalidOperationException("No se pudo leer el archivo de Excel: " + ex.Message, ex);
+            }
+        })
+        .DisableAntiforgery()
+        .WithName("ImportarExcelHojaCorte")
+        .RequireAuthorization("HOJASCORTE.VIEW");
+
+        // Guardado completo (cabecera + todas las líneas) en una sola operación: es el que usa la pantalla.
+        group.MapPut("/{year}/{code}/completo", async (
+            string year,
+            string code,
+            GuardarHojaCorteRequest body,
+            ISender sender) =>
+            Results.Ok(await sender.Send(new GuardarHojaCorteCommand(year, code, body))))
+        .WithName("GuardarHojaCorte")
         .RequireAuthorization("HOJASCORTE.UPDATE");
 
         // Copiar: la copia nace Pendiente con la hoja de origen en ParentYear/ParentCode.

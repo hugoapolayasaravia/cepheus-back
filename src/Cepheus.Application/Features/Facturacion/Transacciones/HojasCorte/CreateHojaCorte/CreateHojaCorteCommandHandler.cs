@@ -45,6 +45,8 @@ public sealed class CreateHojaCorteCommandHandler : IRequestHandler<CreateHojaCo
                 hc, tipo, producto, HojaCorteLineas.NextItem(hc, tipo), resuelta.UnitCode, d));
         }
 
+        HojaCorteLineas.EnsureSet(hc);
+
         await _uow.Facturacion.Transacciones.HojasCorte.AddAsync(hc, ct);
         await HojaCorteReader.SaveAsync(_uow, ct);
 

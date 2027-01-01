@@ -28,12 +28,10 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     public class GenerarAsientoChequeVarioCommandHandler : IRequestHandler<GenerarAsientoChequeVarioCommand, ChequeVarioResponse>
     {
         private readonly IUnitOfWork _uow;
-        private readonly IChequeMixtoSettings _settings;
 
-        public GenerarAsientoChequeVarioCommandHandler(IUnitOfWork uow, IChequeMixtoSettings settings)
+        public GenerarAsientoChequeVarioCommandHandler(IUnitOfWork uow)
         {
             _uow = uow;
-            _settings = settings;
         }
 
         public async Task<ChequeVarioResponse> Handle(GenerarAsientoChequeVarioCommand request, CancellationToken cancellationToken)
@@ -118,20 +116,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                         }
                         else
                         {
-                            // Legacy ue_set_btn_cancelar4x: suma lo pagado; cancelado si cubre el pendiente.
-                            var enDolares = ChequeVarioRules.EsDolar(doc.MonedaCode) && doc.TotalDol > 0;
-                            if (enDolares ? linea.MontoDol > doc.PendienteDol : linea.MontoSol > doc.PendienteSol)
-                            {
-                                throw new InvalidOperationException(
-                                    $"Monto pagado mayor que monto pendiente del documento {tdo} {num} ... " +
-                                    (enDolares ? $"US$ {doc.PendienteDol:0.00}" : $"S/ {doc.PendienteSol:0.00}") + " ...");
-                            }
-
+                            // Legacy ue_set_btn_cancelar4x: suma lo pagado y cancela si cubre el pendiente; NO valida el monto contra el
+                            // pendiente (los documentos con detracción llegan con lo pagado = total; el monto ya se validó al ingresar la línea).
                             ChequeVarioRules.AplicarPagoDocumento(doc, linea.MontoSol, linea.MontoDol, cheque.FechaEmision);
                         }
                     }
 
-                    var asiento = await AsientoChequeVarioGenerator.BuildAsync(_uow, cheque, _settings, ct);
+                    var asiento = await AsientoChequeVarioGenerator.BuildAsync(_uow, cheque, ct);
                     cheque.AsientoCancelacionCode = asiento.Codigo;
 
                     // Legacy com_sp_upd_detraccion_asi (indicador 1): el lote anexado guarda el asiento del cheque.

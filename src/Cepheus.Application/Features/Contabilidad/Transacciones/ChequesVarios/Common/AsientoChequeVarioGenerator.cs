@@ -22,7 +22,7 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
     public static class AsientoChequeVarioGenerator
     {
         public static async Task<AsientoContable> BuildAsync(
-            IUnitOfWork uow, ChequeVario cheque, IChequeMixtoSettings settings, CancellationToken cancellationToken)
+            IUnitOfWork uow, ChequeVario cheque, CancellationToken cancellationToken)
         {
             var plantilla = await uow.Contabilidad.Maestros.PlantillasAsiento.Query()
                 .AsNoTracking()
@@ -56,7 +56,6 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
 
             var cuentasCode = cheque.Lineas.Select(l => l.CuentaContableCode)
                 .Append(cheque.CuentaContableCode.Trim())
-                .Append(settings.CuentaGananciaDiferencia).Append(settings.CuentaPerdidaDiferencia)
                 .Distinct().ToList();
             var cuentas = await uow.Contabilidad.Maestros.CuentasContables.Query().AsNoTracking()
                 .Where(c => cuentasCode.Contains(c.Code))
@@ -101,16 +100,25 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
             var diferencia = cheque.Lineas.Sum(l => l.MontoSol) - cheque.TotalSol;
             if (diferencia != 0m)
             {
+                // La cuenta sale de la plantilla de asiento (línea DiferenciaCambioGanancia / DiferenciaCambioPerdida).
                 var ganancia = diferencia > 0m;
-                var cuentaDif = (ganancia ? settings.CuentaGananciaDiferencia : settings.CuentaPerdidaDiferencia).Trim();
+                var conceptoDif = ganancia ? ConceptoAsiento.DiferenciaCambioGanancia : ConceptoAsiento.DiferenciaCambioPerdida;
+                var lineaDif = plantilla.Lines.FirstOrDefault(l => l.Concept == conceptoDif)
+                    ?? throw new InvalidOperationException(
+                        $"La plantilla de cancelación a proveedores no define la línea {conceptoDif}. " +
+                        "Agréguela en Plantillas de asiento (cuenta fija).");
+                var cuentaDif = (lineaDif.AccountCode ?? string.Empty).Trim();
                 if (!cuentas.ContainsKey(cuentaDif))
                 {
-                    throw new InvalidOperationException(
-                        $"Cuenta de diferencia de cambio {cuentaDif} no registrada ... Reintente ...");
+                    var cuentaDb = await uow.Contabilidad.Maestros.CuentasContables.Query().AsNoTracking()
+                        .FirstOrDefaultAsync(c => c.Code == cuentaDif, cancellationToken)
+                        ?? throw new InvalidOperationException(
+                            $"Cuenta de diferencia de cambio {cuentaDif} de la plantilla no registrada ... Reintente ...");
+                    cuentas[cuentaDif] = cuentaDb;
                 }
 
                 asiento.Detalles.Add(NuevaLinea(
-                    asiento, ++item, lineaTotal, ganancia ? NaturalezaAsiento.Haber : NaturalezaAsiento.Debe,
+                    asiento, ++item, lineaDif, ganancia ? NaturalezaAsiento.Haber : NaturalezaAsiento.Debe,
                     Math.Abs(diferencia), cheque.PlantaCode, cuentaDif, null, null, "DIFERENCIA DE CAMBIO",
                     string.IsNullOrWhiteSpace(cheque.NumeroCheque) ? null : cheque.NumeroCheque.Trim(), null));
             }

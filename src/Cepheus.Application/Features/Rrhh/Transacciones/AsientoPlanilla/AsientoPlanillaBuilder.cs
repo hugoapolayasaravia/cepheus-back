@@ -1,4 +1,4 @@
-using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Maestros.PeriodosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContables.Common;
 using Cepheus.Application.Features.Contabilidad.Transacciones.AsientosNotaIngreso.Common;
@@ -19,7 +19,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
     }
 
     /// <summary>
-    /// Arma el asiento de la planilla de una semana y tipo de trabajador con la plantilla activa del proceso
+    /// Arma el asiento de la planilla de un periodo (semana o mes) y tipo de trabajador con la plantilla activa del proceso
     /// PlanillaSemanal (legacy: pl_sp_asientos_planilla). No graba nada; junta todos los problemas en Errores.
     ///
     /// Reglas que conserva del legacy:
@@ -43,17 +43,14 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
             var week = weekCode.Trim();
             var tipo = tipoTrabajadorCode.Trim().ToUpperInvariant();
 
-            if (await PeriodoPlanilla.EsMensualAsync(uow, tipo, ct))
+            PeriodoPlanilla periodo;
+            try
             {
-                errores.Add("El asiento contable de la planilla mensual todavía no está disponible.");
-                return armado;
+                periodo = await PeriodoPlanilla.ResolverAsync(uow, year, week, tipo, ct);
             }
-
-            var semana = await uow.Rrhh.Catalogos.SemanasPlanilla.Query().AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Year == year && s.Code == week, ct);
-            if (semana is null)
+            catch (KeyNotFoundException ex)
             {
-                errores.Add($"La semana {week} del año {year} no existe.");
+                errores.Add(ex.Message);
                 return armado;
             }
 
@@ -68,7 +65,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
             armado.Personas = planillas.Count;
             if (planillas.Count == 0)
             {
-                errores.Add("No hay planilla procesada para esa semana y tipo de trabajador.");
+                errores.Add("No hay planilla procesada para ese periodo y tipo de trabajador.");
                 return armado;
             }
 
@@ -267,7 +264,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
                 }
             }
 
-            var fecha = semana.EndDate.Date;
+            var fecha = periodo.EndDate.Date;
             var anio = fecha.Year.ToString("0000");
             var mes = fecha.Month.ToString("00");
             try
@@ -286,7 +283,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.AsientoPlanilla
                 .FirstOrDefaultAsync(ct) ?? 0m;
             if (venta <= 0) errores.Add($"No hay tipo de cambio del dólar registrado para el {fecha:dd/MM/yyyy}.");
 
-            var descripcion = $"PLANILLA DE {tipoNombre.Trim().ToUpperInvariant()} SEMANAL {week} - {year}";
+            var descripcion = $"PLANILLA DE {tipoNombre.Trim().ToUpperInvariant()} {(periodo.Mensual ? "MENSUAL" : "SEMANAL")} {week} - {year}";
             var asiento = new AsientoContable
             {
                 Anio = anio,

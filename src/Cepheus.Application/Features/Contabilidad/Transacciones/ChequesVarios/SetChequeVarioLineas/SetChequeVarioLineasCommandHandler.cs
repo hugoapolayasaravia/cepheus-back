@@ -168,6 +168,19 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
 
                 var montoSol = input.MontoSol;
                 var montoDol = input.MontoDol;
+
+                // Documento en dólares y el usuario solo indicó los US$: el importe en soles es el valor en libros del
+                // documento (pendiente S/ prorrateado), no US$ × T.C. del cheque; así la diferencia de cambio sale sola.
+                if (claveDoc is not null && docEnDolares && montoSol <= 0 && montoDol > 0 && docPendienteDol > 0)
+                {
+                    var previoDoc = acumuladoDocumento.GetValueOrDefault(claveDoc);
+                    var restDol = docPendienteDol - previoDoc.Dol;
+                    var restSol = docPendienteSol - previoDoc.Sol;
+                    montoSol = montoDol >= restDol
+                        ? restSol
+                        : Math.Round(montoDol * restSol / restDol, 2, MidpointRounding.AwayFromZero);
+                }
+
                 if (montoDol <= 0 && tcLinea > 0)
                 {
                     montoDol = Math.Round(montoSol / tcLinea, 2, MidpointRounding.AwayFromZero);

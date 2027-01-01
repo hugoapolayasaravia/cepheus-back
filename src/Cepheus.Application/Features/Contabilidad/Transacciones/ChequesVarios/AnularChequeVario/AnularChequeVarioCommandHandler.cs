@@ -98,6 +98,11 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.ChequesVarios.
                     var devuelveSol = esCajaChica ? doc.TotalSol : linea.MontoSol;
                     var devuelveDol = esCajaChica ? doc.TotalDol : linea.MontoDol;
                     ChequeVarioRules.AplicarPagoDocumento(doc, -devuelveSol, -devuelveDol, cheque.FechaEmision);
+
+                    // Un documento solo se podía pagar con este cheque estando Pendiente: al devolver el pago vuelve a Pendiente
+                    // (también los que llegaron con lo pagado = total, como los de detracción), no a Cancelado por pendiente <= 0.
+                    doc.Estado = Cepheus.Domain.Contabilidad.Enum.EstadoDocumentoCompra.Pendiente;
+                    doc.FechaCancelacion = null;
                 }
 
                 await AsientoAnulacionService.AnularAsync(_uow, asientoCode, cancellationToken);

@@ -78,6 +78,42 @@ public static class HojaCorteLineas
         }
     }
 
+    /// <summary>
+    /// Reglas del PB (ue_set_btn_grb_data) sobre el conjunto final de líneas: las viguetas deben tener todas la
+    /// misma unidad, las bovedillas no admiten un producto repetido y cada línea debe ser coherente con el tipo
+    /// de producto de la cabecera.
+    /// </summary>
+    public static void EnsureSet(HojaCorte hc)
+    {
+        foreach (var linea in hc.Detalles)
+        {
+            EnsureConsistent(hc, linea.ProductoTipoCode);
+        }
+
+        var unidades = hc.Detalles
+            .Where(d => d.ProductoTipoCode == HojaCorteProductoTipos.Vigueta)
+            .Select(d => d.UnitCode)
+            .Distinct()
+            .ToList();
+
+        if (unidades.Count > 1)
+        {
+            throw new InvalidOperationException(
+                "Uno o más productos tienen diferentes unidades de medida; verifique las viguetas.");
+        }
+
+        var repetido = hc.Detalles
+            .Where(d => d.ProductoTipoCode == HojaCorteProductoTipos.Bovedilla)
+            .GroupBy(d => d.ProductoCode)
+            .FirstOrDefault(g => g.Count() > 1);
+
+        if (repetido is not null)
+        {
+            throw new InvalidOperationException(
+                $"Producto duplicado en bovedillas ({repetido.Key}); verifique.");
+        }
+    }
+
     public static async Task<Resuelta> ResolverAsync(
         IUnitOfWork uow,
         string tipo,
