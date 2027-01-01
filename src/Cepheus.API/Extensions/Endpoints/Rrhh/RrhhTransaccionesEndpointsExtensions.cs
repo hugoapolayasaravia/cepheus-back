@@ -10,6 +10,7 @@ public static class RrhhTransaccionesEndpointsExtensions
         app.MapHorariosSemanaEndpoints();
         app.MapTareoEndpoints();
         app.MapPlanillaEndpoints();
+        app.MapProvisionBeneficiosEndpoints();
         app.MapNovedadesEndpoints();
         app.MapPrestamosEndpoints();
         app.MapConceptosCalculoEndpoints();

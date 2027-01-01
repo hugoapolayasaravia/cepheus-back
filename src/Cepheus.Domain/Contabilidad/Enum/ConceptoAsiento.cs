@@ -1,4 +1,4 @@
-﻿namespace Cepheus.Domain.Contabilidad.Enum
+namespace Cepheus.Domain.Contabilidad.Enum
 {
     /// <summary>
     /// Concepto (origen del importe) de una línea de plantilla. El motor de generación resuelve el importe
@@ -54,7 +54,11 @@
         PlanillaDescuento = 21,
         PlanillaAporteGasto = 22,
         PlanillaAportePorPagar = 23,
-        PlanillaNeto = 24
+        PlanillaNeto = 24,
+
+        // Provisión de beneficios sociales
+        BeneficioGasto = 25,
+        BeneficioPorPagar = 26
 
 
 

@@ -1,4 +1,4 @@
-﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Contabilidad.Maestros.PeriodosContables.Common;
 using Cepheus.Domain.Contabilidad.Enum;
 using Cepheus.Domain.Contabilidad.Transacciones;
@@ -154,6 +154,13 @@ namespace Cepheus.Application.Features.Contabilidad.Transacciones.AsientosContab
                          .Where(x => x.AsientoContable == codigo).ToListAsync(cancellationToken))
             {
                 cierre.AsientoContable = null;
+            }
+
+            // RRHH: la provisión de beneficios queda sin asiento.
+            foreach (var provision in await uow.Rrhh.Transacciones.ProvisionesBeneficios.Query()
+                         .Where(x => x.AsientoContable == codigo).ToListAsync(cancellationToken))
+            {
+                provision.AsientoContable = null;
             }
 
             return asiento;

@@ -19,6 +19,7 @@ namespace Cepheus.Infrastructure.Persistence.Seed
             "PLANILLASEMANAL",
             "NOVEDADESSEMANA",
             "PRESTAMOSPERSONAL",
+            "PROVISIONBENEFICIOS",
             "CONCEPTOSCALCULO"
         };
 
@@ -38,6 +39,7 @@ namespace Cepheus.Infrastructure.Persistence.Seed
             await SeedProgramaNovedadesAsync(context, cancellationToken);
             await SeedProgramaPrestamosAsync(context, cancellationToken);
             await SeedProgramaConceptosCalculoAsync(context, cancellationToken);
+            await SeedProgramaProvisionAsync(context, cancellationToken);
             await SeedPermisosAsync(context, cancellationToken);
         }
 
@@ -137,6 +139,26 @@ namespace Cepheus.Infrastructure.Persistence.Seed
                 Name = "Conceptos a calcular",
                 Route = "/rrhh/planilla/conceptos-calculo",
                 DisplayOrder = formulas.DisplayOrder + 1,
+                IsActive = true
+            });
+            await context.SaveChangesAsync(ct);
+        }
+
+        /// <summary>Crea "Provisión de beneficios sociales" después de la planilla.</summary>
+        private static async Task SeedProgramaProvisionAsync(ApplicationDbContext context, CancellationToken ct)
+        {
+            if (await context.Programas.AnyAsync(p => p.Code == "PROVISIONBENEFICIOS", ct)) return;
+
+            var planilla = await context.Programas.FirstOrDefaultAsync(p => p.Code == "PLANILLASEMANAL", ct);
+            if (planilla is null) return;
+
+            context.Programas.Add(new Programa
+            {
+                SubmoduloId = planilla.SubmoduloId,
+                Code = "PROVISIONBENEFICIOS",
+                Name = "Provisión de beneficios sociales",
+                Route = "/rrhh/transacciones/provision-beneficios",
+                DisplayOrder = planilla.DisplayOrder + 1,
                 IsActive = true
             });
             await context.SaveChangesAsync(ct);

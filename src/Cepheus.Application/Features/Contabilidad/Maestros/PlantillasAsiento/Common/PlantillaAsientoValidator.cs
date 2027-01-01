@@ -66,7 +66,14 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             ConceptoAsiento.PlanillaAportePorPagar, ConceptoAsiento.PlanillaNeto
         };
 
-        private static bool EsPlanilla(ProcesoAsiento p) => p == ProcesoAsiento.PlanillaSemanal;
+        private static readonly ConceptoAsiento[] ConceptosBeneficios =
+        {
+            ConceptoAsiento.BeneficioGasto, ConceptoAsiento.BeneficioPorPagar
+        };
+
+        // Planilla y provisión de beneficios comparten orígenes de cuenta, anexo y tipo de trabajador.
+        private static bool EsPlanilla(ProcesoAsiento p) =>
+            p == ProcesoAsiento.PlanillaSemanal || p == ProcesoAsiento.ProvisionBeneficios;
 
         private static bool EsProvision(ProcesoAsiento p) =>
             p == ProcesoAsiento.ProvisionCompraNotaIngreso || p == ProcesoAsiento.ProvisionOrdenServicio
@@ -83,6 +90,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
 
         private static ConceptoAsiento[] ConceptosPermitidos(ProcesoAsiento p) =>
             p == ProcesoAsiento.PlanillaSemanal ? ConceptosPlanilla
+            : p == ProcesoAsiento.ProvisionBeneficios ? ConceptosBeneficios
             : p == ProcesoAsiento.CancelacionProveedor ? ConceptosPermitidosCancelacionProveedor
             : p == ProcesoAsiento.ReversionCajaChica ? ConceptosReversionCajaChica
             : EsVenta(p) ? ConceptosProvisionVenta
@@ -148,11 +156,11 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
             // Planilla: planta de las cuentas del concepto y del neto.
             RuleFor(x => x.PlantaCode)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty().WithMessage("La planta es obligatoria para la planilla semanal.")
+                .NotEmpty().WithMessage("La planta es obligatoria para la planilla y la provisión de beneficios.")
                 .MustAsync(async (c, ct) =>
                     await uow.Comunes.Plantas.Query().AnyAsync(p => p.Code == c!.Trim().ToUpper(), ct))
                 .WithMessage("La planta no existe.")
-                .When(x => x.Process == ProcesoAsiento.PlanillaSemanal);
+                .When(x => EsPlanilla(x.Process));
 
             RuleFor(x => x.Lines)
                 .NotEmpty().WithMessage("La plantilla debe tener al menos una línea.");
@@ -365,7 +373,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
                 }
 
                 if (line.DescriptionSource == OrigenDescripcionAsiento.TextoPlantilla
-                    && string.IsNullOrWhiteSpace(plantilla.DescriptionText))
+                    && string.IsNullOrWhiteSpace(plantilla.DescriptionText) && !EsPlanilla(process))
                 {
                     context.AddFailure("Lines", $"{label}: usa el texto de la plantilla pero la plantilla no define el texto de la descripción.");
                 }
@@ -396,7 +404,7 @@ namespace Cepheus.Application.Features.Contabilidad.Maestros.PlantillasAsiento.C
 
             if (EsPlanilla(process))
             {
-                foreach (var concepto in ConceptosPlanilla)
+                foreach (var concepto in ConceptosPermitidos(process))
                 {
                     var tipos = lines.Where(l => l.Concept == concepto)
                         .Select(l => (l.WorkerTypeCode ?? string.Empty).Trim().ToUpperInvariant())

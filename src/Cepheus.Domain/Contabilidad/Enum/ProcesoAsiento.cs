@@ -1,4 +1,4 @@
-﻿namespace Cepheus.Domain.Contabilidad.Enum
+namespace Cepheus.Domain.Contabilidad.Enum
 {
     /// <summary>
     /// Proceso contable que usa una plantilla de asiento.
@@ -66,7 +66,10 @@
         CanjeCobranzaDudosa = 11,
 
         /// <summary>Asiento de la planilla semanal de una semana y tipo de trabajador (RRHH).</summary>
-        PlanillaSemanal = 12
+        PlanillaSemanal = 12,
+
+        /// <summary>Provisión mensual de CTS, vacaciones y gratificación (RRHH).</summary>
+        ProvisionBeneficios = 13
 
     }
 }
