@@ -14,6 +14,7 @@ public partial class ApplicationDbContext
     public DbSet<PlanillaTrabajador> PlanillasTrabajador => Set<PlanillaTrabajador>();
     public DbSet<PlanillaCierre> PlanillaCierres => Set<PlanillaCierre>();
     public DbSet<ProvisionBeneficio> ProvisionesBeneficios => Set<ProvisionBeneficio>();
+    public DbSet<Gratificacion> Gratificaciones => Set<Gratificacion>();
     public DbSet<Prestamo> Prestamos => Set<Prestamo>();
     public DbSet<PrestamoCuota> PrestamosCuotas => Set<PrestamoCuota>();
 }

@@ -201,7 +201,7 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.ProvisionBeneficios
             }
 
             var armado = await AsientoProvisionBuilder.BuildAsync(
-                _uow, request.Year, request.Month, request.TipoTrabajadorCode, "00000", cancellationToken);
+                _uow, request.Year, request.Month, tipoCodigo, "00000", cancellationToken);
 
             return AsientoPlanillaComun.Respuesta(
                 armado.Asiento, null, true, armado.Personas, armado.NombresCuenta, armado.Errores);

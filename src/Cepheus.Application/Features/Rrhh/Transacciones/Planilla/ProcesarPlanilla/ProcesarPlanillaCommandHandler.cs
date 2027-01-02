@@ -80,6 +80,16 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                     .GroupBy(c => PrestamoRules.VariablePorOrigen[c.Prestamo!.Origen])
                     .ToDictionary(v => v.Key, v => v.Sum(c => c.Monto)));
 
+            // En julio y diciembre entra la gratificación calculada en su pantalla (variable GTF).
+            var gratificaciones = mensual && (week == "07" || week == "12")
+                ? (await _uow.Rrhh.Transacciones.GratificacionesDetalle.Query().AsNoTracking()
+                        .Where(d => d.Gratificacion.Year == year && d.Gratificacion.Month == week
+                                    && d.Gratificacion.TipoTrabajadorCode == tipo)
+                        .Select(d => new { d.TrabajadorCode, d.Importe })
+                        .ToListAsync(cancellationToken))
+                    .ToDictionary(d => d.TrabajadorCode, d => d.Importe)
+                : new Dictionary<string, decimal>();
+
             if (!mensual && horas.Count == 0 && novedades.Count == 0)
                 throw new InvalidOperationException(
                     "No hay horas ni novedades en la semana para ese tipo de trabajador. Calcule primero el tareo.");
@@ -161,6 +171,10 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.ProcesarPlani
                     novedades.GetValueOrDefault(persona.TrabajadorCode) ?? new Dictionary<string, decimal>());
                 if (prestamos.TryGetValue(persona.TrabajadorCode, out var cuotasSemana))
                     foreach (var (variable, monto) in cuotasSemana) suyas[variable] = monto;
+
+                // Una novedad GTF digitada a mano manda sobre el cálculo.
+                if (gratificaciones.TryGetValue(persona.TrabajadorCode, out var gratificacion))
+                    suyas.TryAdd("GTF", gratificacion);
 
                 var formulas = new Dictionary<string, string?>(generales);
                 if (propias.TryGetValue(persona.TrabajadorCode, out var cambios))

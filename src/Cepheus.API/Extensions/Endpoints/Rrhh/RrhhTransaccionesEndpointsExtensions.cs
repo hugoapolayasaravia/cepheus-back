@@ -11,6 +11,7 @@ public static class RrhhTransaccionesEndpointsExtensions
         app.MapTareoEndpoints();
         app.MapPlanillaEndpoints();
         app.MapProvisionBeneficiosEndpoints();
+        app.MapGratificacionesEndpoints();
         app.MapNovedadesEndpoints();
         app.MapPrestamosEndpoints();
         app.MapConceptosCalculoEndpoints();

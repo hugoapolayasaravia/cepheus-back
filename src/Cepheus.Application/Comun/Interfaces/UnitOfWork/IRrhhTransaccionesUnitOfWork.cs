@@ -13,6 +13,8 @@ namespace Cepheus.Application.Comun.Interfaces.UnitOfWork
         IRepository<PlanillaCierre> PlanillaCierres { get; }
         IRepository<ProvisionBeneficio> ProvisionesBeneficios { get; }
         IRepository<ProvisionBeneficioDetalle> ProvisionesBeneficiosDetalle { get; }
+        IRepository<Gratificacion> Gratificaciones { get; }
+        IRepository<GratificacionDetalle> GratificacionesDetalle { get; }
         IRepository<Prestamo> Prestamos { get; }
         IRepository<PrestamoCuota> PrestamoCuotas { get; }
     }

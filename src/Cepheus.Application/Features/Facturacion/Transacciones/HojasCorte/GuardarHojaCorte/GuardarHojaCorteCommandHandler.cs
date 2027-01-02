@@ -1,4 +1,5 @@
-﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.Common;
 using Cepheus.Domain.Facturacion.Catalogos;
 using Cepheus.Domain.Facturacion.Transacciones;
@@ -13,8 +14,17 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.Guar
 public sealed class GuardarHojaCorteCommandHandler : IRequestHandler<GuardarHojaCorteCommand, HojaCorteResponse>
 {
     private readonly IUnitOfWork _uow;
+    private readonly IEmailSender _email;
+    private readonly ICurrentUserService _user;
+    private readonly IHojaCortePdfBuilder _pdf;
 
-    public GuardarHojaCorteCommandHandler(IUnitOfWork uow) => _uow = uow;
+    public GuardarHojaCorteCommandHandler(IUnitOfWork uow, IEmailSender email, ICurrentUserService user, IHojaCortePdfBuilder pdf)
+    {
+        _uow = uow;
+        _email = email;
+        _user = user;
+        _pdf = pdf;
+    }
 
     public async Task<HojaCorteResponse> Handle(GuardarHojaCorteCommand request, CancellationToken ct)
     {
@@ -34,6 +44,8 @@ public sealed class GuardarHojaCorteCommandHandler : IRequestHandler<GuardarHoja
         }
 
         hc.Date = data.Date.Date;
+        // Al dejarla como NO modificable se avisa por correo (ges_sp_Envia_email_hc_modifica_no).
+        var seBloquea = hc.IsModifiable && !data.IsModifiable;
         hc.IsModifiable = data.IsModifiable;
 
         // El próximo ítem de cada tipo se calcula sobre lo que había grabado (incluidas las líneas que se van a
@@ -90,6 +102,19 @@ public sealed class GuardarHojaCorteCommandHandler : IRequestHandler<GuardarHoja
 
         await HojaCorteReader.SaveAsync(_uow, ct);
 
-        return await HojaCorteReader.GetAsync(_uow, year, code, ct);
+        var grabada = await HojaCorteReader.GetAsync(_uow, year, code, ct);
+
+        // Correos del sistema anterior (no bloquean el grabado si fallan).
+        if (HojaCorteCorreo.SuperaLongitud(grabada))
+        {
+            await HojaCorteCorreo.AvisarLongitudAsync(_email, _user, grabada, ct);
+        }
+
+        if (seBloquea)
+        {
+            await HojaCorteCorreo.AvisarBloqueoAsync(_uow, _email, _user, _pdf, grabada, ct);
+        }
+
+        return grabada;
     }
 }

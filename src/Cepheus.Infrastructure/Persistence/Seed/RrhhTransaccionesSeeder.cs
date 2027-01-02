@@ -20,6 +20,7 @@ namespace Cepheus.Infrastructure.Persistence.Seed
             "NOVEDADESSEMANA",
             "PRESTAMOSPERSONAL",
             "PROVISIONBENEFICIOS",
+            "GRATIFICACIONES",
             "CONCEPTOSCALCULO"
         };
 
@@ -40,6 +41,7 @@ namespace Cepheus.Infrastructure.Persistence.Seed
             await SeedProgramaPrestamosAsync(context, cancellationToken);
             await SeedProgramaConceptosCalculoAsync(context, cancellationToken);
             await SeedProgramaProvisionAsync(context, cancellationToken);
+            await SeedProgramaGratificacionAsync(context, cancellationToken);
             await SeedPermisosAsync(context, cancellationToken);
         }
 
@@ -159,6 +161,26 @@ namespace Cepheus.Infrastructure.Persistence.Seed
                 Name = "Provisión de beneficios sociales",
                 Route = "/rrhh/transacciones/provision-beneficios",
                 DisplayOrder = planilla.DisplayOrder + 1,
+                IsActive = true
+            });
+            await context.SaveChangesAsync(ct);
+        }
+
+        /// <summary>Crea "Gratificaciones" después de la provisión.</summary>
+        private static async Task SeedProgramaGratificacionAsync(ApplicationDbContext context, CancellationToken ct)
+        {
+            if (await context.Programas.AnyAsync(p => p.Code == "GRATIFICACIONES", ct)) return;
+
+            var provision = await context.Programas.FirstOrDefaultAsync(p => p.Code == "PROVISIONBENEFICIOS", ct);
+            if (provision is null) return;
+
+            context.Programas.Add(new Programa
+            {
+                SubmoduloId = provision.SubmoduloId,
+                Code = "GRATIFICACIONES",
+                Name = "Gratificaciones",
+                Route = "/rrhh/transacciones/gratificaciones",
+                DisplayOrder = provision.DisplayOrder + 1,
                 IsActive = true
             });
             await context.SaveChangesAsync(ct);

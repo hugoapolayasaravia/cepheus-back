@@ -37,6 +37,12 @@ namespace Cepheus.Infrastructure.Persistence.UnitOfWorks.Rrhh
         private IRepository<PlanillaCierre>? _planillaCierres;
         public IRepository<PlanillaCierre> PlanillaCierres => _planillaCierres ??= new Repository<PlanillaCierre>(_context);
 
+        private IRepository<Gratificacion>? _gratificaciones;
+        public IRepository<Gratificacion> Gratificaciones => _gratificaciones ??= new Repository<Gratificacion>(_context);
+
+        private IRepository<GratificacionDetalle>? _gratificacionesDetalle;
+        public IRepository<GratificacionDetalle> GratificacionesDetalle => _gratificacionesDetalle ??= new Repository<GratificacionDetalle>(_context);
+
         private IRepository<ProvisionBeneficio>? _provisiones;
         public IRepository<ProvisionBeneficio> ProvisionesBeneficios => _provisiones ??= new Repository<ProvisionBeneficio>(_context);
 

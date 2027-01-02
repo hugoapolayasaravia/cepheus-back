@@ -1,4 +1,5 @@
-﻿using Cepheus.Application.Comun.Interfaces.UnitOfWork;
+﻿using Cepheus.Application.Comun.Interfaces;
+using Cepheus.Application.Comun.Interfaces.UnitOfWork;
 using Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.Common;
 using Cepheus.Domain.Facturacion.Enum;
 using Cepheus.Domain.Facturacion.Transacciones;
@@ -9,8 +10,15 @@ namespace Cepheus.Application.Features.Facturacion.Transacciones.HojasCorte.Crea
 public sealed class CreateHojaCorteCommandHandler : IRequestHandler<CreateHojaCorteCommand, HojaCorteResponse>
 {
     private readonly IUnitOfWork _uow;
+    private readonly IEmailSender _email;
+    private readonly ICurrentUserService _user;
 
-    public CreateHojaCorteCommandHandler(IUnitOfWork uow) => _uow = uow;
+    public CreateHojaCorteCommandHandler(IUnitOfWork uow, IEmailSender email, ICurrentUserService user)
+    {
+        _uow = uow;
+        _email = email;
+        _user = user;
+    }
 
     public async Task<HojaCorteResponse> Handle(CreateHojaCorteCommand request, CancellationToken ct)
     {
@@ -50,6 +58,14 @@ public sealed class CreateHojaCorteCommandHandler : IRequestHandler<CreateHojaCo
         await _uow.Facturacion.Transacciones.HojasCorte.AddAsync(hc, ct);
         await HojaCorteReader.SaveAsync(_uow, ct);
 
-        return await HojaCorteReader.GetAsync(_uow, year, code, ct);
+        var creada = await HojaCorteReader.GetAsync(_uow, year, code, ct);
+
+        // Aviso del sistema anterior cuando una vigueta supera 7,5 ml (no bloquea el grabado si falla).
+        if (HojaCorteCorreo.SuperaLongitud(creada))
+        {
+            await HojaCorteCorreo.AvisarLongitudAsync(_email, _user, creada, ct);
+        }
+
+        return creada;
     }
 }

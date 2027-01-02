@@ -75,19 +75,21 @@ namespace Cepheus.Application.Features.Rrhh.Transacciones.Planilla.Common
                 .Select(v => new VariableExpresion(v.Code.Trim(), Compilar(v.Definition!, $"la variable {v.Code}")))
                 .ToList();
 
+            // Controles y tasas se eligen por su vigencia: la marca «activo» solo señala el valor actual (legacy), y
+            // filtrar por ella dejaba sin datos a los periodos anteriores.
             var controles = (await uow.Rrhh.Catalogos.ControlesFijosValores.Query().AsNoTracking()
-                    .Where(c => c.IsActive && c.ValidFrom <= periodo.EndDate)
-                    .Select(c => new { c.ControlFijoCode, c.Value, c.ValidFrom })
+                    .Where(c => c.ValidFrom <= periodo.EndDate)
+                    .Select(c => new { c.ControlFijoCode, c.Value, c.ValidFrom, c.IsActive })
                     .ToListAsync(ct))
                 .GroupBy(c => c.ControlFijoCode)
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.ValidFrom).First().Value);
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.ValidFrom).ThenByDescending(c => c.IsActive).First().Value);
 
             var tasas = (await uow.Rrhh.Catalogos.AfpTasas.Query().AsNoTracking()
-                    .Where(t => t.IsActive && t.ValidFrom <= periodo.EndDate
+                    .Where(t => t.ValidFrom <= periodo.EndDate
                                 && (t.ValidTo == null || t.ValidTo >= periodo.StartDate))
                     .ToListAsync(ct))
                 .GroupBy(t => t.AfpCode)
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.ValidFrom).First());
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.ValidFrom).ThenByDescending(t => t.IsActive).First());
 
             return new ContextoPlanilla(
                 new ConfiguracionPlanilla(formulas, afectaciones, sumas, expresiones), controles, tasas);
